@@ -6,11 +6,13 @@ import {
   Check,
   CreditCard,
   ExternalLink,
+  Gift,
   KeyRound,
   ShieldAlert,
   ShieldCheck,
   Smartphone,
   Ticket,
+  X,
 } from 'lucide-react';
 import { useApp } from '@/components/AppProvider';
 import { DisclaimerBlock } from '@/components/DisclaimerBlock';
@@ -44,14 +46,19 @@ export function PricingContent({
     authUser,
     redeemTeamCode,
     refreshEntitlement,
+    activeReferral,
+    applyReferralCode,
+    clearReferralCode,
     locale,
   } = useApp();
   const [loadingPlan, setLoadingPlan] = useState<
-    PaidPlanId | 'portal' | 'dev' | 'redeem' | null
+    PaidPlanId | 'portal' | 'dev' | 'redeem' | 'referral' | null
   >(null);
   const [error, setError] = useState<string | null>(null);
   const [seatCode, setSeatCode] = useState('');
   const [redeemSuccess, setRedeemSuccess] = useState<string | null>(null);
+  const [refInput, setRefInput] = useState('');
+  const [refFeedback, setRefFeedback] = useState<string | null>(null);
 
   const isEs = locale === 'es';
   const totalBankCount =
@@ -67,7 +74,12 @@ export function PricingContent({
     setLoadingPlan(plan);
     setError(null);
     try {
-      const { checkoutUrl } = await webStripeBillingProvider.startCheckout(plan);
+      const { checkoutUrl } = await webStripeBillingProvider.startCheckout(
+        plan,
+        activeReferral?.valid && activeReferral.code && plan === 'pass90'
+          ? { ref: activeReferral.code }
+          : undefined,
+      );
       window.location.href = checkoutUrl;
     } catch (err) {
       setError(
@@ -134,6 +146,50 @@ export function PricingContent({
     }
   };
 
+  const handleApplyReferral = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!refInput.trim()) return;
+    setLoadingPlan('referral');
+    setRefFeedback(null);
+    try {
+      const res = await applyReferralCode(refInput);
+      if (res.valid && res.code) {
+        setRefInput('');
+        setRefFeedback(
+          isEs
+            ? `Código ${res.code} aplicado: $5 de descuento en el Pase de 90 Días.`
+            : `Code ${res.code} applied: $5 off the 90-Day Exam Pass.`,
+        );
+      } else {
+        const reasonMap: Record<string, string> = isEs
+          ? {
+              invalid_format: 'Formato inválido (usa CLASS-XXXXXX).',
+              not_found: 'Código de referido no encontrado.',
+              exhausted: 'Este código ya alcanzó su límite de usos.',
+              revoked: 'Este código ya no está activo.',
+              self_referral: 'No puedes usar tu propio código.',
+              already_redeemed: 'Ya usaste un código de compañero antes.',
+            }
+          : {
+              invalid_format: 'Invalid code format (expected CLASS-XXXXXX).',
+              not_found: 'Referral code not found.',
+              exhausted: 'This referral code has reached its redemption limit.',
+              revoked: 'This referral code is no longer active.',
+              self_referral: 'You cannot use your own referral code.',
+              already_redeemed: 'You have already redeemed a classmate referral.',
+            };
+        setRefFeedback(
+          reasonMap[res.reason ?? 'not_found'] ??
+            (isEs ? 'Código inválido.' : 'Invalid referral code.'),
+        );
+      }
+    } finally {
+      setLoadingPlan(null);
+    }
+  };
+
+  const hasValidReferral = Boolean(activeReferral?.valid && activeReferral.code);
+
   const expiryText = entitlement.expiresAt
     ? new Date(entitlement.expiresAt).toLocaleDateString('en-US', {
         year: 'numeric',
@@ -185,6 +241,44 @@ export function PricingContent({
               {loadingPlan === 'portal' ? 'Opening...' : 'Manage Legacy Subscription'}
             </button>
           )}
+          {(entitlement.plan === 'pass90' || entitlement.plan === 'cram14') && (
+            <Link
+              href="/refer"
+              onClick={onNavigate}
+              className="mt-2 inline-flex items-center gap-1.5 text-xs font-bold text-[var(--success)] underline underline-offset-2"
+            >
+              <Gift className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>
+                {isEs
+                  ? 'Gana $5 de reembolso por cada compañero →'
+                  : 'Earn $5 cashback per classmate →'}
+              </span>
+            </Link>
+          )}
+        </div>
+      )}
+
+      {hasValidReferral && activeReferral?.code && (
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--success)] bg-[var(--success-soft)] px-4 py-3 text-xs text-[var(--success)]">
+          <div className="flex items-center gap-2 font-bold">
+            <Gift className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>
+              {isEs
+                ? `Descuento de Compañero (${activeReferral.code}): $5 menos en el Pase de 90 Días ($19.99 en lugar de $24.99)`
+                : `Classmate Discount Applied (${activeReferral.code}): $5 off the 90-Day Exam Pass ($19.99 instead of $24.99)`}
+            </span>
+          </div>
+          <button
+            type="button"
+            onClick={() => {
+              clearReferralCode();
+              setRefFeedback(null);
+            }}
+            className="inline-flex min-h-[36px] items-center gap-1 rounded-lg px-2 font-semibold hover:bg-black/5"
+          >
+            <X className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>{isEs ? 'Quitar' : 'Remove'}</span>
+          </button>
         </div>
       )}
 
@@ -244,9 +338,20 @@ export function PricingContent({
               </span>
             </div>
             <div className="mt-2 flex items-baseline gap-1.5">
-              <span className="font-mono text-2xl font-bold text-[var(--ink-primary)] tabular-nums">
-                {PRICING_PLANS.pass90.priceDisplay}
-              </span>
+              {hasValidReferral ? (
+                <>
+                  <span className="font-mono text-sm font-semibold text-[var(--ink-muted)] line-through tabular-nums">
+                    {PRICING_PLANS.pass90.priceDisplay}
+                  </span>
+                  <span className="font-mono text-2xl font-bold text-[var(--success)] tabular-nums">
+                    $19.99
+                  </span>
+                </>
+              ) : (
+                <span className="font-mono text-2xl font-bold text-[var(--ink-primary)] tabular-nums">
+                  {PRICING_PLANS.pass90.priceDisplay}
+                </span>
+              )}
               <span className="text-xs text-[var(--ink-muted)]">90 days</span>
             </div>
             <ul className="mt-4 space-y-2 text-xs text-[var(--ink-primary)]">
@@ -271,7 +376,13 @@ export function PricingContent({
             disabled={loadingPlan !== null}
             className="tactile-press mt-5 min-h-[48px] w-full rounded-xl bg-[var(--accent)] px-4 text-sm font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] disabled:opacity-60"
           >
-            {loadingPlan === 'pass90' ? 'Redirecting...' : 'Get 90-Day — $24.99'}
+            {loadingPlan === 'pass90'
+              ? 'Redirecting...'
+              : hasValidReferral
+                ? isEs
+                  ? 'Pase 90 Días — $19.99 ($5 menos)'
+                  : 'Get 90-Day — $19.99 ($5 Off)'
+                : 'Get 90-Day — $24.99'}
           </button>
         </div>
 
@@ -366,6 +477,59 @@ export function PricingContent({
           </>
         )}
       </p>
+
+      {/* Classmate Referral Code ($5 Off 90-Day Pass) */}
+      {!hasValidReferral && !entitlement.isPro && (
+        <form
+          onSubmit={handleApplyReferral}
+          className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-4 text-xs"
+        >
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <div className="flex items-center gap-2 font-bold text-[var(--ink-primary)]">
+              <Gift className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+              <span>
+                {isEs
+                  ? '¿Tienes código de compañero? ($5 de descuento)'
+                  : 'Have a Classmate Referral Code? ($5 off 90-Day Pass)'}
+              </span>
+            </div>
+            <Link
+              href="/refer"
+              onClick={onNavigate}
+              className="text-[11px] font-semibold text-[var(--accent)] hover:underline"
+            >
+              {isEs ? 'Cómo funciona →' : 'How it works →'}
+            </Link>
+          </div>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            <input
+              type="text"
+              value={refInput}
+              onChange={(e) => setRefInput(e.target.value.toUpperCase())}
+              placeholder="CLASS-XXXXXX"
+              className="min-h-[48px] flex-1 rounded-xl border border-[var(--border-strong)] bg-[var(--canvas)] px-3 font-mono text-xs uppercase text-[var(--ink-primary)]"
+            />
+            <button
+              type="submit"
+              disabled={loadingPlan === 'referral' || !refInput.trim()}
+              className="tactile-press min-h-[48px] rounded-xl border border-[var(--border-strong)] bg-[var(--canvas)] px-4 text-xs font-semibold text-[var(--ink-primary)] hover-surface disabled:opacity-55"
+            >
+              {loadingPlan === 'referral'
+                ? isEs
+                  ? 'Verificando...'
+                  : 'Checking...'
+                : isEs
+                  ? 'Aplicar $5'
+                  : 'Apply $5 Off'}
+            </button>
+          </div>
+          {refFeedback && (
+            <p className="mt-2 font-semibold text-[var(--error)]">
+              {refFeedback}
+            </p>
+          )}
+        </form>
+      )}
 
       {/* Inline Shop / School Seat Code Redemption */}
       <form

@@ -11,6 +11,7 @@ import {
   ChevronRight,
   Clock,
   Flag,
+  Gift,
   Grid,
   Lock,
   Play,
@@ -72,6 +73,7 @@ function ExamWorkspace() {
     questions,
     questionsById,
     entitlement,
+    myReferral,
     state,
     locale,
     openPaywall,
@@ -297,10 +299,23 @@ function ExamWorkspace() {
                             : isEs
                               ? 'Simulacro Universal (100 Q)'
                               : 'Universal 100-Q Mock';
-                    const shareUrl = 'https://www.cert608.com/exam?mode=diagnostic&ref=share_diag';
+                    const sectionSummary = latestResult.sectionGrades
+                      .map(
+                        (sg) =>
+                          `${SECTION_LABELS[sg.section]} ${sg.correct}/${sg.total}`,
+                      )
+                      .join(' · ');
+                    const refTag = myReferral?.code ?? 'share_diag';
+                    const shareUrl = `https://www.cert608.com/exam?mode=diagnostic&ref=${encodeURIComponent(refTag)}`;
+                    const referralNote = myReferral?.code
+                      ? isEs
+                        ? ` Usa mi enlace para $5 menos en el Pase de 90 días: ${shareUrl}`
+                        : ` Get $5 off the 90-Day Pass with my link: ${shareUrl}`
+                      : ` ${shareUrl}`;
                     const shareText = isEs
-                      ? `Saqué ${totalCorrect}/${totalQuestions} (${overallPct}%) en el ${examModeLabel} EPA 608 (2027) de Cert608. Pruébalo gratis sin registro: ${shareUrl}`
-                      : `I scored ${totalCorrect}/${totalQuestions} (${overallPct}%) on the ${examModeLabel} (2027 EPA 608) on Cert608. Try the free 20-Q quiz with no signup: ${shareUrl}`;
+                      ? `Saqué ${totalCorrect}/${totalQuestions} (${overallPct}%) en el ${examModeLabel} EPA 608 (2027) de Cert608 (${sectionSummary}). Pruébalo gratis sin registro.${referralNote}`
+                      : `I scored ${totalCorrect}/${totalQuestions} (${overallPct}%) on the ${examModeLabel} (2027 EPA 608) on Cert608 (${sectionSummary}). Try the free 20-Q quiz with no signup.${referralNote}`;
+                    trackFunnelEvent('score_shared');
                     try {
                       if (typeof navigator !== 'undefined' && typeof navigator.share === 'function') {
                         await navigator.share({
@@ -374,6 +389,25 @@ function ExamWorkspace() {
               </p>
             )}
           </div>
+
+          {entitlement.isPro && myReferral?.eligible && myReferral.code && (
+            <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--canvas)] px-4 py-2.5 text-xs">
+              <div className="flex items-center gap-2 text-[var(--ink-secondary)]">
+                <Gift className="h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+                <span>
+                  {isEs
+                    ? `Tu código ${myReferral.code}: da $5 a tus compañeros y recibe $5 de reembolso.`
+                    : `Classmate Cashback (${myReferral.code}): give $5 off, get $5 refunded per friend.`}
+                </span>
+              </div>
+              <Link
+                href="/refer"
+                className="font-bold text-[var(--accent)] hover:underline"
+              >
+                {isEs ? 'Ver Recompensas →' : 'Open Referrals →'}
+              </Link>
+            </div>
+          )}
         </div>
 
         {!entitlement.isPro && (

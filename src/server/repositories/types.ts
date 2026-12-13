@@ -7,6 +7,8 @@ import type {
   PersistedStateV2,
   ReadinessReportRecord,
   ReadinessSummary,
+  ReferralRewardStatus,
+  ReferralSourcePlan,
   TeamSeatCode,
   TeamSummary,
 } from '@/types/exam';
@@ -107,6 +109,63 @@ export interface PlanPurchaseBreakdown {
   total: number;
 }
 
+export interface StoredReferralCode {
+  id: string;
+  code: string;
+  ownerUserId: string | null;
+  ownerEmail: string;
+  ownerStripeCustomerId: string | null;
+  sourceStripeSessionId: string;
+  sourcePaymentIntentId: string | null;
+  sourcePlan: ReferralSourcePlan;
+  friendDiscountCents: number;
+  referrerRewardCents: number;
+  maxRedemptions: number;
+  redemptionsCount: number;
+  refundedCentsTotal: number;
+  revokedAt: number | null;
+  createdAt: number;
+}
+
+export interface StoredReferralRedemption {
+  id: string;
+  referralCodeId: string;
+  code: string;
+  referredUserId: string | null;
+  referredEmail: string;
+  referredStripeCustomerId: string | null;
+  referredStripeSessionId: string;
+  referredPlan: 'pass90';
+  discountCents: number;
+  rewardCents: number;
+  rewardStatus: ReferralRewardStatus;
+  stripeRefundId: string | null;
+  failureReason: string | null;
+  createdAt: number;
+  refundedAt: number | null;
+}
+
+export type ClaimReferralRedemptionResult =
+  | {
+      status: 'claimed';
+      referralCode: StoredReferralCode;
+      redemption: StoredReferralRedemption;
+    }
+  | {
+      status: 'duplicate';
+      referralCode: StoredReferralCode;
+      redemption: StoredReferralRedemption;
+    }
+  | {
+      status: 'rejected';
+      reason:
+        | 'not_found'
+        | 'revoked'
+        | 'exhausted'
+        | 'self_referral'
+        | 'already_redeemed';
+    };
+
 export interface DailyReportSnapshot {
   reportDay: string;
   funnel: {
@@ -133,6 +192,13 @@ export interface DailyReportSnapshot {
   reports: {
     yesterday: number;
     total: number;
+  };
+  referrals: {
+    activeCodes: number;
+    conversionsYesterday: number;
+    conversions7d: number;
+    conversionsTotal: number;
+    refundedCentsTotal: number;
   };
 }
 
@@ -324,4 +390,56 @@ export interface BackendStore {
     lastSentDay?: string | null;
     nowMs: number;
   }): Promise<StoredAdminReportSubscription>;
+
+  // Classmate Referrals
+  getOrCreateReferralCodeForSession(input: {
+    ownerUserId: string | null;
+    ownerEmail: string;
+    ownerStripeCustomerId: string | null;
+    sourceStripeSessionId: string;
+    sourcePaymentIntentId: string | null;
+    sourcePlan: ReferralSourcePlan;
+    friendDiscountCents: number;
+    referrerRewardCents: number;
+    maxRedemptions: number;
+    nowMs: number;
+  }): Promise<StoredReferralCode>;
+  getReferralCodeByCode(code: string): Promise<StoredReferralCode | null>;
+  getLatestActiveReferralCodeForOwner(input: {
+    userId?: string | null;
+    email?: string | null;
+    sourceStripeSessionId?: string | null;
+  }): Promise<StoredReferralCode | null>;
+  listReferralRedemptionsForCode(
+    referralCodeId: string,
+  ): Promise<StoredReferralRedemption[]>;
+  hasBuyerRedeemedReferral(input: {
+    email?: string | null;
+    userId?: string | null;
+    stripeCustomerId?: string | null;
+  }): Promise<boolean>;
+  claimReferralRedemptionTx(input: {
+    code: string;
+    referredUserId: string | null;
+    referredEmail: string;
+    referredStripeCustomerId: string | null;
+    referredStripeSessionId: string;
+    referredPlan: 'pass90';
+    nowMs: number;
+  }): Promise<ClaimReferralRedemptionResult>;
+  markReferralRedemptionRefunded(input: {
+    redemptionId: string;
+    stripeRefundId: string;
+    rewardCents: number;
+    nowMs: number;
+  }): Promise<{ transitioned: boolean; refundedCentsTotal: number }>;
+  markReferralRedemptionStatus(input: {
+    redemptionId: string;
+    status: ReferralRewardStatus;
+    failureReason?: string | null;
+  }): Promise<void>;
+  revokeReferralCodeBySourceSession(
+    sourceStripeSessionId: string,
+    nowMs: number,
+  ): Promise<boolean>;
 }

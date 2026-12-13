@@ -221,3 +221,64 @@ export const adminReportSubscriptions = pgTable('admin_report_subscriptions', {
   lastSentDay: text('last_sent_day'),
   updatedAt: bigint('updated_at_ms', { mode: 'number' }).notNull(),
 });
+
+export const referralCodes = pgTable(
+  'referral_codes',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    code: text('code').notNull(),
+    ownerUserId: uuid('owner_user_id').references(() => users.id, {
+      onDelete: 'set null',
+    }),
+    ownerEmail: text('owner_email').notNull(),
+    ownerStripeCustomerId: text('owner_stripe_customer_id'),
+    sourceStripeSessionId: text('source_stripe_session_id').notNull(),
+    sourcePaymentIntentId: text('source_payment_intent_id'),
+    sourcePlan: text('source_plan').notNull(),
+    friendDiscountCents: integer('friend_discount_cents').notNull().default(500),
+    referrerRewardCents: integer('referrer_reward_cents').notNull().default(500),
+    maxRedemptions: integer('max_redemptions').notNull().default(4),
+    redemptionsCount: integer('redemptions_count').notNull().default(0),
+    refundedCentsTotal: integer('refunded_cents_total').notNull().default(0),
+    revokedAt: bigint('revoked_at_ms', { mode: 'number' }),
+    createdAt: bigint('created_at_ms', { mode: 'number' }).notNull(),
+  },
+  (table) => [
+    uniqueIndex('referral_codes_code_idx').on(table.code),
+    uniqueIndex('referral_codes_stripe_session_idx').on(table.sourceStripeSessionId),
+    index('referral_codes_owner_user_idx').on(table.ownerUserId),
+    index('referral_codes_owner_email_idx').on(table.ownerEmail),
+  ],
+);
+
+export const referralRedemptions = pgTable(
+  'referral_redemptions',
+  {
+    id: uuid('id').defaultRandom().primaryKey(),
+    referralCodeId: uuid('referral_code_id')
+      .notNull()
+      .references(() => referralCodes.id, { onDelete: 'cascade' }),
+    code: text('code').notNull(),
+    referredUserId: uuid('referred_user_id').references(() => users.id, {
+      onDelete: 'set null',
+    }),
+    referredEmail: text('referred_email').notNull(),
+    referredStripeCustomerId: text('referred_stripe_customer_id'),
+    referredStripeSessionId: text('referred_stripe_session_id').notNull(),
+    referredPlan: text('referred_plan').notNull().default('pass90'),
+    discountCents: integer('discount_cents').notNull().default(500),
+    rewardCents: integer('reward_cents').notNull().default(500),
+    rewardStatus: text('reward_status').notNull().default('pending'),
+    stripeRefundId: text('stripe_refund_id'),
+    failureReason: text('failure_reason'),
+    createdAt: bigint('created_at_ms', { mode: 'number' }).notNull(),
+    refundedAt: bigint('refunded_at_ms', { mode: 'number' }),
+  },
+  (table) => [
+    uniqueIndex('referral_redemptions_stripe_session_idx').on(
+      table.referredStripeSessionId,
+    ),
+    index('referral_redemptions_code_id_idx').on(table.referralCodeId),
+    index('referral_redemptions_referred_email_idx').on(table.referredEmail),
+  ],
+);

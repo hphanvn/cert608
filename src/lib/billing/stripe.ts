@@ -66,6 +66,58 @@ export interface ValidPurchaseRecord {
   subscriptionId?: string;
 }
 
+export async function hasNonReferralRefundOnCharge(
+  charge: Stripe.Charge,
+  stripe?: Stripe,
+): Promise<boolean> {
+  if (charge.disputed || charge.refunded) {
+    return true;
+  }
+
+  if (
+    !(typeof charge.amount_refunded === 'number' && charge.amount_refunded > 0)
+  ) {
+    return false;
+  }
+
+  let refunds = charge.refunds?.data ?? [];
+  if (
+    (refunds.length === 0 || charge.refunds?.has_more) &&
+    charge.id &&
+    typeof stripe?.refunds?.list === 'function'
+  ) {
+    try {
+      const listed = await stripe.refunds.list({
+        charge: charge.id,
+        limit: 25,
+      });
+      refunds = listed.data;
+    } catch {
+      return true;
+    }
+  }
+
+  const activeRefunds = refunds.filter(
+    (r) => r.status !== 'failed' && r.status !== 'canceled',
+  );
+  if (activeRefunds.length === 0) {
+    return true;
+  }
+
+  const allReferralCashback = activeRefunds.every(
+    (r) => r.metadata?.type === 'classmate_referral_reward',
+  );
+  if (!allReferralCashback) {
+    return true;
+  }
+
+  const referralRefundSum = activeRefunds.reduce(
+    (sum, r) => sum + (typeof r.amount === 'number' ? r.amount : 0),
+    0,
+  );
+  return referralRefundSum < charge.amount_refunded;
+}
+
 export async function isStripeSessionRefundedOrDisputed(
   session: Stripe.Checkout.Session,
   stripe?: Stripe,
@@ -105,10 +157,7 @@ export async function isStripeSessionRefundedOrDisputed(
     charge = await stripe.charges.retrieve(pi.latest_charge);
   }
 
-  if (
-    charge &&
-    (charge.refunded || charge.amount_refunded > 0 || charge.disputed)
-  ) {
+  if (charge && (await hasNonReferralRefundOnCharge(charge, stripe))) {
     return true;
   }
 

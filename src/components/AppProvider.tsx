@@ -27,6 +27,12 @@ import {
 } from '@/lib/storage';
 import { mergeStudyStates } from '@/lib/syncMerge';
 import { webStripeBillingProvider } from '@/lib/billing/webStripeProvider';
+import {
+  clearStoredAttributionRef,
+  isClassmateReferralCode,
+  loadStoredAttributionRef,
+  saveStoredAttributionRef,
+} from '@/lib/referrals';
 import { extractAttributionRef } from '@/lib/seo';
 import type {
   ActiveExamDraft,
@@ -37,9 +43,11 @@ import type {
   Entitlement,
   ExamResult,
   Locale,
+  MyReferralSummary,
   PersistedStateV2,
   Question,
   QuestionTranslation,
+  ReferralValidationResult,
   StudyGoal,
   TeamSummary,
 } from '@/types/exam';
@@ -64,6 +72,8 @@ interface AppContextValue {
   authUser: AuthUser | null;
   authTeams: TeamSummary[];
   syncStatus: SyncStatus;
+  activeReferral: ReferralValidationResult | null;
+  myReferral: MyReferralSummary | null;
   openPaywall: () => void;
   closePaywall: () => void;
   openRestore: () => void;
@@ -74,6 +84,9 @@ interface AppContextValue {
   setLocale: (next: Locale) => void;
   refreshEntitlement: () => Promise<Entitlement>;
   refreshAuthAndSync: () => Promise<void>;
+  applyReferralCode: (rawCode: string) => Promise<ReferralValidationResult>;
+  clearReferralCode: () => void;
+  refreshMyReferral: () => Promise<void>;
   syncNow: () => Promise<void>;
   logout: () => Promise<void>;
   redeemTeamCode: (code: string) => Promise<{ team: TeamSummary; entitlement: Entitlement }>;
@@ -116,6 +129,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [authUser, setAuthUser] = useState<AuthUser | null>(null);
   const [authTeams, setAuthTeams] = useState<TeamSummary[]>([]);
   const [syncStatus, setSyncStatus] = useState<SyncStatus>('idle');
+  const [activeReferral, setActiveReferral] =
+    useState<ReferralValidationResult | null>(null);
+  const [myReferral, setMyReferral] = useState<MyReferralSummary | null>(null);
 
   const stateRef = useRef(state);
   const lastSyncedDigestRef = useRef<string | null>(null);
@@ -289,7 +305,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
           }
           const refParam = extractAttributionRef(window.location.search);
           if (refParam) {
-            window.sessionStorage.setItem('cert608_ref', refParam);
+            saveStoredAttributionRef(refParam);
           }
         } catch {
           // Ignore malformed query params or storage errors
@@ -305,6 +321,24 @@ export function AppProvider({ children }: { children: ReactNode }) {
       try {
         await hydrateBanksAndEntitlement();
         await refreshAuthAndSync();
+        const storedRef = loadStoredAttributionRef();
+        if (storedRef && isClassmateReferralCode(storedRef)) {
+          const valRes = await fetch(
+            `/api/v1/referrals/validate?code=${encodeURIComponent(storedRef)}`,
+            { cache: 'no-store' },
+          ).catch(() => null);
+          if (valRes?.ok) {
+            const valData = (await valRes.json()) as ReferralValidationResult;
+            if (active) {
+              if (valData.valid) {
+                setActiveReferral(valData);
+              } else {
+                clearStoredAttributionRef();
+                setActiveReferral(null);
+              }
+            }
+          }
+        }
       } finally {
         if (active) {
           setHydrated(true);
@@ -485,6 +519,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     await clearCachedProBank();
     setAuthUser(null);
     setAuthTeams([]);
+    setMyReferral(null);
     setSyncStatus('idle');
     await hydrateBanksAndEntitlement();
   }, [hydrateBanksAndEntitlement]);
@@ -511,6 +546,70 @@ export function AppProvider({ children }: { children: ReactNode }) {
     [refreshAuthAndSync],
   );
 
+  const applyReferralCode = useCallback(
+    async (rawCode: string): Promise<ReferralValidationResult> => {
+      const trimmed = rawCode.trim().toUpperCase();
+      const res = await fetch(
+        `/api/v1/referrals/validate?code=${encodeURIComponent(trimmed)}`,
+        { cache: 'no-store' },
+      );
+      if (!res.ok) {
+        const fail: ReferralValidationResult = {
+          valid: false,
+          reason: 'invalid_format',
+        };
+        return fail;
+      }
+      const data = (await res.json()) as ReferralValidationResult;
+      if (data.valid && data.code) {
+        saveStoredAttributionRef(data.code);
+        setActiveReferral(data);
+      } else {
+        setActiveReferral(null);
+      }
+      return data;
+    },
+    [],
+  );
+
+  const clearReferralCode = useCallback(() => {
+    clearStoredAttributionRef();
+    setActiveReferral(null);
+  }, []);
+
+  const refreshMyReferral = useCallback(async () => {
+    if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+    try {
+      const res = await fetch('/api/v1/referrals/me', { cache: 'no-store' });
+      if (!res.ok) return;
+      const data = (await res.json()) as MyReferralSummary;
+      setMyReferral(data);
+    } catch {
+      // Ignore offline / transient errors
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!hydrated || !entitlement.isPro) return;
+    if (typeof navigator !== 'undefined' && !navigator.onLine) return;
+    let active = true;
+    void (async () => {
+      try {
+        const res = await fetch('/api/v1/referrals/me', { cache: 'no-store' });
+        if (!res.ok || !active) return;
+        const data = (await res.json()) as MyReferralSummary;
+        if (active) {
+          setMyReferral(data);
+        }
+      } catch {
+        // Ignore offline / transient errors
+      }
+    })();
+    return () => {
+      active = false;
+    };
+  }, [hydrated, entitlement.isPro, entitlement.plan, authUser?.id]);
+
   const value = useMemo<AppContextValue>(
     () => ({
       hydrated,
@@ -529,6 +628,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
       authUser,
       authTeams,
       syncStatus,
+      activeReferral,
+      myReferral: entitlement.isPro ? myReferral : null,
       openPaywall: () => setPaywallOpen(true),
       closePaywall: () => setPaywallOpen(false),
       openRestore: () => setRestoreOpen(true),
@@ -539,6 +640,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setLocale,
       refreshEntitlement: hydrateBanksAndEntitlement,
       refreshAuthAndSync,
+      applyReferralCode,
+      clearReferralCode,
+      refreshMyReferral,
       syncNow,
       logout,
       redeemTeamCode,
@@ -556,9 +660,12 @@ export function AppProvider({ children }: { children: ReactNode }) {
     }),
     [
       accountOpen,
+      activeReferral,
+      applyReferralCode,
       authTeams,
       authUser,
       bankCounts,
+      clearReferralCode,
       dismissBankUpdateNotice,
       dismissOnboarding,
       entitlement,
@@ -567,6 +674,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       hydrated,
       importProgress,
       logout,
+      myReferral,
       paywallOpen,
       questions,
       questionsById,
@@ -575,6 +683,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       recoveredFromCorruption,
       redeemTeamCode,
       refreshAuthAndSync,
+      refreshMyReferral,
       resetAllProgress,
       restoreOpen,
       saveExamDraft,

@@ -281,3 +281,51 @@ export interface SignedReportUnsubPayload {
   action: 'unsubscribe' | 'resubscribe';
   exp: number;
 }
+
+export type ReferralSourcePlan = 'pass90' | 'cram14';
+export type ReferralRewardStatus =
+  | 'pending'
+  | 'refunded'
+  | 'skipped_no_payment_intent'
+  | 'failed';
+
+export interface ReferralValidationResult {
+  valid: boolean;
+  code?: string;
+  reason?:
+    | 'invalid_format'
+    | 'not_found'
+    | 'exhausted'
+    | 'revoked'
+    | 'self_referral'
+    | 'already_redeemed';
+  discountCents?: number;
+  eligiblePlan?: 'pass90';
+  remainingUses?: number;
+}
+
+export interface ReferralRedemptionPublic {
+  id: string;
+  maskedEmail: string;
+  referredPlan: 'pass90';
+  rewardCents: number;
+  rewardStatus: ReferralRewardStatus;
+  createdAt: number;
+  refundedAt: number | null;
+}
+
+export interface MyReferralSummary {
+  eligible: boolean;
+  reason?: 'no_active_pass' | 'ineligible_plan' | 'dev_preview';
+  code?: string;
+  shareUrl?: string;
+  sourcePlan?: ReferralSourcePlan;
+  friendDiscountCents?: number;
+  referrerRewardCents?: number;
+  maxRedemptions?: number;
+  redemptionsCount?: number;
+  remainingUses?: number;
+  refundedCentsTotal?: number;
+  maxCashbackCents?: number;
+  redemptions?: ReferralRedemptionPublic[];
+}

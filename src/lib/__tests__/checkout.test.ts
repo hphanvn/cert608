@@ -129,4 +129,23 @@ describe('refund policy copy & compliance', () => {
       expect(combined.includes(banned)).toBe(false);
     }
   });
+
+  it('applies referral coupon discounts on pass90 and omits allow_promotion_codes', () => {
+    const sessionParams = buildStripeCheckoutSessionParams({
+      plan: 'pass90',
+      priceId: 'price_pass90_live',
+      appUrl: 'https://www.cert608.com',
+      ref: 'CLASS-ABC234',
+      referralCouponId: 'cert608_classmate_5off',
+      appliedReferralCode: 'CLASS-ABC234',
+    });
+
+    expect(sessionParams.discounts).toEqual([{ coupon: 'cert608_classmate_5off' }]);
+    expect(sessionParams.allow_promotion_codes).toBeUndefined();
+    expect(sessionParams.metadata).toEqual({
+      plan: 'pass90',
+      ref: 'CLASS-ABC234',
+      referralCode: 'CLASS-ABC234',
+    });
+  });
 });

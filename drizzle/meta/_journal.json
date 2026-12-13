@@ -15,6 +15,13 @@
       "when": 1797192346360,
       "tag": "0001_mute_wolfpack",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797197546183,
+      "tag": "0002_busy_strong_guy",
+      "breakpoints": true
     }
   ]
 }

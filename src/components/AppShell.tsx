@@ -166,6 +166,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             <Link href="/pricing" className="hover:text-[var(--ink-primary)]">
               Pricing
             </Link>
+            <Link href="/refer" className="hover:text-[var(--ink-primary)]">
+              Refer &amp; Earn
+            </Link>
             <Link href="/schools" className="hover:text-[var(--ink-primary)]">
               Schools &amp; Shops
             </Link>

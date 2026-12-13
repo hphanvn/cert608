@@ -82,6 +82,7 @@ export async function POST(req: Request) {
       expiresAt: result.expiresAt,
       provider: 'stripe',
       teamId: result.teamId,
+      ...(result.referralCode ? { referralCode: result.referralCode } : {}),
     });
     if (result.cookieToken && result.cookieAttrs) {
       res.cookies.set(result.cookieAttrs.name, result.cookieToken, result.cookieAttrs);

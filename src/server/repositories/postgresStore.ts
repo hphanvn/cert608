@@ -10,6 +10,8 @@ import {
   funnelDailyMetrics,
   otpChallenges,
   readinessReports,
+  referralCodes,
+  referralRedemptions,
   teamMembers,
   teams,
   teamSeatCodes,
@@ -18,9 +20,13 @@ import {
   webhookEvents,
 } from '@/server/db/schema';
 import { AppError } from '@/server/http/errors';
-import { generateReadableCode } from '@/server/repositories/memoryStore';
+import {
+  generateClassmateCode,
+  generateReadableCode,
+} from '@/server/repositories/memoryStore';
 import type {
   BackendStore,
+  ClaimReferralRedemptionResult,
   DailyReportSnapshot,
   FunnelCounts,
   PlanPurchaseBreakdown,
@@ -29,6 +35,8 @@ import type {
   StoredEntitlement,
   StoredOtpChallenge,
   StoredProgressSnapshot,
+  StoredReferralCode,
+  StoredReferralRedemption,
   StoredSession,
   StoredTeam,
   StoredTeamMember,
@@ -42,6 +50,8 @@ import type {
   PersistedStateV2,
   ReadinessReportRecord,
   ReadinessSummary,
+  ReferralRewardStatus,
+  ReferralSourcePlan,
   TeamSeatCode,
   TeamSummary,
 } from '@/types/exam';
@@ -117,6 +127,50 @@ function mapSeatCode(row: typeof teamSeatCodes.$inferSelect): TeamSeatCode {
     expiresAt: row.expiresAt,
     revokedAt: row.revokedAt,
     createdAt: row.createdAt,
+  };
+}
+
+function mapReferralCode(
+  row: typeof referralCodes.$inferSelect,
+): StoredReferralCode {
+  return {
+    id: row.id,
+    code: row.code,
+    ownerUserId: row.ownerUserId,
+    ownerEmail: row.ownerEmail,
+    ownerStripeCustomerId: row.ownerStripeCustomerId,
+    sourceStripeSessionId: row.sourceStripeSessionId,
+    sourcePaymentIntentId: row.sourcePaymentIntentId,
+    sourcePlan: row.sourcePlan === 'cram14' ? 'cram14' : 'pass90',
+    friendDiscountCents: row.friendDiscountCents,
+    referrerRewardCents: row.referrerRewardCents,
+    maxRedemptions: row.maxRedemptions,
+    redemptionsCount: row.redemptionsCount,
+    refundedCentsTotal: row.refundedCentsTotal,
+    revokedAt: row.revokedAt,
+    createdAt: row.createdAt,
+  };
+}
+
+function mapReferralRedemption(
+  row: typeof referralRedemptions.$inferSelect,
+): StoredReferralRedemption {
+  return {
+    id: row.id,
+    referralCodeId: row.referralCodeId,
+    code: row.code,
+    referredUserId: row.referredUserId,
+    referredEmail: row.referredEmail,
+    referredStripeCustomerId: row.referredStripeCustomerId,
+    referredStripeSessionId: row.referredStripeSessionId,
+    referredPlan: 'pass90',
+    discountCents: row.discountCents,
+    rewardCents: row.rewardCents,
+    rewardStatus: row.rewardStatus as ReferralRewardStatus,
+    stripeRefundId: row.stripeRefundId,
+    failureReason: row.failureReason,
+    createdAt: row.createdAt,
+    refundedAt: row.refundedAt,
   };
 }
 
@@ -1130,6 +1184,8 @@ export class PostgresBackendStore implements BackendStore {
       diagnostic_completed: 0,
       paywall_opened: 0,
       pricing_viewed: 0,
+      score_shared: 0,
+      referral_link_copied: 0,
       checkout_started: 0,
     });
     const emptyPlans = (): PlanPurchaseBreakdown => ({
@@ -1244,6 +1300,21 @@ export class PostgresBackendStore implements BackendStore {
       })
       .from(readinessReports);
 
+    const [referralCodeStats] = await this.db
+      .select({
+        activeCodes: sql<number>`count(*) filter (where ${referralCodes.revokedAt} is null)::int`,
+        refundedCentsTotal: sql<number>`coalesce(sum(${referralCodes.refundedCentsTotal}), 0)::int`,
+      })
+      .from(referralCodes);
+
+    const [referralRedemptionStats] = await this.db
+      .select({
+        total: sql<number>`count(*)::int`,
+        yesterday: sql<number>`count(*) filter (where ${referralRedemptions.createdAt} >= ${params.reportDayStartMs} and ${referralRedemptions.createdAt} < ${params.reportDayEndMs})::int`,
+        last7Days: sql<number>`count(*) filter (where ${referralRedemptions.createdAt} >= ${params.last7DaysStartMs} and ${referralRedemptions.createdAt} < ${params.reportDayEndMs})::int`,
+      })
+      .from(referralRedemptions);
+
     return {
       reportDay: params.reportDay,
       funnel: {
@@ -1270,6 +1341,13 @@ export class PostgresBackendStore implements BackendStore {
       reports: {
         yesterday: Number(reportCounts?.yesterday ?? 0),
         total: Number(reportCounts?.total ?? 0),
+      },
+      referrals: {
+        activeCodes: Number(referralCodeStats?.activeCodes ?? 0),
+        conversionsYesterday: Number(referralRedemptionStats?.yesterday ?? 0),
+        conversions7d: Number(referralRedemptionStats?.last7Days ?? 0),
+        conversionsTotal: Number(referralRedemptionStats?.total ?? 0),
+        refundedCentsTotal: Number(referralCodeStats?.refundedCentsTotal ?? 0),
       },
     };
   }
@@ -1333,5 +1411,404 @@ export class PostgresBackendStore implements BackendStore {
       lastSentDay: row.lastSentDay ?? null,
       updatedAt: row.updatedAt,
     };
+  }
+
+  async getOrCreateReferralCodeForSession(input: {
+    ownerUserId: string | null;
+    ownerEmail: string;
+    ownerStripeCustomerId: string | null;
+    sourceStripeSessionId: string;
+    sourcePaymentIntentId: string | null;
+    sourcePlan: ReferralSourcePlan;
+    friendDiscountCents: number;
+    referrerRewardCents: number;
+    maxRedemptions: number;
+    nowMs: number;
+  }): Promise<StoredReferralCode> {
+    const normalizedEmail = input.ownerEmail.trim().toLowerCase();
+    const [existing] = await this.db
+      .select()
+      .from(referralCodes)
+      .where(eq(referralCodes.sourceStripeSessionId, input.sourceStripeSessionId))
+      .limit(1);
+
+    if (existing) {
+      const nextOwnerUserId = existing.ownerUserId ?? input.ownerUserId;
+      const nextCustomerId =
+        existing.ownerStripeCustomerId ?? input.ownerStripeCustomerId;
+      const nextPaymentIntent =
+        existing.sourcePaymentIntentId ?? input.sourcePaymentIntentId;
+      if (
+        nextOwnerUserId !== existing.ownerUserId ||
+        nextCustomerId !== existing.ownerStripeCustomerId ||
+        nextPaymentIntent !== existing.sourcePaymentIntentId
+      ) {
+        const [updated] = await this.db
+          .update(referralCodes)
+          .set({
+            ownerUserId: nextOwnerUserId,
+            ownerStripeCustomerId: nextCustomerId,
+            sourcePaymentIntentId: nextPaymentIntent,
+          })
+          .where(eq(referralCodes.id, existing.id))
+          .returning();
+        return mapReferralCode(updated ?? existing);
+      }
+      return mapReferralCode(existing);
+    }
+
+    for (let attempt = 0; attempt < 5; attempt += 1) {
+      const code = generateClassmateCode();
+      try {
+        const [inserted] = await this.db
+          .insert(referralCodes)
+          .values({
+            code,
+            ownerUserId: input.ownerUserId,
+            ownerEmail: normalizedEmail,
+            ownerStripeCustomerId: input.ownerStripeCustomerId,
+            sourceStripeSessionId: input.sourceStripeSessionId,
+            sourcePaymentIntentId: input.sourcePaymentIntentId,
+            sourcePlan: input.sourcePlan,
+            friendDiscountCents: input.friendDiscountCents,
+            referrerRewardCents: input.referrerRewardCents,
+            maxRedemptions: input.maxRedemptions,
+            redemptionsCount: 0,
+            refundedCentsTotal: 0,
+            createdAt: input.nowMs,
+          })
+          .onConflictDoNothing({ target: referralCodes.sourceStripeSessionId })
+          .returning();
+
+        if (inserted) {
+          return mapReferralCode(inserted);
+        }
+
+        const [raceRow] = await this.db
+          .select()
+          .from(referralCodes)
+          .where(
+            eq(referralCodes.sourceStripeSessionId, input.sourceStripeSessionId),
+          )
+          .limit(1);
+        if (raceRow) {
+          return mapReferralCode(raceRow);
+        }
+      } catch (err) {
+        if (attempt === 4) throw err;
+      }
+    }
+
+    throw new AppError(
+      500,
+      'referral_code_generation_failed',
+      'Unable to generate unique referral code.',
+    );
+  }
+
+  async getReferralCodeByCode(code: string): Promise<StoredReferralCode | null> {
+    const normalized = code.trim().toUpperCase();
+    const [row] = await this.db
+      .select()
+      .from(referralCodes)
+      .where(eq(referralCodes.code, normalized))
+      .limit(1);
+    return row ? mapReferralCode(row) : null;
+  }
+
+  async getLatestActiveReferralCodeForOwner(input: {
+    userId?: string | null;
+    email?: string | null;
+    sourceStripeSessionId?: string | null;
+  }): Promise<StoredReferralCode | null> {
+    const normalizedEmail = input.email?.trim().toLowerCase() ?? null;
+    const predicates = [];
+    if (input.sourceStripeSessionId) {
+      predicates.push(
+        eq(referralCodes.sourceStripeSessionId, input.sourceStripeSessionId),
+      );
+    }
+    if (input.userId) {
+      predicates.push(eq(referralCodes.ownerUserId, input.userId));
+    }
+    if (normalizedEmail) {
+      predicates.push(eq(referralCodes.ownerEmail, normalizedEmail));
+    }
+    if (predicates.length === 0) return null;
+
+    const [row] = await this.db
+      .select()
+      .from(referralCodes)
+      .where(and(isNull(referralCodes.revokedAt), or(...predicates)))
+      .orderBy(desc(referralCodes.createdAt))
+      .limit(1);
+
+    return row ? mapReferralCode(row) : null;
+  }
+
+  async listReferralRedemptionsForCode(
+    referralCodeId: string,
+  ): Promise<StoredReferralRedemption[]> {
+    const rows = await this.db
+      .select()
+      .from(referralRedemptions)
+      .where(eq(referralRedemptions.referralCodeId, referralCodeId))
+      .orderBy(desc(referralRedemptions.createdAt));
+    return rows.map(mapReferralRedemption);
+  }
+
+  async hasBuyerRedeemedReferral(input: {
+    email?: string | null;
+    userId?: string | null;
+    stripeCustomerId?: string | null;
+  }): Promise<boolean> {
+    const normalizedEmail = input.email?.trim().toLowerCase() ?? null;
+    const predicates = [];
+    if (normalizedEmail) {
+      predicates.push(eq(referralRedemptions.referredEmail, normalizedEmail));
+    }
+    if (input.userId) {
+      predicates.push(eq(referralRedemptions.referredUserId, input.userId));
+    }
+    if (input.stripeCustomerId) {
+      predicates.push(
+        eq(referralRedemptions.referredStripeCustomerId, input.stripeCustomerId),
+      );
+    }
+    if (predicates.length === 0) return false;
+
+    const [row] = await this.db
+      .select({ id: referralRedemptions.id })
+      .from(referralRedemptions)
+      .where(or(...predicates))
+      .limit(1);
+    return Boolean(row);
+  }
+
+  async claimReferralRedemptionTx(input: {
+    code: string;
+    referredUserId: string | null;
+    referredEmail: string;
+    referredStripeCustomerId: string | null;
+    referredStripeSessionId: string;
+    referredPlan: 'pass90';
+    nowMs: number;
+  }): Promise<ClaimReferralRedemptionResult> {
+    const normalizedCode = input.code.trim().toUpperCase();
+    const normalizedEmail = input.referredEmail.trim().toLowerCase();
+
+    return this.db.transaction(async (tx) => {
+      const [existingForSession] = await tx
+        .select()
+        .from(referralRedemptions)
+        .where(
+          eq(
+            referralRedemptions.referredStripeSessionId,
+            input.referredStripeSessionId,
+          ),
+        )
+        .limit(1);
+
+      if (existingForSession) {
+        const [rcRow] = await tx
+          .select()
+          .from(referralCodes)
+          .where(eq(referralCodes.id, existingForSession.referralCodeId))
+          .limit(1);
+        if (rcRow) {
+          return {
+            status: 'duplicate' as const,
+            referralCode: mapReferralCode(rcRow),
+            redemption: mapReferralRedemption(existingForSession),
+          };
+        }
+      }
+
+      const [rcRow] = await tx
+        .select()
+        .from(referralCodes)
+        .where(eq(referralCodes.code, normalizedCode))
+        .limit(1);
+
+      if (!rcRow) return { status: 'rejected' as const, reason: 'not_found' as const };
+      if (rcRow.revokedAt !== null) {
+        return { status: 'rejected' as const, reason: 'revoked' as const };
+      }
+      if (rcRow.redemptionsCount >= rcRow.maxRedemptions) {
+        return { status: 'rejected' as const, reason: 'exhausted' as const };
+      }
+
+      if (
+        normalizedEmail === rcRow.ownerEmail ||
+        (input.referredUserId &&
+          rcRow.ownerUserId &&
+          input.referredUserId === rcRow.ownerUserId) ||
+        (input.referredStripeCustomerId &&
+          rcRow.ownerStripeCustomerId &&
+          input.referredStripeCustomerId === rcRow.ownerStripeCustomerId)
+      ) {
+        return { status: 'rejected' as const, reason: 'self_referral' as const };
+      }
+
+      const priorPredicates = [
+        eq(referralRedemptions.referredEmail, normalizedEmail),
+      ];
+      if (input.referredUserId) {
+        priorPredicates.push(
+          eq(referralRedemptions.referredUserId, input.referredUserId),
+        );
+      }
+      if (input.referredStripeCustomerId) {
+        priorPredicates.push(
+          eq(
+            referralRedemptions.referredStripeCustomerId,
+            input.referredStripeCustomerId,
+          ),
+        );
+      }
+      const [priorRedemption] = await tx
+        .select({ id: referralRedemptions.id })
+        .from(referralRedemptions)
+        .where(or(...priorPredicates))
+        .limit(1);
+
+      if (priorRedemption) {
+        return {
+          status: 'rejected' as const,
+          reason: 'already_redeemed' as const,
+        };
+      }
+
+      const [updatedCode] = await tx
+        .update(referralCodes)
+        .set({
+          redemptionsCount: sql`${referralCodes.redemptionsCount} + 1`,
+        })
+        .where(
+          and(
+            eq(referralCodes.id, rcRow.id),
+            isNull(referralCodes.revokedAt),
+            lt(referralCodes.redemptionsCount, rcRow.maxRedemptions),
+          ),
+        )
+        .returning();
+
+      if (!updatedCode) {
+        return { status: 'rejected' as const, reason: 'exhausted' as const };
+      }
+
+      const [redemptionRow] = await tx
+        .insert(referralRedemptions)
+        .values({
+          referralCodeId: updatedCode.id,
+          code: updatedCode.code,
+          referredUserId: input.referredUserId,
+          referredEmail: normalizedEmail,
+          referredStripeCustomerId: input.referredStripeCustomerId,
+          referredStripeSessionId: input.referredStripeSessionId,
+          referredPlan: input.referredPlan,
+          discountCents: updatedCode.friendDiscountCents,
+          rewardCents: updatedCode.referrerRewardCents,
+          rewardStatus: 'pending',
+          createdAt: input.nowMs,
+        })
+        .returning();
+
+      return {
+        status: 'claimed' as const,
+        referralCode: mapReferralCode(updatedCode),
+        redemption: mapReferralRedemption(redemptionRow),
+      };
+    });
+  }
+
+  async markReferralRedemptionRefunded(input: {
+    redemptionId: string;
+    stripeRefundId: string;
+    rewardCents: number;
+    nowMs: number;
+  }): Promise<{ transitioned: boolean; refundedCentsTotal: number }> {
+    return this.db.transaction(async (tx) => {
+      const [updated] = await tx
+        .update(referralRedemptions)
+        .set({
+          rewardStatus: 'refunded',
+          stripeRefundId: input.stripeRefundId,
+          failureReason: null,
+          refundedAt: input.nowMs,
+        })
+        .where(
+          and(
+            eq(referralRedemptions.id, input.redemptionId),
+            sql`${referralRedemptions.rewardStatus} <> 'refunded'`,
+          ),
+        )
+        .returning();
+
+      if (!updated) {
+        const [existingRedemption] = await tx
+          .select({ referralCodeId: referralRedemptions.referralCodeId })
+          .from(referralRedemptions)
+          .where(eq(referralRedemptions.id, input.redemptionId))
+          .limit(1);
+        if (!existingRedemption) {
+          return { transitioned: false, refundedCentsTotal: 0 };
+        }
+        const [rcRow] = await tx
+          .select({ refundedCentsTotal: referralCodes.refundedCentsTotal })
+          .from(referralCodes)
+          .where(eq(referralCodes.id, existingRedemption.referralCodeId))
+          .limit(1);
+        return {
+          transitioned: false,
+          refundedCentsTotal: rcRow?.refundedCentsTotal ?? 0,
+        };
+      }
+
+      const [updatedCode] = await tx
+        .update(referralCodes)
+        .set({
+          refundedCentsTotal: sql`${referralCodes.refundedCentsTotal} + ${input.rewardCents}`,
+        })
+        .where(eq(referralCodes.id, updated.referralCodeId))
+        .returning({ refundedCentsTotal: referralCodes.refundedCentsTotal });
+
+      return {
+        transitioned: true,
+        refundedCentsTotal:
+          updatedCode?.refundedCentsTotal ?? input.rewardCents,
+      };
+    });
+  }
+
+  async markReferralRedemptionStatus(input: {
+    redemptionId: string;
+    status: ReferralRewardStatus;
+    failureReason?: string | null;
+  }): Promise<void> {
+    await this.db
+      .update(referralRedemptions)
+      .set({
+        rewardStatus: input.status,
+        failureReason: input.failureReason ?? null,
+      })
+      .where(eq(referralRedemptions.id, input.redemptionId));
+  }
+
+  async revokeReferralCodeBySourceSession(
+    sourceStripeSessionId: string,
+    nowMs: number,
+  ): Promise<boolean> {
+    const updated = await this.db
+      .update(referralCodes)
+      .set({ revokedAt: nowMs })
+      .where(
+        and(
+          eq(referralCodes.sourceStripeSessionId, sourceStripeSessionId),
+          isNull(referralCodes.revokedAt),
+        ),
+      )
+      .returning({ id: referralCodes.id });
+    return updated.length > 0;
   }
 }

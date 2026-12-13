@@ -111,7 +111,7 @@ export default function TermsPage() {
 
       <section className="space-y-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
         <h2 className="text-base font-bold text-[var(--ink-primary)]">
-          5. Refund Policy
+          5. Refund Policy &amp; Classmate Referral Program
         </h2>
         <p>{REFUND_POLICY_TEXT}</p>
         <p>{LEGACY_WEEKLY_REFUND_TEXT}</p>
@@ -126,7 +126,11 @@ export default function TermsPage() {
           from or including the checkout receipt email address. Purchases made through the Apple App Store or Google Play (where applicable) are governed by those stores&rsquo; respective refund policies.
         </p>
         <p>
-          Issuing a refund or filing a payment dispute/chargeback immediately revokes the associated pass or Team Pass seats.
+          Issuing a full refund or non-referral refund, or filing a payment dispute/chargeback, immediately revokes the associated pass, Team Pass seats, and any associated referral code.
+        </p>
+        <p>
+          <strong className="text-[var(--ink-primary)]">Classmate Referral Program:</strong>{' '}
+          Eligible individual 90-Day Exam Pass and 14-Day Cram Pass purchasers receive a personal <code className="font-mono text-xs">CLASS-XXXXXX</code> code. Friends who purchase a 90-Day Exam Pass using a valid code receive a $5 discount, and the referrer receives an automatic $5 partial refund to their original payment method (capped at 4 rewarded redemptions on the 90-Day Pass and 2 on the 14-Day Pass). Self-referrals, duplicate buyer redemptions, automated/bulk coupon-site posting, and fraudulent transactions are prohibited and may result in referral revocation.
         </p>
       </section>
 

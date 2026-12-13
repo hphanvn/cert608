@@ -2,7 +2,7 @@
 
 import Link from 'next/link';
 import { useState, type FormEvent } from 'react';
-import { CheckCircle2, Cloud, LogOut, RefreshCw, User, Users, X } from 'lucide-react';
+import { CheckCircle2, Cloud, Gift, LogOut, RefreshCw, User, Users, X } from 'lucide-react';
 import { useApp } from '@/components/AppProvider';
 
 export function AccountModal() {
@@ -243,6 +243,14 @@ export function AccountModal() {
               >
                 <Users className="h-4 w-4" aria-hidden="true" />
                 <span>{isEs ? 'Equipos' : 'Teams'}</span>
+              </Link>
+              <Link
+                href="/refer"
+                onClick={closeAccount}
+                className="tactile-press inline-flex min-h-[48px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--canvas)] px-3 text-xs font-semibold text-[var(--ink-primary)] hover-surface"
+              >
+                <Gift className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+                <span>{isEs ? 'Referidos' : 'Refer & Earn'}</span>
               </Link>
               <button
                 type="button"

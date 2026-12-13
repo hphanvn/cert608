@@ -106,6 +106,18 @@ export default function SchoolsPage() {
 
       <SchoolsCheckoutCard />
 
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-hairline)] bg-[var(--surface-soft)] px-4 py-3 text-xs">
+        <span className="text-[var(--ink-secondary)]">
+          Want a custom student promo code (e.g. <code className="font-mono font-semibold">MIKE20</code>) or tracked links for your YouTube, TikTok, or class syllabus?
+        </span>
+        <Link
+          href="/refer#partners"
+          className="shrink-0 font-bold text-[var(--accent)] hover:underline"
+        >
+          Instructor &amp; Creator Partners →
+        </Link>
+      </div>
+
       <section className="grid grid-cols-1 gap-4 md:grid-cols-3">
         {BUYER_TRACKS.map(({ icon: Icon, title, detail }) => (
           <div

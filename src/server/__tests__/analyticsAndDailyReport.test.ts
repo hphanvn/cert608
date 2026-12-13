@@ -43,6 +43,24 @@ describe('Analytics events & daily email digest', () => {
     );
     expect(okRes.status).toBe(204);
 
+    const shareRes = await postEvent(
+      new Request('http://localhost:3000/api/v1/events', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event: 'score_shared' }),
+      }),
+    );
+    expect(shareRes.status).toBe(204);
+
+    const copyRes = await postEvent(
+      new Request('http://localhost:3000/api/v1/events', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ event: 'referral_link_copied' }),
+      }),
+    );
+    expect(copyRes.status).toBe(204);
+
     const serverOnlyRes = await postEvent(
       new Request('http://localhost:3000/api/v1/events', {
         method: 'POST',
@@ -143,6 +161,13 @@ describe('Analytics events & daily email digest', () => {
     expect(snapshot.purchases.last7Days.total).toBe(2);
     expect(snapshot.purchases.allTime.total).toBe(2);
     expect(snapshot.activePaidUsers).toBe(3);
+    expect(snapshot.referrals).toEqual({
+      activeCodes: 0,
+      conversionsYesterday: 0,
+      conversions7d: 0,
+      conversionsTotal: 0,
+      refundedCentsTotal: 0,
+    });
   });
 
   it('requires CRON_SECRET, sends once per day, and respects unsubscribe/resubscribe', async () => {

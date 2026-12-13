@@ -10,10 +10,15 @@ import {
   type CheckoutPlanId,
   durationMsForOneTimePlan,
   getSubscriptionPeriodEndMs,
+  hasNonReferralRefundOnCharge,
   isStripeSessionRefundedOrDisputed,
 } from '@/lib/billing/stripe';
 import { getBackendStore } from '@/server/repositories';
 import type { BackendStore } from '@/server/repositories/types';
+import {
+  ensureBuyerReferralCode,
+  processReferralRewardForSession,
+} from '@/server/services/referralService';
 import type { EntitlementPlan, SignedEntitlementPayload } from '@/types/exam';
 
 const CLIENT_VERIFY_MAX_AGE_MS = 30 * 60 * 1000;
@@ -23,6 +28,7 @@ export interface ProvisionedCheckoutResult {
   plan?: EntitlementPlan;
   expiresAt?: number;
   teamId?: string;
+  referralCode?: string;
   cookieToken?: string;
   cookieAttrs?: ReturnType<typeof buildEntitlementCookieAttributes>;
 }
@@ -113,6 +119,7 @@ export async function provisionStripeCheckoutSession(params: {
   let teamId: string | null = null;
   let existingTeam = null;
   let isAuthenticatedOwner = false;
+  let referralCode: string | undefined;
 
   if (store) {
     const existingEnt = await store.getEntitlementByExternalId(
@@ -192,6 +199,32 @@ export async function provisionStripeCheckoutSession(params: {
       startsAt: session.created * 1000,
       expiresAt,
     });
+
+    try {
+      const createdCode = await ensureBuyerReferralCode({
+        session,
+        store,
+        userId: resolvedUserId,
+        email: customerEmail,
+        stripeCustomerId,
+        plan,
+        nowMs,
+      });
+      referralCode = createdCode?.code;
+
+      await processReferralRewardForSession({
+        session,
+        stripe,
+        store,
+        referredUserId: resolvedUserId,
+        referredEmail: customerEmail,
+        referredStripeCustomerId: stripeCustomerId,
+        plan,
+        nowMs,
+      });
+    } catch (referralErr) {
+      console.error('Referral processing error (non-blocking):', referralErr);
+    }
   }
 
   const secret = process.env.ENTITLEMENT_SIGNING_SECRET?.trim();
@@ -228,6 +261,7 @@ export async function provisionStripeCheckoutSession(params: {
     plan,
     expiresAt,
     teamId: teamId ?? undefined,
+    referralCode,
     cookieToken,
     cookieAttrs,
   };
@@ -252,6 +286,7 @@ async function revokeCheckoutByPaymentIntent(params: {
       nowMs,
     });
     await store.revokeTeamByStripeSessionId(s.id, reason, nowMs);
+    await store.revokeReferralCodeBySourceSession(s.id, nowMs);
   }
 }
 
@@ -301,11 +336,7 @@ export async function handleStripeWebhookEvent(params: {
         typeof charge.payment_intent === 'string'
           ? charge.payment_intent
           : charge.payment_intent?.id;
-      const hasRefund =
-        charge.refunded ||
-        (typeof charge.amount_refunded === 'number' &&
-          charge.amount_refunded > 0);
-      if (hasRefund && paymentIntentId) {
+      if (paymentIntentId && (await hasNonReferralRefundOnCharge(charge, stripe))) {
         await revokeCheckoutByPaymentIntent({
           paymentIntentId,
           reason: 'stripe_refund',

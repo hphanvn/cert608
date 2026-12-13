@@ -1,5 +1,6 @@
 import { sanitizeRefCode } from '@/lib/billing/checkoutParams';
 import type { BillingProvider, PaidPlanId } from '@/lib/billing/provider';
+import { loadStoredAttributionRef } from '@/lib/referrals';
 import type { Entitlement } from '@/types/exam';
 
 async function readJsonError(res: Response, fallback: string): Promise<string> {
@@ -24,11 +25,7 @@ export class WebStripeBillingProvider implements BillingProvider {
   ): Promise<{ checkoutUrl: string }> {
     let storedRef: string | undefined;
     if (!options?.ref && typeof window !== 'undefined') {
-      try {
-        storedRef = sanitizeRefCode(window.sessionStorage.getItem('cert608_ref'));
-      } catch {
-        storedRef = undefined;
-      }
+      storedRef = loadStoredAttributionRef() ?? undefined;
     }
     const resolvedRef = sanitizeRefCode(options?.ref) ?? storedRef;
 
@@ -48,7 +45,9 @@ export class WebStripeBillingProvider implements BillingProvider {
     return (await res.json()) as { checkoutUrl: string };
   }
 
-  async verifySession(sessionId: string): Promise<Entitlement> {
+  async verifySession(
+    sessionId: string,
+  ): Promise<Entitlement & { referralCode?: string }> {
     const res = await fetch('/api/billing/verify', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
@@ -57,7 +56,7 @@ export class WebStripeBillingProvider implements BillingProvider {
     if (!res.ok) {
       throw new Error(await readJsonError(res, 'Could not verify purchase.'));
     }
-    return (await res.json()) as Entitlement;
+    return (await res.json()) as Entitlement & { referralCode?: string };
   }
 
   async getEntitlement(): Promise<Entitlement> {

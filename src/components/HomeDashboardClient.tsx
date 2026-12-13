@@ -8,6 +8,7 @@ import {
   ChevronDown,
   Download,
   FileCheck2,
+  Gift,
   Layers,
   RotateCcw,
   Upload,
@@ -29,6 +30,8 @@ export function HomeDashboardClient() {
     state,
     locale,
     bankCounts,
+    entitlement,
+    myReferral,
     updateStudyGoal,
     exportProgress,
     importProgress,
@@ -513,6 +516,25 @@ export function HomeDashboardClient() {
           </div>
         </div>
       </details>
+
+      {entitlement.isPro && myReferral?.eligible && myReferral.code && (
+        <Link
+          href="/refer"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] px-4 py-3 text-xs hover-surface"
+        >
+          <span className="flex items-center gap-2 font-semibold text-[var(--ink-primary)]">
+            <Gift className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+            <span>
+              {isEs
+                ? `Comparte tu código ${myReferral.code} y recibe $5 de reembolso por cada compañero`
+                : `Share code ${myReferral.code}: give $5 off, get $5 cashback per classmate`}
+            </span>
+          </span>
+          <span className="font-bold text-[var(--accent)]">
+            {isEs ? 'Ver Recompensas →' : 'Open Referrals →'}
+          </span>
+        </Link>
+      )}
     </div>
   );
 }

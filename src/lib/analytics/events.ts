@@ -5,6 +5,8 @@ export const CLIENT_FUNNEL_EVENTS = [
   'diagnostic_completed',
   'paywall_opened',
   'pricing_viewed',
+  'score_shared',
+  'referral_link_copied',
 ] as const;
 
 export const SERVER_FUNNEL_EVENTS = ['checkout_started'] as const;

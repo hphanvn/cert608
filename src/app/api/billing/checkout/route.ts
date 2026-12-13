@@ -6,8 +6,13 @@ import {
 } from '@/lib/billing/checkoutParams';
 import { checkRateLimit, getClientIp } from '@/lib/billing/rateLimit';
 import { getAppUrl, getPlanPriceId, getStripe } from '@/lib/billing/stripe';
+import { isClassmateReferralCode } from '@/lib/referrals';
 import { getBackendStore } from '@/server/repositories';
 import { resolveRequestAuth } from '@/server/services/authService';
+import {
+  ensureReferralCouponId,
+  validateReferralCodeForUser,
+} from '@/server/services/referralService';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
@@ -54,11 +59,36 @@ export async function POST(req: Request) {
   }
 
   let prefillEmail: string | undefined;
+  let authUserId: string | null = null;
+  let store = null;
   try {
-    const auth = await resolveRequestAuth(req, getBackendStore());
+    store = getBackendStore();
+    const auth = await resolveRequestAuth(req, store);
     prefillEmail = auth?.user.email;
+    authUserId = auth?.user.id ?? null;
   } catch {
     // Guest checkout remains supported without DB or auth
+  }
+
+  let referralCouponId: string | undefined;
+  let appliedReferralCode: string | undefined;
+  if (plan === 'pass90' && ref && isClassmateReferralCode(ref) && store) {
+    try {
+      const validation = await validateReferralCodeForUser({
+        code: ref,
+        buyerEmail: prefillEmail ?? null,
+        buyerUserId: authUserId,
+        store,
+      });
+      if (validation.valid && validation.code) {
+        referralCouponId = await ensureReferralCouponId(stripe);
+        appliedReferralCode = validation.code;
+      }
+    } catch (err) {
+      console.warn('Referral coupon lookup failed (falling back to standard checkout):', err);
+      referralCouponId = undefined;
+      appliedReferralCode = undefined;
+    }
   }
 
   const appUrl = getAppUrl(req);
@@ -73,6 +103,8 @@ export async function POST(req: Request) {
         ref,
         returnPath,
         prefillEmail,
+        referralCouponId,
+        appliedReferralCode,
       }),
     );
 

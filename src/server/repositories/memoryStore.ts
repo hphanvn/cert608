@@ -5,6 +5,7 @@ import type { FunnelEventName } from '@/lib/analytics/events';
 import { AppError } from '@/server/http/errors';
 import type {
   BackendStore,
+  ClaimReferralRedemptionResult,
   DailyReportSnapshot,
   FunnelCounts,
   PlanPurchaseBreakdown,
@@ -13,6 +14,8 @@ import type {
   StoredEntitlement,
   StoredOtpChallenge,
   StoredProgressSnapshot,
+  StoredReferralCode,
+  StoredReferralRedemption,
   StoredSession,
   StoredTeam,
   StoredTeamMember,
@@ -26,6 +29,8 @@ import type {
   PersistedStateV2,
   ReadinessReportRecord,
   ReadinessSummary,
+  ReferralRewardStatus,
+  ReferralSourcePlan,
   TeamSeatCode,
   TeamSummary,
 } from '@/types/exam';
@@ -53,6 +58,8 @@ interface MemoryDbSnapshot {
     updatedAt: number;
   }>;
   adminReportSubscriptions: StoredAdminReportSubscription[];
+  referralCodes: StoredReferralCode[];
+  referralRedemptions: StoredReferralRedemption[];
 }
 
 function emptyFunnelCounts(): FunnelCounts {
@@ -61,6 +68,8 @@ function emptyFunnelCounts(): FunnelCounts {
     diagnostic_completed: 0,
     paywall_opened: 0,
     pricing_viewed: 0,
+    score_shared: 0,
+    referral_link_copied: 0,
     checkout_started: 0,
   };
 }
@@ -89,7 +98,18 @@ function emptySnapshot(): MemoryDbSnapshot {
     webhookEvents: [],
     funnelDailyMetrics: [],
     adminReportSubscriptions: [],
+    referralCodes: [],
+    referralRedemptions: [],
   };
+}
+
+export function generateClassmateCode(): string {
+  const alphabet = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = '';
+  for (let i = 0; i < 6; i += 1) {
+    out += alphabet[crypto.randomInt(0, alphabet.length)];
+  }
+  return `CLASS-${out}`;
 }
 
 export function generateReadableCode(prefix: string): string {
@@ -974,6 +994,31 @@ export class MemoryBackendStore implements BackendStore {
       }
     }
 
+    let conversionsYesterday = 0;
+    let conversions7d = 0;
+    for (const red of this.data.referralRedemptions) {
+      if (
+        red.createdAt >= params.reportDayStartMs &&
+        red.createdAt < params.reportDayEndMs
+      ) {
+        conversionsYesterday += 1;
+      }
+      if (
+        red.createdAt >= params.last7DaysStartMs &&
+        red.createdAt < params.reportDayEndMs
+      ) {
+        conversions7d += 1;
+      }
+    }
+
+    const activeCodes = this.data.referralCodes.filter(
+      (rc) => rc.revokedAt === null,
+    ).length;
+    const refundedCentsTotal = this.data.referralCodes.reduce(
+      (sum, rc) => sum + rc.refundedCentsTotal,
+      0,
+    );
+
     return {
       reportDay: params.reportDay,
       funnel: {
@@ -1000,6 +1045,13 @@ export class MemoryBackendStore implements BackendStore {
       reports: {
         yesterday: reportsYesterday,
         total: this.data.readinessReports.length,
+      },
+      referrals: {
+        activeCodes,
+        conversionsYesterday,
+        conversions7d,
+        conversionsTotal: this.data.referralRedemptions.length,
+        refundedCentsTotal,
       },
     };
   }
@@ -1045,6 +1097,277 @@ export class MemoryBackendStore implements BackendStore {
     this.data.adminReportSubscriptions.push(created);
     this.saveToDisk();
     return { ...created };
+  }
+
+  async getOrCreateReferralCodeForSession(input: {
+    ownerUserId: string | null;
+    ownerEmail: string;
+    ownerStripeCustomerId: string | null;
+    sourceStripeSessionId: string;
+    sourcePaymentIntentId: string | null;
+    sourcePlan: ReferralSourcePlan;
+    friendDiscountCents: number;
+    referrerRewardCents: number;
+    maxRedemptions: number;
+    nowMs: number;
+  }): Promise<StoredReferralCode> {
+    const normalizedEmail = input.ownerEmail.trim().toLowerCase();
+    const existing = this.data.referralCodes.find(
+      (rc) => rc.sourceStripeSessionId === input.sourceStripeSessionId,
+    );
+    if (existing) {
+      let changed = false;
+      if (!existing.ownerUserId && input.ownerUserId) {
+        existing.ownerUserId = input.ownerUserId;
+        changed = true;
+      }
+      if (!existing.ownerStripeCustomerId && input.ownerStripeCustomerId) {
+        existing.ownerStripeCustomerId = input.ownerStripeCustomerId;
+        changed = true;
+      }
+      if (!existing.sourcePaymentIntentId && input.sourcePaymentIntentId) {
+        existing.sourcePaymentIntentId = input.sourcePaymentIntentId;
+        changed = true;
+      }
+      if (changed) {
+        this.saveToDisk();
+      }
+      return { ...existing };
+    }
+
+    let code = generateClassmateCode();
+    for (let i = 0; i < 5; i += 1) {
+      if (!this.data.referralCodes.some((rc) => rc.code === code)) break;
+      code = generateClassmateCode();
+    }
+
+    const created: StoredReferralCode = {
+      id: crypto.randomUUID(),
+      code,
+      ownerUserId: input.ownerUserId,
+      ownerEmail: normalizedEmail,
+      ownerStripeCustomerId: input.ownerStripeCustomerId,
+      sourceStripeSessionId: input.sourceStripeSessionId,
+      sourcePaymentIntentId: input.sourcePaymentIntentId,
+      sourcePlan: input.sourcePlan,
+      friendDiscountCents: input.friendDiscountCents,
+      referrerRewardCents: input.referrerRewardCents,
+      maxRedemptions: input.maxRedemptions,
+      redemptionsCount: 0,
+      refundedCentsTotal: 0,
+      revokedAt: null,
+      createdAt: input.nowMs,
+    };
+    this.data.referralCodes.push(created);
+    this.saveToDisk();
+    return { ...created };
+  }
+
+  async getReferralCodeByCode(code: string): Promise<StoredReferralCode | null> {
+    const normalized = code.trim().toUpperCase();
+    const found = this.data.referralCodes.find((rc) => rc.code === normalized);
+    return found ? { ...found } : null;
+  }
+
+  async getLatestActiveReferralCodeForOwner(input: {
+    userId?: string | null;
+    email?: string | null;
+    sourceStripeSessionId?: string | null;
+  }): Promise<StoredReferralCode | null> {
+    const normalizedEmail = input.email?.trim().toLowerCase() ?? null;
+    const matches = this.data.referralCodes
+      .filter((rc) => {
+        if (rc.revokedAt !== null) return false;
+        if (
+          input.sourceStripeSessionId &&
+          rc.sourceStripeSessionId === input.sourceStripeSessionId
+        ) {
+          return true;
+        }
+        if (input.userId && rc.ownerUserId === input.userId) {
+          return true;
+        }
+        if (normalizedEmail && rc.ownerEmail === normalizedEmail) {
+          return true;
+        }
+        return false;
+      })
+      .sort((a, b) => b.createdAt - a.createdAt);
+
+    return matches[0] ? { ...matches[0] } : null;
+  }
+
+  async listReferralRedemptionsForCode(
+    referralCodeId: string,
+  ): Promise<StoredReferralRedemption[]> {
+    return this.data.referralRedemptions
+      .filter((r) => r.referralCodeId === referralCodeId)
+      .sort((a, b) => b.createdAt - a.createdAt)
+      .map((r) => ({ ...r }));
+  }
+
+  async hasBuyerRedeemedReferral(input: {
+    email?: string | null;
+    userId?: string | null;
+    stripeCustomerId?: string | null;
+  }): Promise<boolean> {
+    const normalizedEmail = input.email?.trim().toLowerCase() ?? null;
+    return this.data.referralRedemptions.some(
+      (r) =>
+        (normalizedEmail !== null && r.referredEmail === normalizedEmail) ||
+        (input.userId != null && r.referredUserId === input.userId) ||
+        (input.stripeCustomerId != null &&
+          r.referredStripeCustomerId === input.stripeCustomerId),
+    );
+  }
+
+  async claimReferralRedemptionTx(input: {
+    code: string;
+    referredUserId: string | null;
+    referredEmail: string;
+    referredStripeCustomerId: string | null;
+    referredStripeSessionId: string;
+    referredPlan: 'pass90';
+    nowMs: number;
+  }): Promise<ClaimReferralRedemptionResult> {
+    const normalizedCode = input.code.trim().toUpperCase();
+    const normalizedEmail = input.referredEmail.trim().toLowerCase();
+
+    const existingForSession = this.data.referralRedemptions.find(
+      (r) => r.referredStripeSessionId === input.referredStripeSessionId,
+    );
+    if (existingForSession) {
+      const rc = this.data.referralCodes.find(
+        (c) => c.id === existingForSession.referralCodeId,
+      );
+      if (rc) {
+        return {
+          status: 'duplicate',
+          referralCode: { ...rc },
+          redemption: { ...existingForSession },
+        };
+      }
+    }
+
+    const rc = this.data.referralCodes.find((c) => c.code === normalizedCode);
+    if (!rc) return { status: 'rejected', reason: 'not_found' };
+    if (rc.revokedAt !== null) return { status: 'rejected', reason: 'revoked' };
+    if (rc.redemptionsCount >= rc.maxRedemptions) {
+      return { status: 'rejected', reason: 'exhausted' };
+    }
+
+    if (
+      normalizedEmail === rc.ownerEmail ||
+      (input.referredUserId &&
+        rc.ownerUserId &&
+        input.referredUserId === rc.ownerUserId) ||
+      (input.referredStripeCustomerId &&
+        rc.ownerStripeCustomerId &&
+        input.referredStripeCustomerId === rc.ownerStripeCustomerId)
+    ) {
+      return { status: 'rejected', reason: 'self_referral' };
+    }
+
+    const alreadyRedeemed = await this.hasBuyerRedeemedReferral({
+      email: normalizedEmail,
+      userId: input.referredUserId,
+      stripeCustomerId: input.referredStripeCustomerId,
+    });
+    if (alreadyRedeemed) {
+      return { status: 'rejected', reason: 'already_redeemed' };
+    }
+
+    rc.redemptionsCount += 1;
+    const redemption: StoredReferralRedemption = {
+      id: crypto.randomUUID(),
+      referralCodeId: rc.id,
+      code: rc.code,
+      referredUserId: input.referredUserId,
+      referredEmail: normalizedEmail,
+      referredStripeCustomerId: input.referredStripeCustomerId,
+      referredStripeSessionId: input.referredStripeSessionId,
+      referredPlan: input.referredPlan,
+      discountCents: rc.friendDiscountCents,
+      rewardCents: rc.referrerRewardCents,
+      rewardStatus: 'pending',
+      stripeRefundId: null,
+      failureReason: null,
+      createdAt: input.nowMs,
+      refundedAt: null,
+    };
+    this.data.referralRedemptions.push(redemption);
+    this.saveToDisk();
+
+    return {
+      status: 'claimed',
+      referralCode: { ...rc },
+      redemption: { ...redemption },
+    };
+  }
+
+  async markReferralRedemptionRefunded(input: {
+    redemptionId: string;
+    stripeRefundId: string;
+    rewardCents: number;
+    nowMs: number;
+  }): Promise<{ transitioned: boolean; refundedCentsTotal: number }> {
+    const redemption = this.data.referralRedemptions.find(
+      (r) => r.id === input.redemptionId,
+    );
+    if (!redemption) {
+      return { transitioned: false, refundedCentsTotal: 0 };
+    }
+    const existingCode = this.data.referralCodes.find(
+      (c) => c.id === redemption.referralCodeId,
+    );
+    if (redemption.rewardStatus === 'refunded') {
+      return {
+        transitioned: false,
+        refundedCentsTotal: existingCode?.refundedCentsTotal ?? 0,
+      };
+    }
+
+    redemption.rewardStatus = 'refunded';
+    redemption.stripeRefundId = input.stripeRefundId;
+    redemption.failureReason = null;
+    redemption.refundedAt = input.nowMs;
+
+    if (existingCode) {
+      existingCode.refundedCentsTotal += input.rewardCents;
+    }
+    this.saveToDisk();
+    return {
+      transitioned: true,
+      refundedCentsTotal: existingCode?.refundedCentsTotal ?? input.rewardCents,
+    };
+  }
+
+  async markReferralRedemptionStatus(input: {
+    redemptionId: string;
+    status: ReferralRewardStatus;
+    failureReason?: string | null;
+  }): Promise<void> {
+    const redemption = this.data.referralRedemptions.find(
+      (r) => r.id === input.redemptionId,
+    );
+    if (!redemption) return;
+    redemption.rewardStatus = input.status;
+    redemption.failureReason = input.failureReason ?? null;
+    this.saveToDisk();
+  }
+
+  async revokeReferralCodeBySourceSession(
+    sourceStripeSessionId: string,
+    nowMs: number,
+  ): Promise<boolean> {
+    const rc = this.data.referralCodes.find(
+      (c) =>
+        c.sourceStripeSessionId === sourceStripeSessionId && c.revokedAt === null,
+    );
+    if (!rc) return false;
+    rc.revokedAt = nowMs;
+    this.saveToDisk();
+    return true;
   }
 }
 

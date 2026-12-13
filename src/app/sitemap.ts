@@ -7,6 +7,7 @@ const CORE_ROUTES = [
   '/reference',
   '/schools',
   '/pricing',
+  '/refer',
   '/study',
   '/drills',
   '/exam',

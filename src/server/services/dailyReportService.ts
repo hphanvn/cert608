@@ -57,8 +57,17 @@ export function renderDailyReportEmail(params: {
   unsubscribeUrl: string;
 }): { subject: string; text: string; html: string } {
   const { snapshot, appUrl, unsubscribeUrl } = params;
-  const { reportDay, funnel, purchases, activePaidUsers, users, teams, reports } =
-    snapshot;
+  const {
+    reportDay,
+    funnel,
+    purchases,
+    activePaidUsers,
+    users,
+    teams,
+    reports,
+    referrals,
+  } = snapshot;
+  const refundedDollars = `$${(referrals.refundedCentsTotal / 100).toFixed(0)}`;
 
   const subject = `Cert608 Daily Report (${reportDay}): ${purchases.yesterday.total} bought · ${funnel.yesterday.checkout_started} checkouts · ${funnel.yesterday.diagnostic_started} diagnostics`;
 
@@ -91,6 +100,18 @@ export function renderDailyReportEmail(params: {
       y: funnel.yesterday.pricing_viewed,
       d7: funnel.last7Days.pricing_viewed,
       all: funnel.allTime.pricing_viewed,
+    },
+    {
+      label: 'Score Shared',
+      y: funnel.yesterday.score_shared,
+      d7: funnel.last7Days.score_shared,
+      all: funnel.allTime.score_shared,
+    },
+    {
+      label: 'Referral Link Copied',
+      y: funnel.yesterday.referral_link_copied,
+      d7: funnel.last7Days.referral_link_copied,
+      all: funnel.allTime.referral_link_copied,
     },
     {
       label: 'Checkouts Started',
@@ -172,6 +193,7 @@ export function renderDailyReportEmail(params: {
     `- Users: +${users.yesterday} yesterday / +${users.last7Days} (7d) / ${users.total} total`,
     `- Teams: +${teams.yesterday} yesterday / ${teams.total} active teams (${teams.seatsUsed} seats used)`,
     `- Readiness Reports: +${reports.yesterday} yesterday / ${reports.total} total`,
+    `- Classmate Referrals: +${referrals.conversionsYesterday} yesterday / +${referrals.conversions7d} (7d) / ${referrals.conversionsTotal} total (${referrals.activeCodes} active codes · ${refundedDollars} cashback refunded)`,
     '',
     'DASHBOARDS',
     `- App: ${appUrl}`,
@@ -249,7 +271,8 @@ export function renderDailyReportEmail(params: {
         <strong>Active Pro Users:</strong> ${activePaidUsers} &nbsp;·&nbsp;
         <strong>Users:</strong> +${users.yesterday} yesterday (${users.total} total) &nbsp;·&nbsp;
         <strong>Teams:</strong> ${teams.total} (${teams.seatsUsed} seats) &nbsp;·&nbsp;
-        <strong>Reports:</strong> +${reports.yesterday} yesterday (${reports.total} total)
+        <strong>Reports:</strong> +${reports.yesterday} yesterday (${reports.total} total) &nbsp;·&nbsp;
+        <strong>Referrals:</strong> +${referrals.conversionsYesterday} yesterday (${referrals.conversionsTotal} total · ${escapeHtml(refundedDollars)} refunded)
       </p>
 
       <div style="padding:12px 14px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:8px;font-size:12px;color:#475569;">
