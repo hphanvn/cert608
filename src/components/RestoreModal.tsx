@@ -53,7 +53,7 @@ export function RestoreModal() {
       });
       if (ent.isPro) {
         await refreshEntitlement();
-        setSuccessMsg('Pro access restored on this device.');
+        setSuccessMsg('Pro access restored.');
         setTimeout(() => {
           closeRestore();
           closePaywall();
@@ -76,23 +76,23 @@ export function RestoreModal() {
       role="dialog"
       aria-modal="true"
       aria-labelledby="restore-modal-title"
-      className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4"
+      className="fixed inset-0 z-50 flex items-end justify-center bg-black/55 sm:items-center sm:p-4"
     >
-      <div className="w-full max-w-md rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-5 shadow-xl">
+      <div className="w-full max-w-md rounded-t-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-5 shadow-xl sm:rounded-2xl">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
-            <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
-              <KeyRound className="h-4 w-4" aria-hidden="true" />
+            <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
+              <KeyRound className="h-5 w-5" aria-hidden="true" />
             </span>
             <div>
               <h2
                 id="restore-modal-title"
-                className="text-lg font-semibold text-[var(--ink-primary)]"
+                className="text-lg font-bold text-[var(--ink-primary)]"
               >
                 Restore Pro Purchase
               </h2>
               <p className="text-xs text-[var(--ink-muted)]">
-                Verify the email used at checkout
+                Use the email from checkout
               </p>
             </div>
           </div>
@@ -100,7 +100,7 @@ export function RestoreModal() {
             type="button"
             onClick={handleClose}
             aria-label="Close restore modal"
-            className="tactile-press flex h-11 w-11 items-center justify-center rounded-lg text-[var(--ink-secondary)] hover-surface"
+            className="tactile-press flex h-11 w-11 items-center justify-center rounded-xl text-[var(--ink-secondary)] hover-surface"
           >
             <X className="h-5 w-5" />
           </button>
@@ -111,9 +111,9 @@ export function RestoreModal() {
             <div>
               <label
                 htmlFor="restore-email"
-                className="block text-sm font-medium text-[var(--ink-primary)]"
+                className="block text-sm font-semibold text-[var(--ink-primary)]"
               >
-                Checkout email address
+                Checkout email
               </label>
               <input
                 id="restore-email"
@@ -122,15 +122,12 @@ export function RestoreModal() {
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 placeholder="you@example.com"
-                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--canvas)] px-3 text-sm text-[var(--ink-primary)]"
+                className="mt-1.5 min-h-[48px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--canvas)] px-3 text-sm text-[var(--ink-primary)]"
               />
-              <p className="mt-1.5 text-xs text-[var(--ink-muted)]">
-                If an active 14-Day, 90-Day, Team Pass, or legacy purchase matches this email, we will send a 6-digit verification code.
-              </p>
             </div>
 
             {error && (
-              <p role="alert" className="text-xs font-medium text-[var(--error)]">
+              <p role="alert" className="text-xs font-semibold text-[var(--error)]">
                 {error}
               </p>
             )}
@@ -138,44 +135,37 @@ export function RestoreModal() {
             <button
               type="submit"
               disabled={busy}
-              className="tactile-press min-h-[44px] w-full rounded-xl bg-[var(--accent)] px-4 text-sm font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] disabled:opacity-60"
+              className="tactile-press min-h-[48px] w-full rounded-xl bg-[var(--accent)] px-4 text-sm font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] disabled:opacity-60"
             >
-              {busy ? 'Sending code...' : 'Send 6-Digit Code'}
+              {busy ? 'Sending...' : 'Send 6-Digit Code'}
             </button>
           </form>
         ) : (
           <form onSubmit={handleVerifyCode} className="mt-4 space-y-4">
             <p className="text-xs text-[var(--ink-secondary)]">
-              Enter the 6-digit code sent to <strong className="text-[var(--ink-primary)]">{email}</strong>. Expires in 10 minutes.
+              Enter the 6-digit code sent to{' '}
+              <strong className="text-[var(--ink-primary)]">{email}</strong>.
             </p>
-            <div>
-              <label
-                htmlFor="restore-code"
-                className="block text-sm font-medium text-[var(--ink-primary)]"
-              >
-                6-digit verification code
-              </label>
-              <input
-                id="restore-code"
-                type="text"
-                inputMode="numeric"
-                pattern="\d{6}"
-                maxLength={6}
-                required
-                value={code}
-                onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                placeholder="000000"
-                className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--canvas)] px-3 font-mono text-lg tracking-widest text-[var(--ink-primary)] tabular-nums"
-              />
-            </div>
+            <input
+              id="restore-code"
+              type="text"
+              inputMode="numeric"
+              pattern="\d{6}"
+              maxLength={6}
+              required
+              value={code}
+              onChange={(e) => setCode(e.target.value.replace(/\D/g, '').slice(0, 6))}
+              placeholder="000000"
+              className="min-h-[52px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--canvas)] px-3 text-center font-mono text-xl tracking-widest text-[var(--ink-primary)] tabular-nums"
+            />
 
             {error && (
-              <p role="alert" className="text-xs font-medium text-[var(--error)]">
+              <p role="alert" className="text-xs font-semibold text-[var(--error)]">
                 {error}
               </p>
             )}
             {successMsg && (
-              <p role="status" className="text-xs font-medium text-[var(--success)]">
+              <p role="status" className="text-xs font-semibold text-[var(--success)]">
                 {successMsg}
               </p>
             )}
@@ -187,16 +177,16 @@ export function RestoreModal() {
                   setStep('email');
                   setError(null);
                 }}
-                className="tactile-press min-h-[44px] flex-1 rounded-xl border border-[var(--border-hairline)] px-4 text-sm font-medium text-[var(--ink-secondary)] hover-surface"
+                className="tactile-press min-h-[48px] flex-1 rounded-xl border border-[var(--border-hairline)] px-4 text-sm font-semibold text-[var(--ink-secondary)] hover-surface"
               >
                 Back
               </button>
               <button
                 type="submit"
                 disabled={busy || code.length !== 6}
-                className="tactile-press min-h-[44px] flex-1 rounded-xl bg-[var(--accent)] px-4 text-sm font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] disabled:opacity-60"
+                className="tactile-press min-h-[48px] flex-1 rounded-xl bg-[var(--accent)] px-4 text-sm font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] disabled:opacity-60"
               >
-                {busy ? 'Verifying...' : 'Verify & Restore'}
+                {busy ? 'Verifying...' : 'Restore'}
               </button>
             </div>
           </form>

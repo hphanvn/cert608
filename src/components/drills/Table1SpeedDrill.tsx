@@ -72,39 +72,37 @@ export function Table1SpeedDrill() {
     window.setTimeout(() => {
       setFeedback(null);
       setCurrent((prev) => pickNextTable1Scenario(scenarios, prev.id));
-    }, 650);
+    }, 600);
   };
 
   return (
-    <div className="space-y-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-4 sm:p-6">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 className="text-lg font-bold text-[var(--ink-primary)]">
-            {isEs
-              ? 'Práctica Rápida: Tabla 1 y Equipos Pequeños'
-              : '60-Second Table 1 Vacuum Speed-Drill'}
+            {isEs ? 'Vacíos Tabla 1' : 'Table 1 Vacuum Drill'}
           </h2>
           <p className="text-xs text-[var(--ink-secondary)]">
             {isEs
-              ? 'Memoriza los umbrales exactos de 40 CFR § 82.156(b) y la fecha del equipo de recuperación.'
-              : 'Build instant muscle memory for 40 CFR § 82.156(b) Table 1 levels & recovery-machine dates.'}
+              ? '40 CFR § 82.156(b) · Niveles de evacuación'
+              : '40 CFR § 82.156(b) · Required vacuum levels'}
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex items-center gap-1.5">
           <button
             type="button"
             onClick={() => {
               setMode('timed');
               setRunning(false);
             }}
-            className={`min-h-[40px] rounded-lg px-3 text-xs font-semibold ${
+            className={`tactile-press min-h-[42px] rounded-xl px-3.5 text-xs font-bold ${
               mode === 'timed'
                 ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
-                : 'border border-[var(--border-hairline)] text-[var(--ink-secondary)]'
+                : 'border border-[var(--border-hairline)] bg-[var(--card)] text-[var(--ink-secondary)]'
             }`}
           >
-            60s Sprint
+            60s
           </button>
           <button
             type="button"
@@ -113,96 +111,94 @@ export function Table1SpeedDrill() {
               setRunning(true);
               setFeedback(null);
             }}
-            className={`min-h-[40px] rounded-lg px-3 text-xs font-semibold ${
+            className={`tactile-press min-h-[42px] rounded-xl px-3.5 text-xs font-bold ${
               mode === 'practice'
                 ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
-                : 'border border-[var(--border-hairline)] text-[var(--ink-secondary)]'
+                : 'border border-[var(--border-hairline)] bg-[var(--card)] text-[var(--ink-secondary)]'
             }`}
           >
-            {isEs ? 'Libre' : 'Untimed'}
+            {isEs ? 'Libre' : 'Free'}
           </button>
         </div>
       </div>
 
-      {/* Live Stats Bar */}
-      <div className="grid grid-cols-3 gap-2 text-center text-xs">
-        <div className="rounded-xl bg-[var(--surface-soft)] p-2.5">
-          <p className="inline-flex items-center gap-1 text-[var(--ink-muted)]">
+      {/* Top 3-Stat Strip */}
+      <div className="grid grid-cols-3 gap-2.5 text-center">
+        <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-3">
+          <p className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--ink-muted)]">
             <Timer className="h-3.5 w-3.5" aria-hidden="true" />
             <span>{mode === 'timed' ? (isEs ? 'Tiempo' : 'Time') : isEs ? 'Modo' : 'Mode'}</span>
           </p>
-          <p className="mt-0.5 font-mono text-base font-bold text-[var(--ink-primary)] tabular-nums">
+          <p className="mt-0.5 font-mono text-xl font-bold text-[var(--ink-primary)] tabular-nums">
             {mode === 'timed' ? `${secondsLeft}s` : '∞'}
           </p>
         </div>
-        <div className="rounded-xl bg-[var(--surface-soft)] p-2.5">
-          <p className="inline-flex items-center gap-1 text-[var(--ink-muted)]">
+        <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-3">
+          <p className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--ink-muted)]">
             <Flame className="h-3.5 w-3.5 text-[var(--warning)]" aria-hidden="true" />
             <span>{isEs ? 'Racha' : 'Streak'}</span>
           </p>
-          <p className="mt-0.5 font-mono text-base font-bold text-[var(--ink-primary)] tabular-nums">
+          <p className="mt-0.5 font-mono text-xl font-bold text-[var(--ink-primary)] tabular-nums">
             {streak}
           </p>
         </div>
-        <div className="rounded-xl bg-[var(--surface-soft)] p-2.5">
-          <p className="inline-flex items-center gap-1 text-[var(--ink-muted)]">
+        <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-3">
+          <p className="inline-flex items-center gap-1 text-[11px] font-semibold text-[var(--ink-muted)]">
             <Trophy className="h-3.5 w-3.5 text-[var(--success)]" aria-hidden="true" />
             <span>{isEs ? 'Récord' : 'Best'}</span>
           </p>
-          <p className="mt-0.5 font-mono text-base font-bold text-[var(--ink-primary)] tabular-nums">
+          <p className="mt-0.5 font-mono text-xl font-bold text-[var(--ink-primary)] tabular-nums">
             {state.drillStats.table1BestScore}
           </p>
         </div>
       </div>
 
       {mode === 'timed' && !running ? (
-        <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--canvas)] p-6 text-center">
+        <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-7 text-center">
           {secondsLeft === 0 && (
-            <p className="mb-3 text-sm font-bold text-[var(--accent)]">
-              {isEs
-                ? `¡Tiempo! Puntuación: ${score} aciertos`
-                : `Time! Final score: ${score} correct`}
+            <p className="mb-4 font-mono text-lg font-bold text-[var(--accent)] tabular-nums">
+              {isEs ? `Puntuación: ${score}` : `Score: ${score} correct`}
             </p>
           )}
           <button
             type="button"
             onClick={startRun}
-            className="tactile-press inline-flex min-h-[46px] items-center gap-2 rounded-xl bg-[var(--accent)] px-6 text-sm font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
+            className="tactile-press inline-flex min-h-[54px] items-center gap-2 rounded-xl bg-[var(--accent)] px-7 text-base font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
           >
             {secondsLeft === 0 ? (
-              <RotateCcw className="h-4 w-4" aria-hidden="true" />
+              <RotateCcw className="h-5 w-5" aria-hidden="true" />
             ) : (
-              <Play className="h-4 w-4" aria-hidden="true" />
+              <Play className="h-5 w-5" aria-hidden="true" />
             )}
             <span>
               {secondsLeft === 0
                 ? isEs
-                  ? 'Jugar de Nuevo'
+                  ? 'Otra Vez'
                   : 'Run Again'
                 : isEs
-                  ? 'Iniciar Sprint de 60s'
-                  : 'Start 60-Second Sprint'}
+                  ? 'Iniciar 60s'
+                  : 'Start 60s Sprint'}
             </span>
           </button>
         </div>
       ) : (
-        <div className="space-y-3 rounded-xl border border-[var(--border-hairline)] bg-[var(--canvas)] p-4 sm:p-5">
+        <div className="space-y-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-5">
           <div className="flex items-center justify-between gap-2 text-xs text-[var(--ink-muted)]">
-            <span>{current.citation}</span>
-            <span className="font-mono font-semibold text-[var(--ink-primary)]">
-              Score: {score}
+            <span className="font-mono">{current.citation}</span>
+            <span className="font-mono font-bold text-[var(--ink-primary)] tabular-nums">
+              {isEs ? 'Puntos' : 'Score'}: {score}
             </span>
           </div>
-          <p className="text-base font-semibold text-[var(--ink-primary)]">
+          <p className="text-base font-bold leading-snug text-[var(--ink-primary)] sm:text-lg">
             {current.prompt[locale]}
           </p>
 
-          <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
             {current.choices.map((choice) => {
               const isChosen = feedback?.chosen === choice;
               const isCorrectChoice = choice === current.correctAnswer;
               let style =
-                'border-[var(--border-hairline)] bg-[var(--card)] text-[var(--ink-primary)] hover-surface';
+                'border-[var(--border-hairline)] bg-[var(--canvas)] text-[var(--ink-primary)] hover-surface';
               if (feedback) {
                 if (isCorrectChoice) {
                   style =
@@ -218,7 +214,7 @@ export function Table1SpeedDrill() {
                   key={choice}
                   type="button"
                   onClick={() => handleAnswer(choice)}
-                  className={`tactile-press min-h-[48px] rounded-xl border px-4 py-2.5 text-left font-mono text-sm font-semibold ${style}`}
+                  className={`tactile-press min-h-[60px] rounded-xl border px-4 py-3 text-center font-mono text-base font-bold ${style}`}
                 >
                   {choice}
                 </button>

@@ -23,17 +23,17 @@ export function PaywallModal() {
               id="paywall-modal-title"
               className="text-xl font-bold text-[var(--ink-primary)]"
             >
-              Upgrade to Cert608 Pro
+              Unlock Cert608 Pro
             </h2>
             <p className="mt-1 text-sm text-[var(--ink-secondary)]">
-              Unlock unlimited 25-Q Section &amp; 100-Q Universal Mocks, the full question bank, Mistakes Deck mastery, and A2L / 2026 filters.
+              Full question bank, 25-Q &amp; 100-Q exams, and Mistakes Deck.
             </p>
           </div>
           <button
             type="button"
             onClick={closePaywall}
             aria-label="Close upgrade modal"
-            className="tactile-press flex h-11 w-11 shrink-0 items-center justify-center rounded-lg text-[var(--ink-secondary)] hover-surface"
+            className="tactile-press flex h-11 w-11 shrink-0 items-center justify-center rounded-xl text-[var(--ink-secondary)] hover-surface"
           >
             <X className="h-5 w-5" />
           </button>

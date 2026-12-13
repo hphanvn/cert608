@@ -193,16 +193,16 @@ export default function TeamPage() {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h1 className="text-xl font-bold text-[var(--ink-primary)] sm:text-2xl">
-            {isEs ? 'Equipos de Taller y Escuelas' : 'Shop & School Team Pass'}
+            {isEs ? 'Equipos de Taller' : 'Shop & School Team'}
           </h1>
           <p className="text-xs text-[var(--ink-secondary)] sm:text-sm">
             {isEs
-              ? 'Canjea un código de asiento o administra la preparación de tus aprendices.'
-              : 'Redeem a seat invite code or monitor apprentice Section 608 readiness.'}
+              ? 'Canjea un código o revisa el avance de tu equipo.'
+              : 'Redeem a seat code or track apprentice readiness.'}
           </p>
         </div>
         {!authUser && (
@@ -211,7 +211,7 @@ export default function TeamPage() {
             onClick={openAccount}
             className="tactile-press min-h-[44px] rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-ink)]"
           >
-            {isEs ? 'Iniciar Sesión' : 'Sign In to Manage or Redeem'}
+            {isEs ? 'Iniciar Sesión' : 'Sign In'}
           </button>
         )}
       </div>
@@ -219,7 +219,7 @@ export default function TeamPage() {
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-[var(--border-hairline)] bg-[var(--error-soft)] px-4 py-3 text-xs font-medium text-[var(--error)]"
+          className="rounded-xl bg-[var(--error-soft)] px-4 py-3 text-xs font-semibold text-[var(--error)]"
         >
           {error}
         </div>
@@ -228,24 +228,24 @@ export default function TeamPage() {
       {/* Seat Code Redemption */}
       <form
         onSubmit={handleRedeem}
-        className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-5"
+        className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-4 sm:p-5"
       >
         <div className="flex items-center gap-2 text-sm font-bold text-[var(--ink-primary)]">
           <Ticket className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
-          <span>{isEs ? 'Canjear Código de Asiento' : 'Redeem a Team Seat Code'}</span>
+          <span>{isEs ? 'Canjear Código' : 'Redeem Seat Code'}</span>
         </div>
-        <div className="mt-3 flex flex-wrap gap-2">
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
           <input
             type="text"
             value={seatCode}
             onChange={(e) => setSeatCode(e.target.value.toUpperCase())}
             placeholder="CERT608-XXXX-XXXX"
-            className="min-h-[44px] flex-1 rounded-xl border border-[var(--border-strong)] bg-[var(--canvas)] px-3 font-mono text-sm uppercase text-[var(--ink-primary)]"
+            className="min-h-[48px] flex-1 rounded-xl border border-[var(--border-strong)] bg-[var(--canvas)] px-3 font-mono text-sm uppercase text-[var(--ink-primary)]"
           />
           <button
             type="submit"
             disabled={busy}
-            className="tactile-press min-h-[44px] rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-ink)]"
+            className="tactile-press min-h-[48px] rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-ink)]"
           >
             {!authUser ? 'Sign In & Redeem' : busy ? 'Claiming...' : 'Redeem Seat'}
           </button>
@@ -260,16 +260,16 @@ export default function TeamPage() {
           <div className="flex items-center gap-2 text-[var(--warning)]">
             <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="font-semibold">
-              Dev Mode: Create a 15-seat Demo Shop Team to test Roster &amp; Invite Codes
+              Dev Mode: Create a 15-seat Demo Shop Team
             </span>
           </div>
           <button
             type="button"
             onClick={handleCreateDemoTeam}
             disabled={busy}
-            className="min-h-[40px] rounded-lg border border-[var(--warning)] bg-[var(--card)] px-3 font-semibold text-[var(--ink-primary)]"
+            className="tactile-press min-h-[44px] rounded-xl border border-[var(--warning)] bg-[var(--card)] px-3.5 font-semibold text-[var(--ink-primary)]"
           >
-            Create Demo Shop Team
+            Create Demo Team
           </button>
         </div>
       )}
@@ -284,7 +284,7 @@ export default function TeamPage() {
                   key={tm.id}
                   type="button"
                   onClick={() => setSelectedTeamId(tm.id)}
-                  className={`min-h-[40px] rounded-lg px-3 text-xs font-semibold ${
+                  className={`tactile-press min-h-[42px] rounded-xl px-3.5 text-xs font-semibold ${
                     tm.id === activeTeamId
                       ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
                       : 'border border-[var(--border-hairline)] bg-[var(--card)] text-[var(--ink-primary)]'
@@ -296,39 +296,37 @@ export default function TeamPage() {
             </div>
           )}
 
-          <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-5">
-            <div className="flex flex-wrap items-center justify-between gap-3">
-              <div className="flex items-center gap-2.5">
-                <Users className="h-5 w-5 text-[var(--accent)]" aria-hidden="true" />
-                <div>
-                  <h2 className="text-lg font-bold text-[var(--ink-primary)]">
-                    {visibleDashboard.team.name}
-                  </h2>
-                  <p className="text-xs text-[var(--ink-muted)]">
-                    Seats used: {visibleDashboard.team.seatsUsed} / {visibleDashboard.team.seatLimit} · Expires{' '}
-                    {new Date(visibleDashboard.team.expiresAt).toLocaleDateString()}
-                  </p>
-                </div>
+          <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-4 sm:p-5">
+            <div className="flex items-center gap-2.5">
+              <Users className="h-5 w-5 text-[var(--accent)]" aria-hidden="true" />
+              <div>
+                <h2 className="text-lg font-bold text-[var(--ink-primary)]">
+                  {visibleDashboard.team.name}
+                </h2>
+                <p className="text-xs text-[var(--ink-muted)]">
+                  {visibleDashboard.team.seatsUsed}/{visibleDashboard.team.seatLimit} seats · Expires{' '}
+                  {new Date(visibleDashboard.team.expiresAt).toLocaleDateString()}
+                </p>
               </div>
             </div>
 
             {/* Cohort Codes */}
             <div className="mt-5 border-t border-[var(--border-hairline)] pt-4">
               <h3 className="text-sm font-bold text-[var(--ink-primary)]">
-                Invite Seat Codes
+                Invite Codes
               </h3>
-              <form onSubmit={handleCreateCode} className="mt-2 flex flex-wrap gap-2">
+              <form onSubmit={handleCreateCode} className="mt-2 flex flex-col gap-2 sm:flex-row">
                 <input
                   type="text"
                   value={cohortLabel}
                   onChange={(e) => setCohortLabel(e.target.value)}
-                  placeholder="Cohort label (e.g. Spring Apprentices)"
-                  className="min-h-[42px] flex-1 rounded-lg border border-[var(--border-strong)] bg-[var(--canvas)] px-3 text-xs text-[var(--ink-primary)]"
+                  placeholder="Group label (e.g. Spring Crew)"
+                  className="min-h-[44px] flex-1 rounded-xl border border-[var(--border-strong)] bg-[var(--canvas)] px-3 text-xs text-[var(--ink-primary)]"
                 />
                 <button
                   type="submit"
                   disabled={busy}
-                  className="tactile-press inline-flex min-h-[42px] items-center gap-1 rounded-lg bg-[var(--accent)] px-3.5 text-xs font-semibold text-[var(--accent-ink)]"
+                  className="tactile-press inline-flex min-h-[44px] items-center justify-center gap-1 rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-ink)]"
                 >
                   <Plus className="h-4 w-4" aria-hidden="true" />
                   <span>New Code</span>
@@ -359,7 +357,7 @@ export default function TeamPage() {
                       <button
                         type="button"
                         onClick={() => copyText(c.code)}
-                        className="inline-flex min-h-[36px] items-center gap-1 rounded-lg border border-[var(--border-hairline)] px-2.5 text-xs font-medium text-[var(--ink-primary)]"
+                        className="tactile-press inline-flex min-h-[40px] items-center gap-1 rounded-lg border border-[var(--border-hairline)] px-3 text-xs font-semibold text-[var(--ink-primary)]"
                       >
                         {copiedCode === c.code ? (
                           <Check className="h-3.5 w-3.5 text-[var(--success)]" />
@@ -373,7 +371,7 @@ export default function TeamPage() {
                           type="button"
                           onClick={() => void handleRevokeCode(c.id)}
                           aria-label="Revoke code"
-                          className="inline-flex min-h-[36px] items-center rounded-lg border border-[var(--border-hairline)] px-2.5 text-[var(--error)]"
+                          className="tactile-press inline-flex min-h-[40px] min-w-[40px] items-center justify-center rounded-lg border border-[var(--border-hairline)] px-2.5 text-[var(--error)]"
                         >
                           <Trash2 className="h-3.5 w-3.5" />
                         </button>
@@ -384,12 +382,65 @@ export default function TeamPage() {
               </div>
             </div>
 
-            {/* Apprentice Readiness Roster */}
+            {/* Responsive Apprentice Readiness Roster */}
             <div className="mt-5 border-t border-[var(--border-hairline)] pt-4">
               <h3 className="text-sm font-bold text-[var(--ink-primary)]">
-                Apprentice Readiness Roster
+                Crew Readiness
               </h3>
-              <div className="mt-3 overflow-x-auto">
+
+              {/* Mobile stacked cards */}
+              <div className="mt-3 space-y-2.5 md:hidden">
+                {visibleDashboard.members.map((m) => (
+                  <div
+                    key={m.memberId}
+                    className="rounded-xl border border-[var(--border-hairline)] bg-[var(--canvas)] p-3.5 text-xs"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div>
+                        <p className="font-bold text-[var(--ink-primary)]">
+                          {m.displayName || m.email}
+                        </p>
+                        <p className="text-[11px] text-[var(--ink-muted)]">
+                          {m.role} · {m.totalAttempts} attempts
+                        </p>
+                      </div>
+                      <span className="font-mono text-base font-bold text-[var(--ink-primary)] tabular-nums">
+                        {m.overallReadiness}%
+                      </span>
+                    </div>
+                    <div className="mt-2.5 grid grid-cols-4 gap-1.5 text-center font-mono">
+                      <div className="rounded-lg bg-[var(--surface-soft)] py-1">
+                        <span className="block text-[10px] text-[var(--ink-muted)]">Core</span>
+                        <span className="font-bold">{m.bySection.core}%</span>
+                      </div>
+                      <div className="rounded-lg bg-[var(--surface-soft)] py-1">
+                        <span className="block text-[10px] text-[var(--ink-muted)]">I</span>
+                        <span className="font-bold">{m.bySection.type1}%</span>
+                      </div>
+                      <div className="rounded-lg bg-[var(--surface-soft)] py-1">
+                        <span className="block text-[10px] text-[var(--ink-muted)]">II</span>
+                        <span className="font-bold">{m.bySection.type2}%</span>
+                      </div>
+                      <div className="rounded-lg bg-[var(--surface-soft)] py-1">
+                        <span className="block text-[10px] text-[var(--ink-muted)]">III</span>
+                        <span className="font-bold">{m.bySection.type3}%</span>
+                      </div>
+                    </div>
+                    {m.role !== 'owner' && (
+                      <button
+                        type="button"
+                        onClick={() => void handleRemoveMember(m.memberId)}
+                        className="mt-2.5 min-h-[36px] text-xs font-semibold text-[var(--error)] hover:underline"
+                      >
+                        Remove
+                      </button>
+                    )}
+                  </div>
+                ))}
+              </div>
+
+              {/* Desktop table */}
+              <div className="mt-3 hidden overflow-x-auto md:block">
                 <table className="w-full border-collapse text-left text-xs">
                   <thead>
                     <tr className="border-b border-[var(--border-hairline)] text-[var(--ink-muted)]">
@@ -425,7 +476,7 @@ export default function TeamPage() {
                             <button
                               type="button"
                               onClick={() => void handleRemoveMember(m.memberId)}
-                              className="text-xs font-medium text-[var(--error)] hover:underline"
+                              className="text-xs font-semibold text-[var(--error)] hover:underline"
                             >
                               Remove
                             </button>

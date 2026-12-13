@@ -2,8 +2,9 @@
 
 import { Suspense, useMemo, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { ChevronLeft, ChevronRight, Lock } from 'lucide-react';
+import { Bookmark, ChevronLeft, ChevronRight, Lock } from 'lucide-react';
 import { useApp } from '@/components/AppProvider';
+import { SectionEquipmentIcon } from '@/components/HvacGraphics';
 import { QuestionCard } from '@/components/QuestionCard';
 import { SECTION_LABELS } from '@/data/regulatoryConstants';
 import { ALL_SECTIONS, deterministicOptionOrder } from '@/lib/examEngine';
@@ -35,6 +36,7 @@ function StudyWorkspace() {
     bankCounts,
     entitlement,
     state,
+    locale,
     openPaywall,
     recordAttempt,
     toggleBookmark,
@@ -47,6 +49,8 @@ function StudyWorkspace() {
   const [sessionId] = useState(() => crypto.randomUUID());
   const [currentIndex, setCurrentIndex] = useState(0);
   const [answers, setAnswers] = useState<Record<string, OptionId>>({});
+
+  const isEs = locale === 'es';
 
   const filteredQuestions = useMemo<Question[]>(() => {
     if (initialReviewIds && initialReviewIds.length > 0) {
@@ -121,33 +125,42 @@ function StudyWorkspace() {
     }
   };
 
+  const progressPercent =
+    filteredQuestions.length > 0
+      ? Math.round(((safeIndex + 1) / filteredQuestions.length) * 100)
+      : 0;
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <div>
-          <h1 className="text-xl font-bold text-[var(--ink-primary)] sm:text-2xl">
-            {initialReviewIds ? 'Review Missed Questions' : 'Study Mode'}
-          </h1>
-          <p className="text-xs text-[var(--ink-secondary)] sm:text-sm">
-            {entitlement.isPro
-              ? 'Full bank unlocked — instant rationales and eCFR links'
-              : 'Free tier includes 10 preview questions per section (40 total)'}
-          </p>
-        </div>
+        <h1 className="text-xl font-bold text-[var(--ink-primary)] sm:text-2xl">
+          {initialReviewIds
+            ? isEs
+              ? 'Repasar Errores'
+              : 'Review Missed'
+            : isEs
+              ? 'Práctica'
+              : 'Practice'}
+        </h1>
         {!entitlement.isPro && lockedCountInSelected > 0 && (
           <button
             type="button"
             onClick={openPaywall}
-            className="tactile-press inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--accent-soft)] px-3.5 text-xs font-semibold text-[var(--accent)]"
+            className="tactile-press inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[var(--accent-soft)] px-3.5 text-xs font-bold text-[var(--accent)]"
           >
             <Lock className="h-3.5 w-3.5" aria-hidden="true" />
-            <span>Unlock {lockedCountInSelected} more Pro questions</span>
+            <span>
+              {isEs
+                ? `Desbloquear +${lockedCountInSelected}`
+                : `Unlock +${lockedCountInSelected} Pro`}
+            </span>
           </button>
         )}
       </div>
 
       {!initialReviewIds && (
-        <div className="space-y-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-4">
+        <div className="space-y-2.5">
+          {/* Section picker directly on canvas (no outer wrapper card) */}
           <div className="flex flex-wrap gap-2">
             {(['all', ...ALL_SECTIONS] as const).map((sec) => {
               const active = section === sec;
@@ -159,64 +172,72 @@ function StudyWorkspace() {
                     setSection(sec);
                     setCurrentIndex(0);
                   }}
-                  className={`tactile-press min-h-[44px] rounded-xl px-3.5 text-xs font-semibold sm:text-sm ${
+                  className={`tactile-press inline-flex min-h-[44px] items-center gap-2 rounded-xl px-3.5 text-xs font-bold sm:text-sm ${
                     active
-                      ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
-                      : 'border border-[var(--border-hairline)] bg-[var(--canvas)] text-[var(--ink-secondary)] hover-surface'
+                      ? 'border-2 border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
+                      : 'border border-[var(--border-hairline)] bg-[var(--card)] text-[var(--ink-secondary)] hover-surface'
                   }`}
                 >
-                  {sec === 'all' ? 'All Sections' : SECTION_LABELS[sec]}
+                  {sec !== 'all' && (
+                    <SectionEquipmentIcon section={sec} className="h-5 w-5 shrink-0" />
+                  )}
+                  <span>{sec === 'all' ? (isEs ? 'Todas' : 'All') : SECTION_LABELS[sec]}</span>
                 </button>
               );
             })}
           </div>
 
-          <div className="flex flex-wrap gap-2 pt-1">
+          <div className="flex flex-wrap gap-2">
             <button
               type="button"
               onClick={() => {
                 setOnlyBookmarks((v) => !v);
                 setCurrentIndex(0);
               }}
-              className={`tactile-press inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-3 text-xs font-medium ${
+              className={`tactile-press inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold ${
                 onlyBookmarks
                   ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                  : 'border-[var(--border-hairline)] text-[var(--ink-secondary)] hover-surface'
+                  : 'border-[var(--border-hairline)] bg-[var(--card)] text-[var(--ink-secondary)] hover-surface'
               }`}
             >
-              Bookmarked ({state.bookmarks.length})
+              <Bookmark className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>
+                {isEs ? 'Guardadas' : 'Saved'} ({state.bookmarks.length})
+              </span>
             </button>
 
             <button
               type="button"
               onClick={() => handleProFilterToggle('a2l')}
-              className={`tactile-press inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-3 text-xs font-medium ${
+              className={`tactile-press inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold ${
                 onlyA2L
                   ? 'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]'
-                  : 'border-[var(--border-hairline)] text-[var(--ink-secondary)] hover-surface'
+                  : 'border-[var(--border-hairline)] bg-[var(--card)] text-[var(--ink-secondary)] hover-surface'
               }`}
             >
               {!entitlement.isPro && <Lock className="h-3 w-3" aria-hidden="true" />}
-              <span>A2L &amp; New Rules</span>
+              <span>A2L 2027</span>
             </button>
 
             <button
               type="button"
               onClick={() => handleProFilterToggle('field')}
-              className={`tactile-press inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border px-3 text-xs font-medium ${
+              className={`tactile-press inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border px-3 text-xs font-semibold ${
                 onlyFieldRules
                   ? 'border-[var(--warning)] bg-[var(--warning-soft)] text-[var(--warning)]'
-                  : 'border-[var(--border-hairline)] text-[var(--ink-secondary)] hover-surface'
+                  : 'border-[var(--border-hairline)] bg-[var(--card)] text-[var(--ink-secondary)] hover-surface'
               }`}
-              title="AIM Act & Technology Transitions rules (not on the Section 608 exam)"
+              title="AIM Act & Technology Transitions rules (not on Section 608 exam)"
             >
               {!entitlement.isPro && <Lock className="h-3 w-3" aria-hidden="true" />}
-              <span>Beyond the exam: 2026 field rules</span>
+              <span>{isEs ? 'Reglas 2026' : '2026 Field'}</span>
             </button>
           </div>
           {onlyFieldRules && (
-            <p className="text-xs font-medium text-[var(--warning)]">
-              Field Track — Not on the Section 608 exam (covers AIM Act 40 CFR Part 84 &amp; Technology Transitions).
+            <p className="text-xs font-semibold text-[var(--warning)]">
+              {isEs
+                ? 'Solo campo — no entra en el examen 608.'
+                : 'Field rules only — not on the Section 608 exam.'}
             </p>
           )}
         </div>
@@ -224,17 +245,12 @@ function StudyWorkspace() {
 
       {!hydrated ? (
         <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-8 text-center text-sm text-[var(--ink-muted)]">
-          Loading question bank...
+          {isEs ? 'Cargando preguntas...' : 'Loading questions...'}
         </div>
       ) : !currentQuestion ? (
         <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-8 text-center">
-          <p className="text-sm font-medium text-[var(--ink-primary)]">
-            No questions match your current filter.
-          </p>
-          <p className="mt-1 text-xs text-[var(--ink-muted)]">
-            {onlyFieldRules
-              ? 'Field-rule questions are added during full bank expansion batches (Prompt 2).'
-              : 'Try clearing your bookmark or topic filter.'}
+          <p className="text-sm font-semibold text-[var(--ink-primary)]">
+            {isEs ? 'Sin preguntas con este filtro.' : 'No questions match this filter.'}
           </p>
         </div>
       ) : (
@@ -248,7 +264,8 @@ function StudyWorkspace() {
             showFeedback={Boolean(answers[currentQuestion.id])}
             isBookmarked={state.bookmarks.includes(currentQuestion.id)}
             onToggleBookmark={() => toggleBookmark(currentQuestion.id)}
-            questionNumberLabel={`Question ${safeIndex + 1} of ${filteredQuestions.length}`}
+            questionNumberLabel={`${safeIndex + 1} / ${filteredQuestions.length}`}
+            progressPercent={progressPercent}
             showPtButton
           />
 
@@ -257,13 +274,13 @@ function StudyWorkspace() {
               type="button"
               disabled={safeIndex === 0}
               onClick={() => setCurrentIndex((i) => Math.max(0, i - 1))}
-              className="tactile-press inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--card)] px-4 text-sm font-medium text-[var(--ink-primary)] hover-surface disabled:opacity-45"
+              className="tactile-press inline-flex min-h-[52px] flex-1 items-center justify-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--card)] px-4 text-sm font-semibold text-[var(--ink-primary)] hover-surface disabled:opacity-45 sm:flex-initial sm:px-6"
             >
-              <ChevronLeft className="h-4 w-4" aria-hidden="true" />
-              <span>Previous</span>
+              <ChevronLeft className="h-5 w-5" aria-hidden="true" />
+              <span>{isEs ? 'Anterior' : 'Previous'}</span>
             </button>
 
-            <span className="font-mono text-xs text-[var(--ink-muted)] tabular-nums">
+            <span className="font-mono text-xs font-semibold text-[var(--ink-muted)] tabular-nums">
               {safeIndex + 1} / {filteredQuestions.length}
             </span>
 
@@ -275,10 +292,10 @@ function StudyWorkspace() {
                   Math.min(filteredQuestions.length - 1, i + 1),
                 )
               }
-              className="tactile-press inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 text-sm font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] disabled:opacity-45"
+              className="tactile-press inline-flex min-h-[52px] flex-1 items-center justify-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 text-sm font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] disabled:opacity-45 sm:flex-initial sm:px-6"
             >
-              <span>Next</span>
-              <ChevronRight className="h-4 w-4" aria-hidden="true" />
+              <span>{isEs ? 'Siguiente' : 'Next'}</span>
+              <ChevronRight className="h-5 w-5" aria-hidden="true" />
             </button>
           </div>
         </>
@@ -292,7 +309,7 @@ export default function StudyPage() {
     <Suspense
       fallback={
         <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-8 text-center text-sm text-[var(--ink-muted)]">
-          Loading Study Mode...
+          Loading...
         </div>
       }
     >

@@ -1,58 +1,64 @@
+import { Check, Minus } from 'lucide-react';
 import { PricingContent } from '@/components/PricingContent';
+
+const COMPARISON_ROWS = [
+  { label: 'Practice Questions', free: '40 (10/sec)', pro: '640+ Full Bank' },
+  { label: 'Mock Exams', free: '20-Q Quiz', pro: '25-Q, Retake & 100-Q' },
+  { label: 'Mistakes Deck', free: 'Count only', pro: '2-Session Mastery' },
+  { label: 'A2L & 2026 Filters', free: false, pro: true },
+  { label: 'HVAC Cheat Sheet', free: true, pro: true },
+] as const;
 
 export default function PricingPage() {
   return (
     <div className="space-y-6">
-      <header className="space-y-1.5">
+      <header className="space-y-1">
         <h1 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
-          Simple, Transparent Pricing
+          Simple One-Time Passes
         </h1>
         <p className="text-sm text-[var(--ink-secondary)]">
-          Start free with 40 preview questions, the 20-Q Diagnostic, and the complete HVAC Cheat Sheet. Upgrade only when you want the full bank and unlimited mock exams.
+          Start free. Upgrade only when you want the full bank and 100-Q mock exams.
         </p>
       </header>
 
-      {/* Free vs Pro comparison */}
-      <section className="overflow-x-auto rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-4 sm:p-6">
-        <h2 className="text-base font-bold text-[var(--ink-primary)]">
-          Free vs. Pro
-        </h2>
-        <table className="mt-3 w-full border-collapse text-left text-xs sm:text-sm">
-          <thead>
-            <tr className="border-b border-[var(--border-hairline)] text-[var(--ink-muted)]">
-              <th className="py-2 pr-3 font-semibold">Feature</th>
-              <th className="py-2 pr-3 font-semibold">Free</th>
-              <th className="py-2 font-semibold text-[var(--accent)]">Pro</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-[var(--border-hairline)] text-[var(--ink-secondary)]">
-            <tr>
-              <td className="py-2.5 pr-3 font-medium text-[var(--ink-primary)]">Practice Questions</td>
-              <td className="py-2.5 pr-3">40 seed (10/section)</td>
-              <td className="py-2.5 font-medium text-[var(--ink-primary)]">Full bank (640+ at launch)</td>
-            </tr>
-            <tr>
-              <td className="py-2.5 pr-3 font-medium text-[var(--ink-primary)]">Mock Exams</td>
-              <td className="py-2.5 pr-3">20-Q Diagnostic</td>
-              <td className="py-2.5 font-medium text-[var(--ink-primary)]">Unlimited 25-Q Section &amp; 100-Q Universal</td>
-            </tr>
-            <tr>
-              <td className="py-2.5 pr-3 font-medium text-[var(--ink-primary)]">Mistakes Deck</td>
-              <td className="py-2.5 pr-3">Missed count preview</td>
-              <td className="py-2.5 font-medium text-[var(--ink-primary)]">Full 2-session mastery review</td>
-            </tr>
-            <tr>
-              <td className="py-2.5 pr-3 font-medium text-[var(--ink-primary)]">Filters</td>
-              <td className="py-2.5 pr-3">Section &amp; Bookmarks</td>
-              <td className="py-2.5 font-medium text-[var(--ink-primary)]">+ A2L &amp; 2026 field-rules track</td>
-            </tr>
-            <tr>
-              <td className="py-2.5 pr-3 font-medium text-[var(--ink-primary)]">HVAC Cheat Sheet</td>
-              <td className="py-2.5 pr-3">Full access</td>
-              <td className="py-2.5 font-medium text-[var(--ink-primary)]">Full access + offline Pro cache</td>
-            </tr>
-          </tbody>
-        </table>
+      {/* Responsive Free vs Pro comparison */}
+      <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-4 sm:p-6">
+        <div className="grid grid-cols-12 gap-2 border-b border-[var(--border-hairline)] pb-2.5 text-xs font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+          <span className="col-span-6">Feature</span>
+          <span className="col-span-3 text-center">Free</span>
+          <span className="col-span-3 text-center text-[var(--accent)]">Pro</span>
+        </div>
+        <div className="divide-y divide-[var(--border-hairline)] text-xs sm:text-sm">
+          {COMPARISON_ROWS.map((row) => (
+            <div key={row.label} className="grid grid-cols-12 items-center gap-2 py-3">
+              <span className="col-span-6 font-semibold text-[var(--ink-primary)]">
+                {row.label}
+              </span>
+              <span className="col-span-3 flex justify-center text-center text-[var(--ink-secondary)]">
+                {typeof row.free === 'boolean' ? (
+                  row.free ? (
+                    <Check className="h-4 w-4 text-[var(--success)]" aria-label="Included" />
+                  ) : (
+                    <Minus className="h-4 w-4 text-[var(--ink-muted)]" aria-label="Not included" />
+                  )
+                ) : (
+                  row.free
+                )}
+              </span>
+              <span className="col-span-3 flex justify-center text-center font-semibold text-[var(--ink-primary)]">
+                {typeof row.pro === 'boolean' ? (
+                  row.pro ? (
+                    <Check className="h-4 w-4 text-[var(--success)]" aria-label="Included" />
+                  ) : (
+                    <Minus className="h-4 w-4 text-[var(--ink-muted)]" aria-label="Not included" />
+                  )
+                ) : (
+                  row.pro
+                )}
+              </span>
+            </div>
+          ))}
+        </div>
       </section>
 
       <PricingContent />

@@ -19,11 +19,11 @@ export function DisclaimerBlock({
 }: DisclaimerBlockProps) {
   return (
     <div
-      className={`rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-soft)] ${
+      className={`rounded-xl bg-[var(--surface-soft)] ${
         compact ? 'p-3.5 text-xs' : 'p-4 text-xs sm:text-sm'
       } text-[var(--ink-secondary)] ${className}`}
     >
-      <p className="leading-relaxed text-[var(--ink-primary)] font-medium">
+      <p className="font-medium leading-relaxed text-[var(--ink-primary)]">
         {MANDATORY_DISCLAIMER}
       </p>
       {showLinks && (
@@ -34,7 +34,7 @@ export function DisclaimerBlock({
                 href={src.url}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[var(--accent)] hover:underline font-medium"
+                className="inline-flex items-center gap-1 font-medium text-[var(--accent)] hover:underline"
               >
                 <span>{src.citation}</span>
                 <ExternalLink className="h-3 w-3 shrink-0" aria-hidden="true" />

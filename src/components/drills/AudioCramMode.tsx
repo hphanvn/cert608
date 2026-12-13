@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { Lock, Pause, Play, SkipForward, Volume2, VolumeX } from 'lucide-react';
 import { useApp } from '@/components/AppProvider';
+import { SoundWaveSvg } from '@/components/HvacGraphics';
 import { SECTION_LABELS } from '@/data/regulatoryConstants';
 import { ALL_SECTIONS } from '@/lib/examEngine';
 import { localizeQuestion } from '@/lib/i18n/localizeQuestion';
@@ -131,37 +132,48 @@ export function AudioCramMode() {
     if (playing) setPhase('question');
   };
 
+  const phaseLabel =
+    phase === 'thinking'
+      ? `${isEs ? 'PIENSA' : 'THINK'}: ${countdown}s`
+      : phase === 'question'
+        ? isEs
+          ? 'PREGUNTA'
+          : 'QUESTION'
+        : phase === 'answer'
+          ? isEs
+            ? 'RESPUESTA'
+            : 'ANSWER'
+          : isEs
+            ? 'LISTO'
+            : 'READY';
+
   return (
-    <div className="space-y-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-4 sm:p-6">
+    <div className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 className="text-lg font-bold text-[var(--ink-primary)]">
-            {isEs
-              ? 'Modo Audio Manos Libres (En Ruta)'
-              : 'Service-Van Hands-Free Audio Cram'}
+            {isEs ? 'Audio en Ruta' : 'Van Audio Cram'}
           </h2>
           <p className="text-xs text-[var(--ink-secondary)]">
-            {isEs
-              ? 'Escucha la pregunta, piensa unos segundos y oye la respuesta explicada.'
-              : 'Reads question → pause to think → reads correct answer & why.'}
+            {isEs ? 'Pregunta → Pausa → Respuesta' : 'Question → Pause → Answer'}
           </p>
         </div>
         <button
           type="button"
           onClick={() => setVoiceEnabled((v) => !v)}
-          className="tactile-press inline-flex min-h-[40px] items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] px-3 text-xs font-semibold text-[var(--ink-primary)]"
+          className="tactile-press inline-flex min-h-[42px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--card)] px-3.5 text-xs font-semibold text-[var(--ink-primary)] hover-surface"
         >
           {voiceEnabled ? (
             <Volume2 className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
           ) : (
             <VolumeX className="h-4 w-4 text-[var(--ink-muted)]" aria-hidden="true" />
           )}
-          <span>{voiceEnabled ? 'Voice On' : 'Visual Only'}</span>
+          <span>{voiceEnabled ? (isEs ? 'Voz Sí' : 'Voice On') : 'Muted'}</span>
         </button>
       </div>
 
       {/* Filters */}
-      <div className="flex flex-wrap gap-2">
+      <div className="flex flex-wrap gap-1.5">
         {(['all', ...ALL_SECTIONS] as const).map((sec) => (
           <button
             key={sec}
@@ -173,10 +185,10 @@ export function AudioCramMode() {
               setSection(sec);
               setIndex(0);
             }}
-            className={`min-h-[40px] rounded-lg px-3 text-xs font-semibold ${
+            className={`tactile-press min-h-[40px] rounded-xl px-3 text-xs font-bold ${
               section === sec
                 ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
-                : 'border border-[var(--border-hairline)] bg-[var(--canvas)] text-[var(--ink-secondary)]'
+                : 'border border-[var(--border-hairline)] bg-[var(--card)] text-[var(--ink-secondary)]'
             }`}
           >
             {sec === 'all' ? (isEs ? 'Todas' : 'All') : SECTION_LABELS[sec]}
@@ -195,80 +207,54 @@ export function AudioCramMode() {
             setSection('mistakes');
             setIndex(0);
           }}
-          className={`inline-flex min-h-[40px] items-center gap-1 rounded-lg px-3 text-xs font-semibold ${
+          className={`tactile-press inline-flex min-h-[40px] items-center gap-1 rounded-xl px-3 text-xs font-bold ${
             section === 'mistakes'
-              ? 'bg-[var(--warning)] text-white'
-              : 'border border-[var(--border-hairline)] bg-[var(--canvas)] text-[var(--ink-secondary)]'
+              ? 'bg-[var(--warning)] text-[var(--status-ink)]'
+              : 'border border-[var(--border-hairline)] bg-[var(--card)] text-[var(--ink-secondary)]'
           }`}
         >
           {!entitlement.isPro && <Lock className="h-3 w-3" aria-hidden="true" />}
-          <span>{isEs ? 'Mis Errores' : 'Mistakes Only'}</span>
+          <span>{isEs ? 'Errores' : 'Mistakes'}</span>
         </button>
       </div>
 
-      <div className="flex flex-wrap items-center gap-4 text-xs text-[var(--ink-secondary)]">
-        <label className="flex items-center gap-2">
-          <span>{isEs ? 'Pausa:' : 'Think pause:'}</span>
-          <select
-            value={pauseSec}
-            onChange={(e) => setPauseSec(Number(e.target.value))}
-            className="min-h-[36px] rounded-lg border border-[var(--border-hairline)] bg-[var(--canvas)] px-2 text-xs text-[var(--ink-primary)]"
-          >
-            <option value={3}>3s</option>
-            <option value={5}>5s</option>
-            <option value={8}>8s</option>
-          </select>
-        </label>
-        <label className="flex items-center gap-2">
-          <span>{isEs ? 'Velocidad:' : 'Speed:'}</span>
-          <select
-            value={rate}
-            onChange={(e) => setRate(Number(e.target.value))}
-            className="min-h-[36px] rounded-lg border border-[var(--border-hairline)] bg-[var(--canvas)] px-2 text-xs text-[var(--ink-primary)]"
-          >
-            <option value={0.9}>0.9×</option>
-            <option value={1}>1.0×</option>
-            <option value={1.2}>1.2×</option>
-          </select>
-        </label>
-      </div>
-
       {currentQ ? (
-        <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--canvas)] p-5">
-          <div className="flex items-center justify-between text-xs text-[var(--ink-muted)]">
-            <span className="font-mono">
-              {currentQ.id} · {safeIndex + 1}/{pool.length}
-            </span>
-            <span className="font-semibold uppercase text-[var(--accent)]">
-              {phase === 'thinking'
-                ? `${isEs ? 'Piensa' : 'Think'}: ${countdown}s`
-                : phase}
+        <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-5">
+          <div className="flex items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <SoundWaveSvg active={playing} phase={phase} />
+              <span className="font-mono text-xs font-bold tracking-wider text-[var(--accent)]">
+                {phaseLabel}
+              </span>
+            </div>
+            <span className="font-mono text-xs font-semibold text-[var(--ink-muted)] tabular-nums">
+              {safeIndex + 1}/{pool.length}
             </span>
           </div>
 
-          <p className="mt-3 text-base font-semibold leading-relaxed text-[var(--ink-primary)]">
+          <p className="mt-4 text-base font-bold leading-snug text-[var(--ink-primary)] sm:text-lg">
             {currentQ.stem}
           </p>
 
           {(phase === 'answer' || phase === 'idle') && (
-            <div className="mt-4 rounded-lg bg-[var(--success-soft)] p-3 text-xs text-[var(--ink-primary)]">
+            <div className="mt-4 rounded-xl bg-[var(--success-soft)] p-3.5 text-xs text-[var(--ink-primary)]">
               <p className="font-bold text-[var(--success)]">
                 {
                   currentQ.options.find((o) => o.id === currentQ.correctOptionId)
                     ?.text
                 }
               </p>
-              <p className="mt-1 text-[var(--ink-secondary)]">
+              <p className="mt-1 leading-relaxed text-[var(--ink-secondary)]">
                 {currentQ.explanation}
               </p>
             </div>
           )}
 
-          <div className="mt-5 flex gap-3">
+          <div className="mt-5 flex gap-2.5">
             <button
               type="button"
               onClick={togglePlay}
-              className="tactile-press inline-flex min-h-[52px] flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-ink)]"
+              className="tactile-press inline-flex min-h-[60px] flex-1 items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-5 text-base font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
             >
               {playing ? (
                 <Pause className="h-5 w-5" aria-hidden="true" />
@@ -282,22 +268,49 @@ export function AudioCramMode() {
                     : 'Pause'
                   : isEs
                     ? 'Iniciar Audio'
-                    : 'Start Audio Cram'}
+                    : 'Play Audio'}
               </span>
             </button>
             <button
               type="button"
               onClick={skipNext}
               aria-label="Next question"
-              className="tactile-press inline-flex min-h-[52px] items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--card)] px-4 text-sm font-semibold text-[var(--ink-primary)] hover-surface"
+              className="tactile-press inline-flex min-h-[60px] items-center justify-center gap-1.5 rounded-xl border border-[var(--border-strong)] bg-[var(--canvas)] px-5 text-sm font-semibold text-[var(--ink-primary)] hover-surface"
             >
               <SkipForward className="h-5 w-5" aria-hidden="true" />
-              <span>{isEs ? 'Siguiente' : 'Next'}</span>
+              <span>{isEs ? 'Sig.' : 'Next'}</span>
             </button>
+          </div>
+
+          <div className="mt-4 flex flex-wrap items-center gap-4 border-t border-[var(--border-hairline)] pt-3 text-xs text-[var(--ink-secondary)]">
+            <label className="flex items-center gap-2 font-medium">
+              <span>{isEs ? 'Pausa:' : 'Pause:'}</span>
+              <select
+                value={pauseSec}
+                onChange={(e) => setPauseSec(Number(e.target.value))}
+                className="min-h-[38px] rounded-lg border border-[var(--border-hairline)] bg-[var(--canvas)] px-2.5 font-mono text-xs font-bold text-[var(--ink-primary)]"
+              >
+                <option value={3}>3s</option>
+                <option value={5}>5s</option>
+                <option value={8}>8s</option>
+              </select>
+            </label>
+            <label className="flex items-center gap-2 font-medium">
+              <span>{isEs ? 'Velocidad:' : 'Speed:'}</span>
+              <select
+                value={rate}
+                onChange={(e) => setRate(Number(e.target.value))}
+                className="min-h-[38px] rounded-lg border border-[var(--border-hairline)] bg-[var(--canvas)] px-2.5 font-mono text-xs font-bold text-[var(--ink-primary)]"
+              >
+                <option value={0.9}>0.9×</option>
+                <option value={1}>1.0×</option>
+                <option value={1.2}>1.2×</option>
+              </select>
+            </label>
           </div>
         </div>
       ) : (
-        <p className="text-xs text-[var(--ink-muted)]">
+        <p className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-6 text-center text-xs text-[var(--ink-muted)]">
           No questions available for this filter yet.
         </p>
       )}

@@ -42,7 +42,7 @@ export function CheckoutSuccessClient({
       } else {
         setStatus('error');
         setErrorMessage(
-          'Your payment has not completed or has already expired. If you were charged, click Retry or use Restore Purchase.',
+          'Payment not completed yet. Click Retry or use Restore Purchase.',
         );
       }
     } catch (err) {
@@ -68,9 +68,7 @@ export function CheckoutSuccessClient({
           setStatus('success');
         } else {
           setStatus('error');
-          setErrorMessage(
-            'Your payment has not completed or has already expired.',
-          );
+          setErrorMessage('Your payment has not completed or has already expired.');
         }
       } catch (err) {
         if (!active) return;
@@ -92,14 +90,14 @@ export function CheckoutSuccessClient({
       {status === 'verifying' && (
         <div className="space-y-3 text-center">
           <Loader2
-            className="mx-auto h-9 w-9 animate-spin text-[var(--accent)]"
+            className="mx-auto h-10 w-10 animate-spin text-[var(--accent)]"
             aria-hidden="true"
           />
           <h1 className="text-xl font-bold text-[var(--ink-primary)]">
             Activating Cert608 Pro...
           </h1>
           <p className="text-sm text-[var(--ink-secondary)]">
-            Confirming your purchase securely with Stripe and caching questions for offline study.
+            Confirming your pass with Stripe.
           </p>
         </div>
       )}
@@ -107,35 +105,35 @@ export function CheckoutSuccessClient({
       {status === 'success' && (
         <div className="space-y-4 text-center">
           <CheckCircle2
-            className="mx-auto h-10 w-10 text-[var(--success)]"
+            className="mx-auto h-12 w-12 text-[var(--success)]"
             aria-hidden="true"
           />
           <h1 className="text-2xl font-bold text-[var(--ink-primary)]">
             Cert608 Pro Unlocked
           </h1>
           <p className="text-sm text-[var(--ink-secondary)]">
-            Your Pro access is active and ready. Start a timed mock exam or drill all study filters.
+            You now have full access to the question bank and mock exams.
           </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
             {unlockedPlan === 'team15' && (
               <Link
                 href="/team"
-                className="tactile-press inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-ink)]"
+                className="tactile-press inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-ink)]"
               >
                 Open Team Dashboard
               </Link>
             )}
             <Link
               href="/study"
-              className="tactile-press inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-ink)]"
+              className="tactile-press inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-ink)]"
             >
-              Open Study Mode
+              Start Practice
             </Link>
             <Link
               href="/exam"
-              className="tactile-press inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--border-hairline)] px-4 text-sm font-medium text-[var(--ink-primary)] hover-surface"
+              className="tactile-press inline-flex min-h-[48px] items-center justify-center rounded-xl border border-[var(--border-hairline)] px-4 text-sm font-semibold text-[var(--ink-primary)] hover-surface"
             >
-              Launch Mock Exam
+              Mock Exam
             </Link>
           </div>
         </div>
@@ -144,7 +142,7 @@ export function CheckoutSuccessClient({
       {status === 'error' && (
         <div className="space-y-4 text-center">
           <XCircle
-            className="mx-auto h-10 w-10 text-[var(--error)]"
+            className="mx-auto h-12 w-12 text-[var(--error)]"
             aria-hidden="true"
           />
           <h1 className="text-xl font-bold text-[var(--ink-primary)]">
@@ -158,15 +156,15 @@ export function CheckoutSuccessClient({
               <button
                 type="button"
                 onClick={runVerification}
-                className="tactile-press inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-ink)]"
+                className="tactile-press inline-flex min-h-[48px] items-center gap-2 rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-ink)]"
               >
                 <RefreshCw className="h-4 w-4" aria-hidden="true" />
-                <span>Retry Verification</span>
+                <span>Retry</span>
               </button>
             )}
             <Link
               href="/pricing"
-              className="tactile-press inline-flex min-h-[44px] items-center justify-center rounded-xl border border-[var(--border-hairline)] px-4 text-sm font-medium text-[var(--ink-primary)] hover-surface"
+              className="tactile-press inline-flex min-h-[48px] items-center justify-center rounded-xl border border-[var(--border-hairline)] px-4 text-sm font-semibold text-[var(--ink-primary)] hover-surface"
             >
               Back to Pricing
             </Link>

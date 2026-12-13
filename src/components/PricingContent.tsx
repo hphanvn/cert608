@@ -131,43 +131,36 @@ export function PricingContent({
 
   return (
     <div className="space-y-5">
-      <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-soft)] px-4 py-2.5 text-xs text-[var(--ink-secondary)]">
-        <strong className="text-[var(--ink-primary)]">
-          {isEs
-            ? 'Cero suscripciones recurrentes.'
-            : 'Zero recurring subscriptions, ever.'}
-        </strong>{' '}
+      <div className="rounded-xl bg-[var(--surface-soft)] px-4 py-3 text-xs font-semibold text-[var(--ink-primary)]">
         {isEs
-          ? 'Paga una sola vez — cuesta menos que una tarifa de reexamen ($25–$50).'
-          : 'One-time passes only — costs less than a single failed retest fee ($25–$50).'}
+          ? 'Un solo pago — sin suscripciones. Cuesta menos que repetir el examen ($25–$50).'
+          : 'One-time pass — no auto-renewal. Costs less than a retest fee ($25–$50).'}
       </div>
 
       {entitlement.isPro && (
-        <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--success-soft)] p-4 text-sm text-[var(--success)]">
-          <p className="font-semibold">
-            Pro access is active
+        <div className="rounded-xl bg-[var(--success-soft)] p-4 text-sm text-[var(--success)]">
+          <p className="font-bold">
+            Pro Active
             {entitlement.plan === 'cram14'
-              ? ' (14-Day Cram Pass)'
+              ? ' (14-Day Pass)'
               : entitlement.plan === 'pass90'
-                ? ' (90-Day Exam Pass)'
+                ? ' (90-Day Pass)'
                 : entitlement.plan === 'team15'
                   ? ` (Team Pass${entitlement.teamName ? ` — ${entitlement.teamName}` : ''})`
                   : entitlement.plan === 'weekly'
-                    ? ' (Legacy Weekly Pass)'
+                    ? ' (Legacy Weekly)'
                     : ' (Dev Preview)'}
-            {expiryText ? ` — valid through ${expiryText}` : ''}.
+            {expiryText ? ` · through ${expiryText}` : ''}
           </p>
           {entitlement.plan === 'weekly' && (
             <button
               type="button"
               onClick={handleManageSubscription}
               disabled={loadingPlan === 'portal'}
-              className="tactile-press mt-2.5 inline-flex min-h-[44px] items-center gap-2 rounded-lg border border-[var(--border-strong)] bg-[var(--card)] px-3.5 text-xs font-semibold text-[var(--ink-primary)] hover-surface"
+              className="tactile-press mt-2.5 inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-[var(--border-strong)] bg-[var(--card)] px-3.5 text-xs font-semibold text-[var(--ink-primary)] hover-surface"
             >
               <CreditCard className="h-4 w-4" aria-hidden="true" />
-              {loadingPlan === 'portal'
-                ? 'Opening portal...'
-                : 'Manage Legacy Subscription / Cancel'}
+              {loadingPlan === 'portal' ? 'Opening...' : 'Manage Legacy Subscription'}
             </button>
           )}
         </div>
@@ -176,7 +169,7 @@ export function PricingContent({
       {error && (
         <div
           role="alert"
-          className="rounded-xl border border-[var(--border-hairline)] bg-[var(--error-soft)] px-4 py-3 text-xs font-medium text-[var(--error)]"
+          className="rounded-xl bg-[var(--error-soft)] px-4 py-3 text-xs font-semibold text-[var(--error)]"
         >
           {error}
         </div>
@@ -193,21 +186,16 @@ export function PricingContent({
               <span className="font-mono text-2xl font-bold text-[var(--ink-primary)] tabular-nums">
                 {PRICING_PLANS.cram14.priceDisplay}
               </span>
-              <span className="text-xs text-[var(--ink-muted)]">
-                {PRICING_PLANS.cram14.cadenceLabel}
-              </span>
+              <span className="text-xs text-[var(--ink-muted)]">14 days</span>
             </div>
-            <p className="mt-2 text-xs text-[var(--ink-secondary)]">
-              {PRICING_PLANS.cram14.summary}
-            </p>
             <ul className="mt-4 space-y-2 text-xs text-[var(--ink-primary)]">
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--success)]" aria-hidden="true" />
-                <span>Full Pro bank, Section &amp; Custom Retake mocks</span>
+                <span>Full question bank &amp; Section exams</span>
               </li>
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--success)]" aria-hidden="true" />
-                <span>Mistakes Deck &amp; full-bank Van Audio Cram</span>
+                <span>Mistakes Deck &amp; Van Audio Cram</span>
               </li>
             </ul>
           </div>
@@ -216,11 +204,9 @@ export function PricingContent({
             type="button"
             onClick={() => handleCheckout('cram14')}
             disabled={loadingPlan !== null}
-            className="tactile-press mt-5 min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--canvas)] px-4 text-sm font-semibold text-[var(--ink-primary)] hover-surface disabled:opacity-60"
+            className="tactile-press mt-5 min-h-[48px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--canvas)] px-4 text-sm font-semibold text-[var(--ink-primary)] hover-surface disabled:opacity-60"
           >
-            {loadingPlan === 'cram14'
-              ? 'Redirecting...'
-              : 'Get 14-Day Pass — $12.99'}
+            {loadingPlan === 'cram14' ? 'Redirecting...' : 'Get 14-Day — $12.99'}
           </button>
         </div>
 
@@ -231,7 +217,7 @@ export function PricingContent({
               <h3 className="text-base font-bold text-[var(--ink-primary)]">
                 {PRICING_PLANS.pass90.name}
               </h3>
-              <span className="rounded-md bg-[var(--accent-soft)] px-2 py-0.5 text-xs font-semibold text-[var(--accent)]">
+              <span className="rounded-md bg-[var(--accent-soft)] px-2 py-0.5 text-xs font-bold text-[var(--accent)]">
                 Best Value
               </span>
             </div>
@@ -239,25 +225,20 @@ export function PricingContent({
               <span className="font-mono text-2xl font-bold text-[var(--ink-primary)] tabular-nums">
                 {PRICING_PLANS.pass90.priceDisplay}
               </span>
-              <span className="text-xs text-[var(--ink-muted)]">
-                {PRICING_PLANS.pass90.cadenceLabel}
-              </span>
+              <span className="text-xs text-[var(--ink-muted)]">90 days</span>
             </div>
-            <p className="mt-2 text-xs text-[var(--ink-secondary)]">
-              {PRICING_PLANS.pass90.summary}
-            </p>
             <ul className="mt-4 space-y-2 text-xs text-[var(--ink-primary)]">
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--success)]" aria-hidden="true" />
-                <span>Full {totalBankCount > 40 ? `${totalBankCount}` : '640+'} question bank (EN/ES)</span>
+                <span>Full {totalBankCount > 40 ? `${totalBankCount}` : '640+'} Q bank (EN/ES)</span>
               </li>
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--success)]" aria-hidden="true" />
-                <span>Unlimited Section, Retake &amp; 100-Q Universal Mocks</span>
+                <span>Unlimited Section, Retake &amp; 100-Q Exams</span>
               </li>
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--success)]" aria-hidden="true" />
-                <span>Mistakes Deck, A2L &amp; 2026 field tracks, offline cache</span>
+                <span>Mistakes Deck, A2L/2026 &amp; offline cache</span>
               </li>
             </ul>
           </div>
@@ -266,11 +247,9 @@ export function PricingContent({
             type="button"
             onClick={() => handleCheckout('pass90')}
             disabled={loadingPlan !== null}
-            className="tactile-press mt-5 min-h-[44px] w-full rounded-xl bg-[var(--accent)] px-4 text-sm font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] disabled:opacity-60"
+            className="tactile-press mt-5 min-h-[48px] w-full rounded-xl bg-[var(--accent)] px-4 text-sm font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)] disabled:opacity-60"
           >
-            {loadingPlan === 'pass90'
-              ? 'Redirecting...'
-              : 'Get 90-Day Pass — $24.99'}
+            {loadingPlan === 'pass90' ? 'Redirecting...' : 'Get 90-Day — $24.99'}
           </button>
         </div>
 
@@ -284,21 +263,16 @@ export function PricingContent({
               <span className="font-mono text-2xl font-bold text-[var(--ink-primary)] tabular-nums">
                 {PRICING_PLANS.team15.priceDisplay}
               </span>
-              <span className="text-xs text-[var(--ink-muted)]">
-                {PRICING_PLANS.team15.cadenceLabel}
-              </span>
+              <span className="text-xs text-[var(--ink-muted)]">15 seats · 1 yr</span>
             </div>
-            <p className="mt-2 text-xs text-[var(--ink-secondary)]">
-              {PRICING_PLANS.team15.summary}
-            </p>
             <ul className="mt-4 space-y-2 text-xs text-[var(--ink-primary)]">
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--success)]" aria-hidden="true" />
-                <span>15 technician seats + cohort invite codes</span>
+                <span>15 technician seats + invite codes</span>
               </li>
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--success)]" aria-hidden="true" />
-                <span>Apprentice Readiness Roster &amp; verified reports</span>
+                <span>Shop Readiness Roster &amp; reports</span>
               </li>
             </ul>
           </div>
@@ -307,11 +281,9 @@ export function PricingContent({
             type="button"
             onClick={() => handleCheckout('team15')}
             disabled={loadingPlan !== null}
-            className="tactile-press mt-5 min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--canvas)] px-4 text-sm font-semibold text-[var(--ink-primary)] hover-surface disabled:opacity-60"
+            className="tactile-press mt-5 min-h-[48px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--canvas)] px-4 text-sm font-semibold text-[var(--ink-primary)] hover-surface disabled:opacity-60"
           >
-            {loadingPlan === 'team15'
-              ? 'Redirecting...'
-              : 'Buy Team Pass — $199'}
+            {loadingPlan === 'team15' ? 'Redirecting...' : 'Team Pass — $199'}
           </button>
         </div>
       </div>
@@ -319,18 +291,18 @@ export function PricingContent({
       {/* Inline Shop / School Seat Code Redemption */}
       <form
         onSubmit={handleRedeemCode}
-        className="rounded-xl border border-[var(--border-hairline)] bg-[var(--card)] p-4 text-xs"
+        className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-4 text-xs"
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 font-semibold text-[var(--ink-primary)]">
+          <div className="flex items-center gap-2 font-bold text-[var(--ink-primary)]">
             <Ticket className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
             <span>
-              {isEs ? '¿Tienes un código de Taller o Escuela?' : 'Have a Shop or School Seat Code?'}
+              {isEs ? '¿Tienes código de Taller?' : 'Have a Shop Seat Code?'}
             </span>
           </div>
           {!authUser && (
             <span className="text-[11px] text-[var(--ink-muted)]">
-              {isEs ? 'Requiere iniciar sesión' : 'Sign in required to claim seat'}
+              {isEs ? 'Requiere entrar' : 'Sign in required'}
             </span>
           )}
         </div>
@@ -340,12 +312,12 @@ export function PricingContent({
             value={seatCode}
             onChange={(e) => setSeatCode(e.target.value.toUpperCase())}
             placeholder="CERT608-XXXX-XXXX"
-            className="min-h-[44px] flex-1 rounded-lg border border-[var(--border-strong)] bg-[var(--canvas)] px-3 font-mono text-xs uppercase text-[var(--ink-primary)]"
+            className="min-h-[48px] flex-1 rounded-xl border border-[var(--border-strong)] bg-[var(--canvas)] px-3 font-mono text-xs uppercase text-[var(--ink-primary)]"
           />
           <button
             type="submit"
             disabled={loadingPlan === 'redeem' || (!seatCode.trim() && Boolean(authUser))}
-            className="tactile-press min-h-[44px] rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-ink)] disabled:opacity-55"
+            className="tactile-press min-h-[48px] rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-ink)] disabled:opacity-55"
           >
             {!authUser
               ? isEs
@@ -354,58 +326,56 @@ export function PricingContent({
               : loadingPlan === 'redeem'
                 ? 'Claiming...'
                 : isEs
-                  ? 'Canjear Cupo'
-                  : 'Redeem Seat'}
+                  ? 'Canjear'
+                  : 'Redeem'}
           </button>
         </div>
         {redeemSuccess && (
-          <p className="mt-2 font-medium text-[var(--success)]">{redeemSuccess}</p>
+          <p className="mt-2 font-semibold text-[var(--success)]">{redeemSuccess}</p>
         )}
       </form>
 
       {/* Refund Summary + Restore + Links */}
-      <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-soft)] p-4 text-xs text-[var(--ink-secondary)]">
-        <p className="font-medium text-[var(--ink-primary)]">
-          Refund &amp; Cancellation Summary
-        </p>
+      <div className="rounded-2xl bg-[var(--surface-soft)] p-4 text-xs text-[var(--ink-secondary)]">
+        <p className="font-bold text-[var(--ink-primary)]">Refund Policy</p>
         <p className="mt-1 leading-relaxed">{REFUND_POLICY_TEXT}</p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={openRestore}
-            className="tactile-press inline-flex min-h-[44px] items-center gap-1.5 rounded-lg border border-[var(--border-hairline)] bg-[var(--card)] px-3.5 text-xs font-semibold text-[var(--ink-primary)] hover-surface"
+            className="tactile-press inline-flex min-h-[44px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--card)] px-3.5 text-xs font-semibold text-[var(--ink-primary)] hover-surface"
           >
             <KeyRound className="h-3.5 w-3.5" aria-hidden="true" />
-            Restore Purchase
+            <span>Restore Purchase</span>
           </button>
 
           <Link
             href="/team"
             onClick={onNavigate}
-            className="inline-flex min-h-[44px] items-center px-1.5 text-xs font-medium text-[var(--accent)] hover:underline"
+            className="inline-flex min-h-[44px] items-center px-1.5 text-xs font-semibold text-[var(--accent)] hover:underline"
           >
             Team Dashboard
           </Link>
           <Link
             href="/privacy"
             onClick={onNavigate}
-            className="inline-flex min-h-[44px] items-center px-1.5 text-xs font-medium text-[var(--accent)] hover:underline"
+            className="inline-flex min-h-[44px] items-center px-1.5 text-xs font-semibold text-[var(--accent)] hover:underline"
           >
             Privacy
           </Link>
           <Link
             href="/terms"
             onClick={onNavigate}
-            className="inline-flex min-h-[44px] items-center px-1.5 text-xs font-medium text-[var(--accent)] hover:underline"
+            className="inline-flex min-h-[44px] items-center px-1.5 text-xs font-semibold text-[var(--accent)] hover:underline"
           >
             Terms
           </Link>
           <Link
             href="/sources"
             onClick={onNavigate}
-            className="inline-flex min-h-[44px] items-center gap-1 px-1.5 text-xs font-medium text-[var(--accent)] hover:underline"
+            className="inline-flex min-h-[44px] items-center gap-1 px-1.5 text-xs font-semibold text-[var(--accent)] hover:underline"
           >
-            Sources
+            <span>Sources</span>
             <ExternalLink className="h-3 w-3" aria-hidden="true" />
           </Link>
         </div>
@@ -416,7 +386,7 @@ export function PricingContent({
           <div className="flex items-center gap-2 text-[var(--warning)]">
             <ShieldAlert className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span className="font-semibold">
-              Dev Mode: Simulate Pro Unlock (sets local signed 24h cookie; disabled in production)
+              Dev Mode: Simulate Pro Unlock
             </span>
           </div>
           <button
@@ -426,8 +396,8 @@ export function PricingContent({
             className="tactile-press min-h-[44px] rounded-lg border border-[var(--warning)] bg-[var(--card)] px-3.5 font-semibold text-[var(--ink-primary)] hover-surface"
           >
             {entitlement.isPro && entitlement.plan === 'dev'
-              ? 'Disable Dev Pro Unlock'
-              : 'Enable Dev Pro Unlock'}
+              ? 'Disable Dev Pro'
+              : 'Enable Dev Pro'}
           </button>
         </div>
       )}

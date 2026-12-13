@@ -52,7 +52,7 @@ function DrillsWorkspace() {
               key={id}
               type="button"
               onClick={() => setActiveTab(id)}
-              className={`tactile-press flex min-h-[48px] items-center justify-center gap-2 rounded-xl border px-3 text-xs font-semibold sm:text-sm ${
+              className={`tactile-press flex min-h-[52px] items-center justify-center gap-2 rounded-xl border px-3 text-xs font-bold sm:text-sm ${
                 active
                   ? 'border-[var(--accent)] bg-[var(--accent)] text-[var(--accent-ink)]'
                   : 'border-[var(--border-hairline)] bg-[var(--card)] text-[var(--ink-primary)] hover-surface'
@@ -78,7 +78,7 @@ export default function DrillsPage() {
     <Suspense
       fallback={
         <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-8 text-center text-sm text-[var(--ink-muted)]">
-          Loading Interactive Drills...
+          Loading...
         </div>
       }
     >
