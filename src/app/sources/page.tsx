@@ -1,10 +1,26 @@
+import type { Metadata } from 'next';
 import { ExternalLink } from 'lucide-react';
 import { DisclaimerBlock } from '@/components/DisclaimerBlock';
+import { JsonLd } from '@/components/JsonLd';
 import { LAST_VERIFIED, OFFICIAL_SOURCES } from '@/data/regulatoryConstants';
+import { buildBreadcrumbJsonLd, buildPageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Official .gov Sources — 40 CFR Part 82, Part 84 & EPA 608',
+  description:
+    'Primary U.S. federal regulatory sources (eCFR Title 40 CFR Part 82 Subpart F, Part 84 AIM Act, 40 CFR § 19.4, and EPA Section 608) used to verify Cert608 study materials.',
+  path: '/sources',
+});
 
 export default function SourcesPage() {
   return (
     <article className="mx-auto max-w-[68ch] space-y-5">
+      <JsonLd
+        data={buildBreadcrumbJsonLd([
+          { name: 'Home', path: '/' },
+          { name: 'Official .gov Sources', path: '/sources' },
+        ])}
+      />
       <header className="space-y-1.5">
         <h1 className="text-2xl font-bold text-[var(--ink-primary)] sm:text-3xl">
           Official .gov Sources

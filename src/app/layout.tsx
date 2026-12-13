@@ -4,6 +4,15 @@ import type { ReactNode } from 'react';
 import { Analytics } from '@vercel/analytics/next';
 import { AppProvider } from '@/components/AppProvider';
 import { AppShell } from '@/components/AppShell';
+import { JsonLd } from '@/components/JsonLd';
+import {
+  buildOrganizationJsonLd,
+  buildWebSiteJsonLd,
+  SITE_DESCRIPTION,
+  SITE_NAME,
+  SITE_TITLE,
+  SITE_URL,
+} from '@/lib/seo';
 import './globals.css';
 
 const plusJakarta = Plus_Jakarta_Sans({
@@ -18,40 +27,29 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 });
 
-const APP_URL =
-  process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, '') ||
-  'https://www.cert608.com';
-
-const SITE_DESCRIPTION =
-  'Independent, mobile-first U.S. EPA Section 608 certification study guide, mock exam simulator, and HVAC quick reference updated for 2026–2027 A2L rules (English & Español).';
-
 export const metadata: Metadata = {
-  metadataBase: new URL(APP_URL),
-  title: 'Cert608: EPA 608 Exam Prep',
+  metadataBase: new URL(SITE_URL),
+  title: {
+    default: SITE_TITLE,
+    template: '%s | Cert608',
+  },
   description: SITE_DESCRIPTION,
+  applicationName: SITE_NAME,
+  category: 'Education',
   alternates: {
     canonical: './',
   },
   openGraph: {
     type: 'website',
-    siteName: 'Cert608',
-    title: 'Cert608: EPA 608 Exam Prep',
+    siteName: SITE_NAME,
+    locale: 'en_US',
+    title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    url: APP_URL,
-    images: [
-      {
-        url: '/icons/icon-512.png',
-        width: 512,
-        height: 512,
-        alt: 'Cert608 EPA 608 Exam Prep',
-      },
-    ],
   },
   twitter: {
-    card: 'summary',
-    title: 'Cert608: EPA 608 Exam Prep',
+    card: 'summary_large_image',
+    title: SITE_TITLE,
     description: SITE_DESCRIPTION,
-    images: ['/icons/icon-512.png'],
   },
   manifest: '/manifest.json',
   icons: {
@@ -87,6 +85,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
     >
       <head>
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
+        <JsonLd data={[buildOrganizationJsonLd(), buildWebSiteJsonLd()]} />
       </head>
       <body className="antialiased">
         <AppProvider>

@@ -1,3 +1,13 @@
+import type { Metadata } from 'next';
+import { buildPageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Privacy Policy',
+  description:
+    'How Cert608 handles local-first study progress, optional cloud sync, Stripe billing, and zero third-party ad tracking.',
+  path: '/privacy',
+});
+
 const LEGAL_ENTITY =
   process.env.NEXT_PUBLIC_LEGAL_ENTITY_NAME?.trim() || 'Cert608';
 const SUPPORT_EMAIL =
@@ -21,7 +31,7 @@ export default function PrivacyPage() {
         </h2>
         <p>
           Cert608 requires no account or login to study or take the diagnostic. By default, quiz attempts, readiness calculations, mistakes deck, bookmarks, and active mock exam drafts stay locally on your device using browser{' '}
-          <code className="font-mono text-xs">localStorage</code> and IndexedDB. If you visit with a referral parameter (<code className="font-mono text-xs">?ref=</code>), browser <code className="font-mono text-xs">sessionStorage</code> (<code className="font-mono text-xs">cert608_ref</code>) stores that tag for the current tab only to attribute checkout.
+          <code className="font-mono text-xs">localStorage</code> and IndexedDB. If you visit with a referral or campaign parameter (<code className="font-mono text-xs">?ref=</code> or <code className="font-mono text-xs">?utm_source=</code>), browser <code className="font-mono text-xs">sessionStorage</code> (<code className="font-mono text-xs">cert608_ref</code>) stores that tag for the current tab only to attribute checkout.
         </p>
         <p>
           If you sign in with a passwordless email code, purchase a pass, join a Team Pass, or generate a Readiness Report, our Neon PostgreSQL database stores the minimum data required: your email address, optional display name, preferred language, study progress snapshots, purchase/entitlement status, team membership, and shareable report summaries. If you redeem a Shop / School Team Pass seat code, that team&rsquo;s owner and managers can view your email address, display name, and section readiness progress on their Team Readiness Roster.

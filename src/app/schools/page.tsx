@@ -2,6 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
   Building2,
+  ChevronDown,
   ClipboardCheck,
   GraduationCap,
   Headphones,
@@ -9,13 +10,50 @@ import {
   Printer,
 } from 'lucide-react';
 import { DisclaimerBlock } from '@/components/DisclaimerBlock';
+import { JsonLd } from '@/components/JsonLd';
 import { SchoolsCheckoutCard } from '@/components/SchoolsCheckoutCard';
+import {
+  buildBreadcrumbJsonLd,
+  buildFaqJsonLd,
+  buildPageMetadata,
+  buildPricingOffersJsonLd,
+} from '@/lib/seo';
 
-export const metadata: Metadata = {
-  title: 'Cert608 for Trade Schools, Apartment Teams & Supply Houses',
+export const metadata: Metadata = buildPageMetadata({
+  title: 'EPA 608 Prep for Trade Schools, Apartment Teams & Supply Houses',
   description:
     'Prepare HVAC students and multifamily maintenance technicians for the revised Jan 1, 2027 EPA Section 608 exam (A2L/A3). 15 seats for $199/year with Readiness Roster and English/Spanish.',
-};
+  path: '/schools',
+  keywords: [
+    'HVAC trade school EPA 608 prep',
+    'apartment maintenance EPA 608 training',
+    'EPA 608 group pass 15 seats',
+  ],
+  hasColocatedOgImage: true,
+});
+
+const SCHOOLS_FAQS = [
+  {
+    question: 'How does the $199 15-Seat Team Pass billing work?',
+    answer:
+      'It is a single $199 one-time payment for 1 full year of access for up to 15 technicians or students ($13.26/tech) with zero auto-renewal. It fits under most $250 company P-card limits, and we also issue formal school/company invoices (PO) on request.',
+  },
+  {
+    question: 'Can supervisors track readiness before paying for proctored exams?',
+    answer:
+      'Yes. Your Team Dashboard includes a live Readiness Roster broken down by Core, Type I, Type II, and Type III, plus shareable Practice Score Sheets.',
+  },
+  {
+    question: 'Does the Team Pass include Spanish and 2027 A2L questions?',
+    answer:
+      'Yes. Every seat unlocks all 640 English and 640 Spanish questions (with instant EN/ES toggle), 100-question Universal mock exams, Mistakes Deck, and Van Audio Cram.',
+  },
+  {
+    question: 'What is the refund policy for Team Passes?',
+    answer:
+      'Shop / School Team Passes qualify for a full refund within 14 days of purchase if zero seat codes have been redeemed.',
+  },
+] as const;
 
 const BUYER_TRACKS = [
   {
@@ -41,6 +79,16 @@ const BUYER_TRACKS = [
 export default function SchoolsPage() {
   return (
     <div className="space-y-6">
+      <JsonLd
+        data={[
+          buildPricingOffersJsonLd('/schools'),
+          buildBreadcrumbJsonLd([
+            { name: 'Home', path: '/' },
+            { name: 'Schools & Shops', path: '/schools' },
+          ]),
+          buildFaqJsonLd(SCHOOLS_FAQS),
+        ]}
+      />
       <header className="space-y-2">
         <span className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--warning-soft)] px-3 py-1 text-xs font-bold text-[var(--warning)]">
           Aligned to Jan 1, 2027 EPA 608 Exam Topics (A2L / A3)
@@ -117,6 +165,28 @@ export default function SchoolsPage() {
               with zero login.
             </p>
           </div>
+        </div>
+      </section>
+
+      <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-5 sm:p-6">
+        <h2 className="text-base font-bold text-[var(--ink-primary)] sm:text-lg">
+          School &amp; Team Pass FAQ
+        </h2>
+        <div className="mt-2 divide-y divide-[var(--border-hairline)]">
+          {SCHOOLS_FAQS.map((faq) => (
+            <details key={faq.question} className="group py-3">
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-xs font-semibold text-[var(--ink-primary)] select-none sm:text-sm">
+                <span>{faq.question}</span>
+                <ChevronDown
+                  className="h-4 w-4 shrink-0 text-[var(--ink-muted)] transition-transform group-open:rotate-180"
+                  aria-hidden="true"
+                />
+              </summary>
+              <p className="mt-2 max-w-[68ch] text-xs leading-relaxed text-[var(--ink-secondary)]">
+                {faq.answer}
+              </p>
+            </details>
+          ))}
         </div>
       </section>
 

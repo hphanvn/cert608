@@ -124,6 +124,23 @@ export default async function VerifyReportPage({
           <DisclaimerBlock compact />
         </div>
       </section>
+
+      <div className="flex flex-col justify-between gap-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-4 sm:flex-row sm:items-center sm:p-5 print:hidden">
+        <div className="space-y-0.5">
+          <p className="text-xs font-bold text-[var(--ink-primary)] sm:text-sm">
+            Training a crew, property team, or HVAC class?
+          </p>
+          <p className="text-xs text-[var(--ink-secondary)]">
+            Track up to 15 technicians live by Core, Type I, II &amp; III for $199/year.
+          </p>
+        </div>
+        <Link
+          href="/schools?ref=report_verify"
+          className="tactile-press inline-flex min-h-[44px] shrink-0 items-center justify-center rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
+        >
+          See 15-Seat Team Pass →
+        </Link>
+      </div>
     </div>
   );
 }

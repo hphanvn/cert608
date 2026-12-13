@@ -27,6 +27,7 @@ import {
 } from '@/lib/storage';
 import { mergeStudyStates } from '@/lib/syncMerge';
 import { webStripeBillingProvider } from '@/lib/billing/webStripeProvider';
+import { extractAttributionRef } from '@/lib/seo';
 import type {
   ActiveExamDraft,
   AttemptRecord,
@@ -286,8 +287,8 @@ export function AppProvider({ children }: { children: ReactNode }) {
             };
             savePersistedState(loaded.state);
           }
-          const refParam = params.get('ref')?.trim();
-          if (refParam && /^[a-zA-Z0-9_-]{1,40}$/.test(refParam)) {
+          const refParam = extractAttributionRef(window.location.search);
+          if (refParam) {
             window.sessionStorage.setItem('cert608_ref', refParam);
           }
         } catch {

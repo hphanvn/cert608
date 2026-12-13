@@ -1,11 +1,13 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
-import { ExternalLink, Flame, Thermometer } from 'lucide-react';
+import { ArrowRight, ExternalLink, Flame, Thermometer } from 'lucide-react';
 import {
   ExamPassMeterSvg,
   LeakRateDialSvg,
   PressureSpectrumSvg,
   RecoveryCylinderSvg,
 } from '@/components/HvacGraphics';
+import { JsonLd } from '@/components/JsonLd';
 import { PrintPageButton } from '@/components/PrintPageButton';
 import { REFERENCE_DATA } from '@/data/referenceTables';
 import {
@@ -14,6 +16,28 @@ import {
   LAST_VERIFIED,
   MANDATORY_DISCLAIMER,
 } from '@/data/regulatoryConstants';
+import {
+  buildArticleJsonLd,
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+} from '@/lib/seo';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Free EPA 608 Cheat Sheet (2027) — Table 1, Leak Rates & A2L',
+  description:
+    'Printable 2027 EPA Section 608 cheat sheet: 104°F pressure classes, Table 1 evacuation levels, 10%/20%/30% leak-rate triggers, A2L/A3 cylinders, and § 19.4 penalties.',
+  path: '/reference',
+  ogType: 'article',
+  publishedTime: LAST_VERIFIED,
+  modifiedTime: LAST_VERIFIED,
+  keywords: [
+    'EPA 608 cheat sheet',
+    'EPA 608 Table 1 evacuation chart',
+    'EPA 608 study guide PDF',
+    'EPA 608 2027 A2L cheat sheet',
+  ],
+  hasColocatedOgImage: true,
+});
 
 const PRESSURE_TONES = [
   'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]',
@@ -34,6 +58,28 @@ export default function ReferencePage() {
 
   return (
     <div className="space-y-6">
+      <JsonLd
+        data={[
+          buildArticleJsonLd({
+            title: 'HVAC 608 Cheat Sheet — 40 CFR 82 & 2027 A2L Reference',
+            description:
+              'Printable 2027 EPA Section 608 quick reference: pressure classifications at 104°F, Table 1 evacuation levels, leak-repair triggers, A2L cylinder markings, and civil penalties.',
+            path: '/reference',
+            citations: [
+              pressureClasses.citationUrl,
+              evacuationTable.citationUrl,
+              leakRepairExam.citationUrl,
+              leakRepairField.citationUrl,
+              safetyAndCylinders.citationUrl,
+              examRules.citationUrl,
+            ],
+          }),
+          buildBreadcrumbJsonLd([
+            { name: 'Home', path: '/' },
+            { name: 'Cheat Sheet', path: '/reference' },
+          ]),
+        ]}
+      />
       <header className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
@@ -133,39 +179,34 @@ export default function ReferencePage() {
           {evacuationTable.smallAppliance.dateNote}
         </p>
 
-        {/* Visual Vacuum Comparison Grid */}
-        <div className="mt-4 space-y-2">
-          <div className="hidden grid-cols-12 gap-2 px-3 text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)] sm:grid">
-            <span className="col-span-6">Appliance</span>
-            <span className="col-span-3 text-center">Before 11/15/93</span>
-            <span className="col-span-3 text-center">On/After 11/15/93</span>
-          </div>
-          {evacuationTable.tableRows.map((row) => (
-            <div
-              key={row.applianceType}
-              className="grid grid-cols-2 items-center gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--canvas)] p-3 sm:grid-cols-12"
-            >
-              <span className="col-span-2 text-xs font-bold text-[var(--ink-primary)] sm:col-span-6 sm:text-sm">
-                {row.applianceType}
-              </span>
-              <div className="rounded-lg bg-[var(--surface-soft)] px-2.5 py-1.5 text-center sm:col-span-3">
-                <span className="block text-[10px] font-semibold text-[var(--ink-muted)] sm:hidden">
-                  Before 11/15/93
-                </span>
-                <span className="font-mono text-xs font-bold text-[var(--ink-secondary)] tabular-nums sm:text-sm">
-                  {row.beforeNov15_1993}
-                </span>
-              </div>
-              <div className="rounded-lg bg-[var(--accent-soft)] px-2.5 py-1.5 text-center sm:col-span-3">
-                <span className="block text-[10px] font-semibold text-[var(--accent)] sm:hidden">
+        {/* Semantic Table 1 for crawlability & clean mobile/print layout */}
+        <div className="mt-4 overflow-x-auto">
+          <table className="w-full border-collapse text-left text-xs sm:text-sm">
+            <thead>
+              <tr className="border-b border-[var(--border-hairline)] text-[11px] font-bold uppercase tracking-wider text-[var(--ink-muted)]">
+                <th scope="col" className="py-2 pr-3">Appliance</th>
+                <th scope="col" className="px-2.5 py-2 text-center">Before 11/15/93</th>
+                <th scope="col" className="px-2.5 py-2 text-center text-[var(--accent)]">
                   On/After 11/15/93
-                </span>
-                <span className="font-mono text-xs font-bold text-[var(--accent)] tabular-nums sm:text-sm">
-                  {row.onOrAfterNov15_1993}
-                </span>
-              </div>
-            </div>
-          ))}
+                </th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-[var(--border-hairline)]">
+              {evacuationTable.tableRows.map((row) => (
+                <tr key={row.applianceType}>
+                  <td className="py-2.5 pr-3 font-bold text-[var(--ink-primary)]">
+                    {row.applianceType}
+                  </td>
+                  <td className="px-2.5 py-2.5 text-center font-mono font-bold text-[var(--ink-secondary)] tabular-nums">
+                    {row.beforeNov15_1993}
+                  </td>
+                  <td className="px-2.5 py-2.5 text-center font-mono font-bold text-[var(--accent)] tabular-nums">
+                    {row.onOrAfterNov15_1993}
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
         </div>
 
         {/* Small Appliance (Type I) Visual Strip */}
@@ -397,6 +438,32 @@ export default function ReferencePage() {
           ))}
         </dl>
       </section>
+
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-4 sm:p-5 print:hidden">
+        <div>
+          <p className="text-sm font-bold text-[var(--ink-primary)]">
+            Ready to test yourself on these numbers?
+          </p>
+          <p className="text-xs text-[var(--ink-secondary)]">
+            Take the free 20-question diagnostic or read section-by-section 2027 study guides.
+          </p>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          <Link
+            href="/exam?mode=diagnostic"
+            className="tactile-press inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
+          >
+            <span>Start Free 20-Q Quiz</span>
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+          <Link
+            href="/guides"
+            className="tactile-press inline-flex min-h-[44px] items-center rounded-xl border border-[var(--border-strong)] bg-[var(--canvas)] px-4 text-xs font-semibold text-[var(--ink-primary)] hover-surface"
+          >
+            Study Guides
+          </Link>
+        </div>
+      </div>
 
       <div className="rounded-xl bg-[var(--surface-soft)] p-4 text-xs leading-relaxed text-[var(--ink-secondary)] print:border print:border-gray-300 print:bg-transparent print:p-2 print:text-[10px] print:text-gray-600">
         <p className="font-semibold text-[var(--ink-primary)] print:text-gray-700">

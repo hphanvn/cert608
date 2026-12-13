@@ -1,5 +1,19 @@
+import type { Metadata } from 'next';
 import { Check, Minus } from 'lucide-react';
+import { JsonLd } from '@/components/JsonLd';
 import { PricingContent } from '@/components/PricingContent';
+import {
+  buildBreadcrumbJsonLd,
+  buildPageMetadata,
+  buildPricingOffersJsonLd,
+} from '@/lib/seo';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Pricing — One-Time EPA 608 Passes (No Subscriptions)',
+  description:
+    'Start free with 40 questions and a 20-Q diagnostic, or unlock all 640 EN/ES questions, 100-Q mocks, and Van Audio Cram with a one-time $12.99 or $24.99 pass.',
+  path: '/pricing',
+});
 
 const COMPARISON_ROWS = [
   { label: 'Practice Questions', free: '40 (10/sec)', pro: '640+ EN & ES (2027 A2L)' },
@@ -15,6 +29,15 @@ const COMPARISON_ROWS = [
 export default function PricingPage() {
   return (
     <div className="space-y-6">
+      <JsonLd
+        data={[
+          buildPricingOffersJsonLd('/pricing'),
+          buildBreadcrumbJsonLd([
+            { name: 'Home', path: '/' },
+            { name: 'Pricing', path: '/pricing' },
+          ]),
+        ]}
+      />
       <header className="space-y-1">
         <h1 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
           Simple One-Time Passes

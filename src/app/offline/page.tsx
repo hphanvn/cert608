@@ -1,5 +1,15 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { WifiOff } from 'lucide-react';
+import { buildPageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Offline Mode',
+  description: 'Offline study fallback page for Cert608.',
+  path: '/offline',
+  noIndex: true,
+  noFollow: true,
+});
 
 export default function OfflinePage() {
   return (

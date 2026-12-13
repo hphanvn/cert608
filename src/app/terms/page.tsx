@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import {
   DRIVING_SAFETY_WARNING,
@@ -6,6 +7,14 @@ import {
   PRICING_PLANS,
   REFUND_POLICY_TEXT,
 } from '@/data/regulatoryConstants';
+import { buildPageMetadata } from '@/lib/seo';
+
+export const metadata: Metadata = buildPageMetadata({
+  title: 'Terms of Service',
+  description:
+    'Cert608 Terms of Service, independent educational aid disclosures, one-time pass terms, and refund policy.',
+  path: '/terms',
+});
 
 const LEGAL_ENTITY =
   process.env.NEXT_PUBLIC_LEGAL_ENTITY_NAME?.trim() || 'Cert608';

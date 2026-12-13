@@ -1,0 +1,27 @@
+# Cert608: EPA 608 Exam Prep
+
+> Independent, mobile-first U.S. EPA Section 608 certification study app, mock exam simulator, and HVAC quick reference updated for 2026–2027 regulations (including A2L/A3 refrigerants). Bilingual English & Spanish.
+
+## Independence & Accuracy Notice
+Cert608 is an independent study tool. It is not affiliated with, endorsed by, or an official product of the U.S. Environmental Protection Agency (EPA) or any EPA-approved certifying organization. All study guides and practice questions are written from public federal regulations in Title 40 CFR Part 82 Subpart F, 40 CFR Part 84 Subpart C, 40 CFR § 19.4, and 49 CFR § 180.209.
+
+## Key Free Tools & Pages
+- [Home & Free 20-Question Diagnostic](https://www.cert608.com/): No-signup 20-question diagnostic across Core, Type I, Type II, and Type III with readiness tracking.
+- [Free HVAC 608 Cheat Sheet](https://www.cert608.com/reference): Printable 40 CFR 82 reference covering 104°F pressure classes, Table 1 evacuation levels, 10%/20%/30% leak-rate triggers, A2L/A3 cylinder rules, and current § 19.4 civil penalties.
+- [Interactive HVAC Tools & Drills](https://www.cert608.com/drills): Table 1 vacuum speed drill, interactive P-T gauge calculator (R-454B, R-32, R-410A, R-22, R-134a, R-407C, R-123, R-290), 2027 Rule Myths vs. Facts, and Van Audio Cram.
+- [Cert608 en Español](https://www.cert608.com/es): Full Spanish-language EPA 608 prep with one-tap EN/ES toggle on every question.
+- [Official .gov Sources](https://www.cert608.com/sources): Direct deep links to eCFR and EPA.gov sections.
+
+## Study Guides (2027 EPA 608)
+- [EPA 608 Study Guides Hub](https://www.cert608.com/guides)
+- [2027 EPA 608 Exam Changes: A2L & A3 Refrigerants](https://www.cert608.com/guides/epa-608-2027-a2l-exam-changes)
+- [EPA 608 Core Study Guide](https://www.cert608.com/guides/epa-608-core-study-guide)
+- [EPA 608 Type I Study Guide (Small Appliances)](https://www.cert608.com/guides/epa-608-type-1-study-guide)
+- [EPA 608 Type II Study Guide (High-Pressure)](https://www.cert608.com/guides/epa-608-type-2-study-guide)
+- [EPA 608 Type III Study Guide (Low-Pressure Chillers)](https://www.cert608.com/guides/epa-608-type-3-study-guide)
+- [EPA 608 Evacuation Table 1 & Leak-Rate Chart](https://www.cert608.com/guides/epa-608-evacuation-table-1-leak-rates)
+- [Refrigerant P-T Chart (R-454B, R-32, R-410A, R-22)](https://www.cert608.com/guides/refrigerant-pt-chart-r454b-r32-r410a)
+
+## Pricing & Team Passes (One-Time, No Auto-Renewal)
+- [Individual Passes](https://www.cert608.com/pricing): Free tier (40 questions, 20-Q diagnostic, Cheat Sheet); 14-Day Cram Pass ($12.99 one-time); 90-Day Exam Pass ($24.99 one-time).
+- [Schools, Apartment Teams & Supply Houses](https://www.cert608.com/schools): 15-Seat Team Pass ($199 one-time for 1 year, $13.26/tech) with Readiness Roster and verifiable Score Sheets.

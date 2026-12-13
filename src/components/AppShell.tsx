@@ -160,6 +160,9 @@ export function AppShell({ children }: { children: ReactNode }) {
             {process.env.NEXT_PUBLIC_LEGAL_ENTITY_NAME?.trim() || 'Cert608'} · Independent study tool — not affiliated with U.S. EPA or certifying organizations.
           </p>
           <nav aria-label="Footer links" className="flex flex-wrap items-center gap-x-4 gap-y-2 font-medium">
+            <Link href="/guides" className="hover:text-[var(--ink-primary)]">
+              Study Guides
+            </Link>
             <Link href="/pricing" className="hover:text-[var(--ink-primary)]">
               Pricing
             </Link>
