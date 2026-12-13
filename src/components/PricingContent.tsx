@@ -131,10 +131,19 @@ export function PricingContent({
 
   return (
     <div className="space-y-5">
-      <div className="rounded-xl bg-[var(--surface-soft)] px-4 py-3 text-xs font-semibold text-[var(--ink-primary)]">
-        {isEs
-          ? 'Un solo pago — sin suscripciones. Cuesta menos que repetir el examen ($25–$50).'
-          : 'One-time pass — no auto-renewal. Costs less than a retest fee ($25–$50).'}
+      <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl bg-[var(--surface-soft)] px-4 py-3 text-xs font-semibold text-[var(--ink-primary)]">
+        <span>
+          {isEs
+            ? '¿Vas a presentar un examen supervisado, de escuela técnica o distribuidor? Un solo pago — sin suscripciones — cuesta menos que repetir el examen ($35–$150).'
+            : 'Preparing for a proctored exam, trade school test, or supply-house class? One-time pass — no auto-renewal — costs less than a single retest fee ($35–$150).'}
+        </span>
+        <Link
+          href="/schools"
+          onClick={onNavigate}
+          className="shrink-0 text-[var(--accent)] hover:underline"
+        >
+          {isEs ? '¿Escuela o Taller? Ver 15 Asientos →' : 'Training a class or shop? See 15-Seat Team Pass →'}
+        </Link>
       </div>
 
       {entitlement.isPro && (

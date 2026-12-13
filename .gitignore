@@ -23,3 +23,7 @@ coverage/
 
 # Local dev file-backed store
 .data/
+
+# Scratch batch & audit outputs
+.tmp-audits/
+.tmp-batches/

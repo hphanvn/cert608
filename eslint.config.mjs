@@ -11,6 +11,8 @@ const eslintConfig = defineConfig([
     'build/**',
     'next-env.d.ts',
     'public/sw.js',
+    '.tmp-audits/**',
+    '.tmp-batches/**',
   ]),
 ]);
 

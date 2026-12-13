@@ -2,11 +2,14 @@ import { Check, Minus } from 'lucide-react';
 import { PricingContent } from '@/components/PricingContent';
 
 const COMPARISON_ROWS = [
-  { label: 'Practice Questions', free: '40 (10/sec)', pro: '640+ Full Bank' },
+  { label: 'Practice Questions', free: '40 (10/sec)', pro: '640+ EN & ES (2027 A2L)' },
   { label: 'Mock Exams', free: '20-Q Quiz', pro: '25-Q, Retake & 100-Q' },
   { label: 'Mistakes Deck', free: 'Count only', pro: '2-Session Mastery' },
-  { label: 'A2L & 2026 Filters', free: false, pro: true },
-  { label: 'HVAC Cheat Sheet', free: true, pro: true },
+  { label: 'Van Audio Cram & Speed Drills', free: false, pro: true },
+  { label: 'Bilingual EN ↔ ES Toggle', free: true, pro: true },
+  { label: 'A2L & 2026 Field Rules Filters', free: false, pro: true },
+  { label: 'HVAC Cheat Sheet & P-T Tool', free: true, pro: true },
+  { label: 'Verifiable Score Sheet', free: true, pro: true },
 ] as const;
 
 export default function PricingPage() {

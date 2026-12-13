@@ -272,6 +272,28 @@ export function AppProvider({ children }: { children: ReactNode }) {
       if (!active) return;
 
       const loaded = loadPersistedState();
+      if (typeof window !== 'undefined' && window.location.search) {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const langParam = params.get('lang');
+          if (
+            (langParam === 'es' || langParam === 'en') &&
+            loaded.state.locale !== langParam
+          ) {
+            loaded.state = {
+              ...loaded.state,
+              locale: langParam,
+            };
+            savePersistedState(loaded.state);
+          }
+          const refParam = params.get('ref')?.trim();
+          if (refParam && /^[a-zA-Z0-9_-]{1,40}$/.test(refParam)) {
+            window.sessionStorage.setItem('cert608_ref', refParam);
+          }
+        } catch {
+          // Ignore malformed query params or storage errors
+        }
+      }
       stateRef.current = loaded.state;
       setState(loaded.state);
       setRecoveredFromCorruption(loaded.recoveredFromCorruption);

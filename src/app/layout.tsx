@@ -17,10 +17,41 @@ const jetbrainsMono = JetBrains_Mono({
   display: 'swap',
 });
 
+const APP_URL =
+  process.env.NEXT_PUBLIC_APP_URL?.trim().replace(/\/+$/, '') ||
+  'https://www.cert608.com';
+
+const SITE_DESCRIPTION =
+  'Independent, mobile-first U.S. EPA Section 608 certification study guide, mock exam simulator, and HVAC quick reference updated for 2026–2027 A2L rules (English & Español).';
+
 export const metadata: Metadata = {
+  metadataBase: new URL(APP_URL),
   title: 'Cert608: EPA 608 Exam Prep',
-  description:
-    'Independent, mobile-first U.S. EPA Section 608 certification study guide, mock exam simulator, and HVAC quick reference updated for 2026–2027 rules.',
+  description: SITE_DESCRIPTION,
+  alternates: {
+    canonical: './',
+  },
+  openGraph: {
+    type: 'website',
+    siteName: 'Cert608',
+    title: 'Cert608: EPA 608 Exam Prep',
+    description: SITE_DESCRIPTION,
+    url: APP_URL,
+    images: [
+      {
+        url: '/icons/icon-512.png',
+        width: 512,
+        height: 512,
+        alt: 'Cert608 EPA 608 Exam Prep',
+      },
+    ],
+  },
+  twitter: {
+    card: 'summary',
+    title: 'Cert608: EPA 608 Exam Prep',
+    description: SITE_DESCRIPTION,
+    images: ['/icons/icon-512.png'],
+  },
   manifest: '/manifest.json',
   icons: {
     icon: [

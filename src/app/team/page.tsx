@@ -25,6 +25,7 @@ export default function TeamPage() {
   const {
     authUser,
     authTeams,
+    entitlement,
     openAccount,
     redeemTeamCode,
     refreshAuthAndSync,
@@ -222,6 +223,30 @@ export default function TeamPage() {
           className="rounded-xl bg-[var(--error-soft)] px-4 py-3 text-xs font-semibold text-[var(--error)]"
         >
           {error}
+        </div>
+      )}
+
+      {entitlement.isPro && entitlement.plan === 'team15' && !authUser && (
+        <div className="flex flex-col justify-between gap-3 rounded-2xl border-2 border-[var(--accent)] bg-[var(--accent-soft)] p-4 sm:flex-row sm:items-center sm:p-5">
+          <div className="space-y-1">
+            <p className="text-sm font-bold text-[var(--ink-primary)]">
+              {isEs
+                ? 'Pase de Equipo Activo — Inicia sesión para administrar'
+                : 'Active Team Pass Detected'}
+            </p>
+            <p className="text-xs text-[var(--ink-secondary)]">
+              {isEs
+                ? 'Entra con el correo que usaste en el pago para crear códigos de invitación y ver el avance del equipo.'
+                : 'Sign in with the email used at checkout to manage your 15 seats, invite codes, and Readiness Roster.'}
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={openAccount}
+            className="tactile-press min-h-[48px] shrink-0 rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
+          >
+            {isEs ? 'Entrar con Correo de Compra' : 'Sign In with Checkout Email'}
+          </button>
         </div>
       )}
 

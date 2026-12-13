@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'cert608-v2';
+const CACHE_VERSION = 'cert608-v3';
 
 const PRECACHE_ROUTES = [
   '/',

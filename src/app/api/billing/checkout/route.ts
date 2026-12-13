@@ -1,16 +1,14 @@
 import { NextResponse } from 'next/server';
-import { z } from 'zod';
+import {
+  buildStripeCheckoutSessionParams,
+  CheckoutBodySchema,
+} from '@/lib/billing/checkoutParams';
 import { getAppUrl, getPlanPriceId, getStripe } from '@/lib/billing/stripe';
 import { getBackendStore } from '@/server/repositories';
 import { resolveRequestAuth } from '@/server/services/authService';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
-
-const CheckoutBodySchema = z.object({
-  plan: z.enum(['cram14', 'pass90', 'team15']),
-  teamName: z.string().trim().max(80).optional(),
-});
 
 export async function POST(req: Request) {
   const stripe = getStripe();
@@ -30,7 +28,7 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'invalid_plan' }, { status: 400 });
   }
 
-  const { plan, teamName } = parsed.data;
+  const { plan, teamName, ref, returnPath } = parsed.data;
   const priceId = getPlanPriceId(plan);
   if (!priceId) {
     return NextResponse.json({ error: 'billing_unavailable' }, { status: 503 });
@@ -47,18 +45,17 @@ export async function POST(req: Request) {
   const appUrl = getAppUrl(req);
 
   try {
-    const session = await stripe.checkout.sessions.create({
-      mode: 'payment',
-      line_items: [{ price: priceId, quantity: 1 }],
-      customer_creation: 'always',
-      ...(prefillEmail ? { customer_email: prefillEmail } : {}),
-      metadata: {
+    const session = await stripe.checkout.sessions.create(
+      buildStripeCheckoutSessionParams({
         plan,
-        ...(teamName ? { teamName } : {}),
-      },
-      success_url: `${appUrl}/checkout/success?session_id={CHECKOUT_SESSION_ID}`,
-      cancel_url: `${appUrl}/pricing`,
-    });
+        priceId,
+        appUrl,
+        teamName,
+        ref,
+        returnPath,
+        prefillEmail,
+      }),
+    );
 
     if (!session.url) {
       return NextResponse.json(

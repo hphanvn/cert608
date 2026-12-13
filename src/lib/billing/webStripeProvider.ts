@@ -1,3 +1,4 @@
+import { sanitizeRefCode } from '@/lib/billing/checkoutParams';
 import type { BillingProvider, PaidPlanId } from '@/lib/billing/provider';
 import type { Entitlement } from '@/types/exam';
 
@@ -15,12 +16,31 @@ export class WebStripeBillingProvider implements BillingProvider {
 
   async startCheckout(
     plan: PaidPlanId,
-    options?: { teamName?: string },
+    options?: {
+      teamName?: string;
+      ref?: string;
+      returnPath?: '/pricing' | '/schools';
+    },
   ): Promise<{ checkoutUrl: string }> {
+    let storedRef: string | undefined;
+    if (!options?.ref && typeof window !== 'undefined') {
+      try {
+        storedRef = sanitizeRefCode(window.sessionStorage.getItem('cert608_ref'));
+      } catch {
+        storedRef = undefined;
+      }
+    }
+    const resolvedRef = sanitizeRefCode(options?.ref) ?? storedRef;
+
     const res = await fetch('/api/billing/checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ plan, teamName: options?.teamName }),
+      body: JSON.stringify({
+        plan,
+        teamName: options?.teamName,
+        ...(resolvedRef ? { ref: resolvedRef } : {}),
+        ...(options?.returnPath ? { returnPath: options.returnPath } : {}),
+      }),
     });
     if (!res.ok) {
       throw new Error(await readJsonError(res, 'Could not start checkout.'));

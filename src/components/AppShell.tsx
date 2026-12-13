@@ -51,7 +51,7 @@ export function AppShell({ children }: { children: ReactNode }) {
     <div className="flex min-h-dvh flex-col bg-[var(--canvas)] text-[var(--ink-primary)]">
       <ServiceWorkerRegistrar />
 
-      <header className="chrome-surface sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--chrome-opaque)]">
+      <header className="chrome-surface sticky top-0 z-30 border-b border-[var(--border-hairline)] bg-[var(--chrome-opaque)] print:hidden">
         <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-1.5 px-2.5 sm:gap-2 sm:px-4">
           <Link
             href="/"
@@ -153,7 +153,7 @@ export function AppShell({ children }: { children: ReactNode }) {
         {children}
       </main>
 
-      <footer className="border-t border-[var(--border-hairline)] bg-[var(--surface-soft)] pb-24 md:pb-8">
+      <footer className="border-t border-[var(--border-hairline)] bg-[var(--surface-soft)] pb-24 md:pb-8 print:hidden">
         <div className="mx-auto flex max-w-5xl flex-col gap-3 px-4 py-5 text-xs text-[var(--ink-muted)] sm:flex-row sm:items-center sm:justify-between">
           <p className="leading-relaxed">
             © {new Date().getFullYear()}{' '}
@@ -162,6 +162,12 @@ export function AppShell({ children }: { children: ReactNode }) {
           <nav aria-label="Footer links" className="flex flex-wrap items-center gap-x-4 gap-y-2 font-medium">
             <Link href="/pricing" className="hover:text-[var(--ink-primary)]">
               Pricing
+            </Link>
+            <Link href="/schools" className="hover:text-[var(--ink-primary)]">
+              Schools &amp; Shops
+            </Link>
+            <Link href="/es" className="hover:text-[var(--ink-primary)]">
+              Español
             </Link>
             <Link href="/team" className="hover:text-[var(--ink-primary)]">
               Teams
@@ -185,7 +191,7 @@ export function AppShell({ children }: { children: ReactNode }) {
       {/* Mobile bottom navigation bar */}
       <nav
         aria-label="Mobile navigation"
-        className="chrome-surface fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-hairline)] bg-[var(--chrome-opaque)] pb-[env(safe-area-inset-bottom)] md:hidden"
+        className="chrome-surface fixed inset-x-0 bottom-0 z-40 border-t border-[var(--border-hairline)] bg-[var(--chrome-opaque)] pb-[env(safe-area-inset-bottom)] md:hidden print:hidden"
       >
         <div className="grid grid-cols-5">
           {navItems.map(({ href, label, icon: Icon }) => {

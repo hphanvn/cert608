@@ -6,8 +6,13 @@ import {
   PressureSpectrumSvg,
   RecoveryCylinderSvg,
 } from '@/components/HvacGraphics';
+import { PrintPageButton } from '@/components/PrintPageButton';
 import { REFERENCE_DATA } from '@/data/referenceTables';
-import { CIVIL_PENALTIES, LAST_VERIFIED } from '@/data/regulatoryConstants';
+import {
+  CIVIL_PENALTIES,
+  LAST_VERIFIED,
+  MANDATORY_DISCLAIMER,
+} from '@/data/regulatoryConstants';
 
 const PRESSURE_TONES = [
   'border-[var(--accent)] bg-[var(--accent-soft)] text-[var(--accent)]',
@@ -37,7 +42,8 @@ export default function ReferencePage() {
             40 CFR 82 visual guide · Verified <span className="font-mono">{LAST_VERIFIED}</span>
           </p>
         </div>
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 print:hidden">
+          <PrintPageButton />
           <Link
             href="/drills?tab=table1"
             className="tactile-press inline-flex min-h-[44px] items-center gap-1.5 rounded-xl bg-[var(--accent-soft)] px-4 text-xs font-bold text-[var(--accent)]"
@@ -54,6 +60,10 @@ export default function ReferencePage() {
           </Link>
         </div>
       </header>
+
+      <div className="hidden rounded-xl border border-gray-300 px-3 py-2 text-xs print:block">
+        <strong>Cert608 (www.cert608.com)</strong> — Free 20-Q 2027 EPA 608 Diagnostic (English &amp; Español) · Full 640-Q Bank &amp; Team Passes at www.cert608.com/schools
+      </div>
 
       {/* 1. Pressure Classifications */}
       <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-4 sm:p-6">
@@ -386,6 +396,10 @@ export default function ReferencePage() {
           ))}
         </dl>
       </section>
+
+      <p className="hidden border-t border-gray-300 pt-2 text-[10px] leading-snug text-gray-600 print:block">
+        {MANDATORY_DISCLAIMER} Study online free at https://www.cert608.com
+      </p>
     </div>
   );
 }

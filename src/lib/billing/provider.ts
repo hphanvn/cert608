@@ -6,7 +6,11 @@ export interface BillingProvider {
   readonly kind: 'web-stripe' | 'native-iap';
   startCheckout(
     plan: PaidPlanId,
-    options?: { teamName?: string },
+    options?: {
+      teamName?: string;
+      ref?: string;
+      returnPath?: '/pricing' | '/schools';
+    },
   ): Promise<{ checkoutUrl: string }>;
   verifySession(sessionId: string): Promise<Entitlement>;
   getEntitlement(): Promise<Entitlement>;

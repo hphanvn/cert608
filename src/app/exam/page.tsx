@@ -199,6 +199,10 @@ function ExamWorkspace() {
     const totalQuestions = latestResult.sectionGrades.reduce((s, g) => s + g.total, 0);
     const overallPct =
       totalQuestions > 0 ? Math.round((totalCorrect / totalQuestions) * 100) : 0;
+    const failedSections = latestResult.sectionGrades
+      .filter((g) => !g.passed)
+      .map((g) => SECTION_LABELS[g.section]);
+    const missedCount = latestResult.missedQuestionIds.length;
 
     return (
       <div className="space-y-5">
@@ -302,6 +306,41 @@ function ExamWorkspace() {
             )}
           </div>
         </div>
+
+        {!entitlement.isPro && (
+          <div className="rounded-2xl border-2 border-[var(--accent)] bg-[var(--accent-soft)] p-5">
+            <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+              <div className="space-y-1.5">
+                <p className="text-xs font-bold uppercase tracking-wider text-[var(--accent)]">
+                  {isEs ? 'Siguiente Paso Recomendado' : 'Recommended Next Step'}
+                </p>
+                <h2 className="text-base font-bold text-[var(--ink-primary)] sm:text-lg">
+                  {failedSections.length > 0
+                    ? isEs
+                      ? `Refuerza ${failedSections.join(', ')} antes del examen real`
+                      : `Lock in ${failedSections.join(', ')} before test day`
+                    : isEs
+                      ? 'Buen inicio — ahora entrena con el banco completo de 640 preguntas'
+                      : 'Strong start — now train on the full 640-question 2027 bank'}
+                </h2>
+                <p className="text-xs leading-relaxed text-[var(--ink-secondary)] sm:text-sm">
+                  {isEs
+                    ? `Este quiz solo cubre 20 preguntas de muestra${missedCount > 0 ? ` (${missedCount} errores guardados en tu Mazo de Errores)` : ''}. Desbloquea las 640 preguntas EN/ES actualizadas a A2L 2027, Audio Cram para la van, Tabla 1 Speed Drill y simulacros de 100 preguntas. Un solo pago desde $12.99 (sin suscripciones).`
+                    : `This quiz only samples 20 preview questions${missedCount > 0 ? ` (${missedCount} missed questions saved to your Mistakes Deck)` : ''}. Unlock all 640 EN + ES questions updated for the Jan 1, 2027 A2L bank, Mistakes Deck mastery, Van Audio Cram, Table 1 Speed Drill, and offline study — one-time pass from $12.99 (no subscription, less than a retest fee).`}
+                </p>
+              </div>
+              <button
+                type="button"
+                onClick={openPaywall}
+                className="tactile-press min-h-[48px] shrink-0 rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
+              >
+                {isEs
+                  ? 'Desbloquear Banco (640 Q) — $12.99'
+                  : 'Unlock Full 640-Q Bank — From $12.99'}
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Section Breakdown */}
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">

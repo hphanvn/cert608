@@ -13,7 +13,7 @@ interface CheckoutSuccessClientProps {
 export function CheckoutSuccessClient({
   sessionId,
 }: CheckoutSuccessClientProps) {
-  const { refreshEntitlement, refreshAuthAndSync } = useApp();
+  const { authUser, openAccount, refreshEntitlement, refreshAuthAndSync } = useApp();
   const [unlockedPlan, setUnlockedPlan] = useState<string | undefined>(undefined);
   const [status, setStatus] = useState<'verifying' | 'success' | 'error'>(
     sessionId ? 'verifying' : 'error',
@@ -109,13 +109,34 @@ export function CheckoutSuccessClient({
             aria-hidden="true"
           />
           <h1 className="text-2xl font-bold text-[var(--ink-primary)]">
-            Cert608 Pro Unlocked
+            {unlockedPlan === 'team15'
+              ? 'Team Pass Activated (15 Seats)'
+              : 'Cert608 Pro Unlocked'}
           </h1>
           <p className="text-sm text-[var(--ink-secondary)]">
-            You now have full access to the question bank and mock exams.
+            {unlockedPlan === 'team15' && !authUser
+              ? 'Your 15-seat Shop / School Team is ready. Sign in with the email you used at Stripe checkout to generate invite codes and view the Readiness Roster.'
+              : 'You now have full access to the question bank and mock exams.'}
           </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
-            {unlockedPlan === 'team15' && (
+            {unlockedPlan === 'team15' && !authUser && (
+              <>
+                <button
+                  type="button"
+                  onClick={openAccount}
+                  className="tactile-press inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-ink)]"
+                >
+                  Sign In to Manage Team
+                </button>
+                <Link
+                  href="/team"
+                  className="tactile-press inline-flex min-h-[48px] items-center justify-center rounded-xl border border-[var(--border-hairline)] px-4 text-sm font-semibold text-[var(--ink-primary)] hover-surface"
+                >
+                  Team Page
+                </Link>
+              </>
+            )}
+            {unlockedPlan === 'team15' && authUser && (
               <Link
                 href="/team"
                 className="tactile-press inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-ink)]"
@@ -123,12 +144,14 @@ export function CheckoutSuccessClient({
                 Open Team Dashboard
               </Link>
             )}
-            <Link
-              href="/study"
-              className="tactile-press inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-ink)]"
-            >
-              Start Practice
-            </Link>
+            {unlockedPlan !== 'team15' && (
+              <Link
+                href="/study"
+                className="tactile-press inline-flex min-h-[48px] items-center justify-center rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-ink)]"
+              >
+                Start Practice
+              </Link>
+            )}
             <Link
               href="/exam"
               className="tactile-press inline-flex min-h-[48px] items-center justify-center rounded-xl border border-[var(--border-hairline)] px-4 text-sm font-semibold text-[var(--ink-primary)] hover-surface"
