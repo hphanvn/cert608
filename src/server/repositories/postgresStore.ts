@@ -1,10 +1,13 @@
 import 'server-only';
 import { and, desc, eq, gt, isNull, lt, or, sql } from 'drizzle-orm';
+import type { FunnelEventName } from '@/lib/analytics/events';
 import { sanitizePersistedState } from '@/lib/storage';
 import type { Cert608Db } from '@/server/db/client';
 import {
+  adminReportSubscriptions,
   authSessions,
   entitlements,
+  funnelDailyMetrics,
   otpChallenges,
   readinessReports,
   teamMembers,
@@ -18,7 +21,11 @@ import { AppError } from '@/server/http/errors';
 import { generateReadableCode } from '@/server/repositories/memoryStore';
 import type {
   BackendStore,
+  DailyReportSnapshot,
+  FunnelCounts,
+  PlanPurchaseBreakdown,
   RedeemSeatResult,
+  StoredAdminReportSubscription,
   StoredEntitlement,
   StoredOtpChallenge,
   StoredProgressSnapshot,
@@ -1093,5 +1100,245 @@ export class PostgresBackendStore implements BackendStore {
       .onConflictDoNothing()
       .returning({ id: webhookEvents.id });
     return rows.length > 0;
+  }
+
+  async incrementFunnelMetric(
+    event: FunnelEventName,
+    day: string,
+    nowMs: number,
+  ): Promise<void> {
+    await this.db
+      .insert(funnelDailyMetrics)
+      .values({
+        day,
+        event,
+        count: 1,
+        updatedAt: nowMs,
+      })
+      .onConflictDoUpdate({
+        target: [funnelDailyMetrics.day, funnelDailyMetrics.event],
+        set: {
+          count: sql`${funnelDailyMetrics.count} + 1`,
+          updatedAt: nowMs,
+        },
+      });
+  }
+
+  async getDailyReportSnapshot(params: {
+    reportDay: string;
+    last7DaysStart: string;
+    reportDayStartMs: number;
+    reportDayEndMs: number;
+    last7DaysStartMs: number;
+    nowMs: number;
+  }): Promise<DailyReportSnapshot> {
+    const emptyFunnel = (): FunnelCounts => ({
+      diagnostic_started: 0,
+      diagnostic_completed: 0,
+      paywall_opened: 0,
+      pricing_viewed: 0,
+      checkout_started: 0,
+    });
+    const emptyPlans = (): PlanPurchaseBreakdown => ({
+      cram14: 0,
+      pass90: 0,
+      team15: 0,
+      weekly: 0,
+      total: 0,
+    });
+
+    const funnelRows = await this.db
+      .select({
+        day: funnelDailyMetrics.day,
+        event: funnelDailyMetrics.event,
+        count: funnelDailyMetrics.count,
+      })
+      .from(funnelDailyMetrics);
+
+    const funnelYesterday = emptyFunnel();
+    const funnelLast7 = emptyFunnel();
+    const funnelAll = emptyFunnel();
+
+    for (const row of funnelRows) {
+      const ev = row.event as FunnelEventName;
+      if (!(ev in funnelAll)) continue;
+      funnelAll[ev] += row.count;
+      if (row.day === params.reportDay) {
+        funnelYesterday[ev] += row.count;
+      }
+      if (row.day >= params.last7DaysStart && row.day <= params.reportDay) {
+        funnelLast7[ev] += row.count;
+      }
+    }
+
+    const entRows = await this.db
+      .select({
+        id: entitlements.id,
+        userId: entitlements.userId,
+        email: entitlements.email,
+        plan: entitlements.plan,
+        provider: entitlements.provider,
+        startsAt: entitlements.startsAt,
+        expiresAt: entitlements.expiresAt,
+        revokedAt: entitlements.revokedAt,
+      })
+      .from(entitlements)
+      .where(
+        and(
+          sql`${entitlements.plan} <> 'dev'`,
+          isNull(entitlements.revokedAt),
+        ),
+      );
+
+    const purchasesYesterday = emptyPlans();
+    const purchasesLast7 = emptyPlans();
+    const purchasesAll = emptyPlans();
+    const activeUsers = new Set<string>();
+
+    const addPlan = (target: PlanPurchaseBreakdown, plan: string) => {
+      if (plan === 'cram14' || plan === 'pass90' || plan === 'team15' || plan === 'weekly') {
+        target[plan] += 1;
+        target.total += 1;
+      }
+    };
+
+    for (const ent of entRows) {
+      if (ent.provider !== 'team_seat' && ent.provider !== 'dev') {
+        addPlan(purchasesAll, ent.plan);
+        if (
+          ent.startsAt >= params.reportDayStartMs &&
+          ent.startsAt < params.reportDayEndMs
+        ) {
+          addPlan(purchasesYesterday, ent.plan);
+        }
+        if (
+          ent.startsAt >= params.last7DaysStartMs &&
+          ent.startsAt < params.reportDayEndMs
+        ) {
+          addPlan(purchasesLast7, ent.plan);
+        }
+      }
+      if (ent.expiresAt > params.nowMs) {
+        activeUsers.add(ent.userId ?? ent.email ?? ent.id);
+      }
+    }
+
+    const reportDayStartDate = new Date(params.reportDayStartMs);
+    const reportDayEndDate = new Date(params.reportDayEndMs);
+    const last7DaysStartDate = new Date(params.last7DaysStartMs);
+
+    const [userCounts] = await this.db
+      .select({
+        total: sql<number>`count(*)::int`,
+        yesterday: sql<number>`count(*) filter (where ${users.createdAt} >= ${reportDayStartDate} and ${users.createdAt} < ${reportDayEndDate})::int`,
+        last7Days: sql<number>`count(*) filter (where ${users.createdAt} >= ${last7DaysStartDate} and ${users.createdAt} < ${reportDayEndDate})::int`,
+      })
+      .from(users);
+
+    const [teamCounts] = await this.db
+      .select({
+        total: sql<number>`count(*)::int`,
+        yesterday: sql<number>`count(*) filter (where ${teams.createdAt} >= ${reportDayStartDate} and ${teams.createdAt} < ${reportDayEndDate})::int`,
+        seatsUsed: sql<number>`coalesce(sum(${teams.seatsUsed}), 0)::int`,
+      })
+      .from(teams)
+      .where(isNull(teams.revokedAt));
+
+    const [reportCounts] = await this.db
+      .select({
+        total: sql<number>`count(*)::int`,
+        yesterday: sql<number>`count(*) filter (where ${readinessReports.createdAt} >= ${params.reportDayStartMs} and ${readinessReports.createdAt} < ${params.reportDayEndMs})::int`,
+      })
+      .from(readinessReports);
+
+    return {
+      reportDay: params.reportDay,
+      funnel: {
+        yesterday: funnelYesterday,
+        last7Days: funnelLast7,
+        allTime: funnelAll,
+      },
+      purchases: {
+        yesterday: purchasesYesterday,
+        last7Days: purchasesLast7,
+        allTime: purchasesAll,
+      },
+      activePaidUsers: activeUsers.size,
+      users: {
+        yesterday: Number(userCounts?.yesterday ?? 0),
+        last7Days: Number(userCounts?.last7Days ?? 0),
+        total: Number(userCounts?.total ?? 0),
+      },
+      teams: {
+        yesterday: Number(teamCounts?.yesterday ?? 0),
+        total: Number(teamCounts?.total ?? 0),
+        seatsUsed: Number(teamCounts?.seatsUsed ?? 0),
+      },
+      reports: {
+        yesterday: Number(reportCounts?.yesterday ?? 0),
+        total: Number(reportCounts?.total ?? 0),
+      },
+    };
+  }
+
+  async getAdminReportSubscription(
+    reportKey: string,
+  ): Promise<StoredAdminReportSubscription | null> {
+    const [row] = await this.db
+      .select()
+      .from(adminReportSubscriptions)
+      .where(eq(adminReportSubscriptions.reportKey, reportKey))
+      .limit(1);
+    if (!row) return null;
+    return {
+      reportKey: row.reportKey,
+      recipientEmail: row.recipientEmail,
+      unsubscribedAt: row.unsubscribedAt ?? null,
+      lastSentDay: row.lastSentDay ?? null,
+      updatedAt: row.updatedAt,
+    };
+  }
+
+  async upsertAdminReportSubscription(input: {
+    reportKey: string;
+    recipientEmail: string;
+    unsubscribedAt: number | null;
+    lastSentDay?: string | null;
+    nowMs: number;
+  }): Promise<StoredAdminReportSubscription> {
+    const normalizedEmail = input.recipientEmail.trim().toLowerCase();
+    const existing = await this.getAdminReportSubscription(input.reportKey);
+    const nextLastSentDay =
+      input.lastSentDay !== undefined
+        ? input.lastSentDay
+        : (existing?.lastSentDay ?? null);
+
+    const [row] = await this.db
+      .insert(adminReportSubscriptions)
+      .values({
+        reportKey: input.reportKey,
+        recipientEmail: normalizedEmail,
+        unsubscribedAt: input.unsubscribedAt,
+        lastSentDay: nextLastSentDay,
+        updatedAt: input.nowMs,
+      })
+      .onConflictDoUpdate({
+        target: adminReportSubscriptions.reportKey,
+        set: {
+          recipientEmail: normalizedEmail,
+          unsubscribedAt: input.unsubscribedAt,
+          lastSentDay: nextLastSentDay,
+          updatedAt: input.nowMs,
+        },
+      })
+      .returning();
+
+    return {
+      reportKey: row.reportKey,
+      recipientEmail: row.recipientEmail,
+      unsubscribedAt: row.unsubscribedAt ?? null,
+      lastSentDay: row.lastSentDay ?? null,
+      updatedAt: row.updatedAt,
+    };
   }
 }

@@ -1,3 +1,4 @@
+import type { FunnelEventName } from '@/lib/analytics/events';
 import type {
   AuthUser,
   EntitlementPlan,
@@ -94,6 +95,53 @@ export interface RedeemSeatResult {
   team: StoredTeam;
   member: StoredTeamMember;
   entitlement: StoredEntitlement;
+}
+
+export type FunnelCounts = Record<FunnelEventName, number>;
+
+export interface PlanPurchaseBreakdown {
+  cram14: number;
+  pass90: number;
+  team15: number;
+  weekly: number;
+  total: number;
+}
+
+export interface DailyReportSnapshot {
+  reportDay: string;
+  funnel: {
+    yesterday: FunnelCounts;
+    last7Days: FunnelCounts;
+    allTime: FunnelCounts;
+  };
+  purchases: {
+    yesterday: PlanPurchaseBreakdown;
+    last7Days: PlanPurchaseBreakdown;
+    allTime: PlanPurchaseBreakdown;
+  };
+  activePaidUsers: number;
+  users: {
+    yesterday: number;
+    last7Days: number;
+    total: number;
+  };
+  teams: {
+    yesterday: number;
+    total: number;
+    seatsUsed: number;
+  };
+  reports: {
+    yesterday: number;
+    total: number;
+  };
+}
+
+export interface StoredAdminReportSubscription {
+  reportKey: string;
+  recipientEmail: string;
+  unsubscribedAt: number | null;
+  lastSentDay: string | null;
+  updatedAt: number;
 }
 
 export interface BackendStore {
@@ -251,4 +299,29 @@ export interface BackendStore {
     eventType: string;
     nowMs: number;
   }): Promise<boolean>;
+
+  // Funnel analytics & daily digest reports
+  incrementFunnelMetric(
+    event: FunnelEventName,
+    day: string,
+    nowMs: number,
+  ): Promise<void>;
+  getDailyReportSnapshot(params: {
+    reportDay: string;
+    last7DaysStart: string;
+    reportDayStartMs: number;
+    reportDayEndMs: number;
+    last7DaysStartMs: number;
+    nowMs: number;
+  }): Promise<DailyReportSnapshot>;
+  getAdminReportSubscription(
+    reportKey: string,
+  ): Promise<StoredAdminReportSubscription | null>;
+  upsertAdminReportSubscription(input: {
+    reportKey: string;
+    recipientEmail: string;
+    unsubscribedAt: number | null;
+    lastSentDay?: string | null;
+    nowMs: number;
+  }): Promise<StoredAdminReportSubscription>;
 }

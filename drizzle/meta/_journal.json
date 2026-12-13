@@ -8,6 +8,13 @@
       "when": 1797176381152,
       "tag": "0000_bizarre_exiles",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1797192346360,
+      "tag": "0001_mute_wolfpack",
+      "breakpoints": true
     }
   ]
 }

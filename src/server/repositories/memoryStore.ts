@@ -1,10 +1,15 @@
 import crypto from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
+import type { FunnelEventName } from '@/lib/analytics/events';
 import { AppError } from '@/server/http/errors';
 import type {
   BackendStore,
+  DailyReportSnapshot,
+  FunnelCounts,
+  PlanPurchaseBreakdown,
   RedeemSeatResult,
+  StoredAdminReportSubscription,
   StoredEntitlement,
   StoredOtpChallenge,
   StoredProgressSnapshot,
@@ -41,6 +46,33 @@ interface MemoryDbSnapshot {
     eventType: string;
     processedAt: number;
   }>;
+  funnelDailyMetrics: Array<{
+    day: string;
+    event: FunnelEventName;
+    count: number;
+    updatedAt: number;
+  }>;
+  adminReportSubscriptions: StoredAdminReportSubscription[];
+}
+
+function emptyFunnelCounts(): FunnelCounts {
+  return {
+    diagnostic_started: 0,
+    diagnostic_completed: 0,
+    paywall_opened: 0,
+    pricing_viewed: 0,
+    checkout_started: 0,
+  };
+}
+
+function emptyPlanBreakdown(): PlanPurchaseBreakdown {
+  return {
+    cram14: 0,
+    pass90: 0,
+    team15: 0,
+    weekly: 0,
+    total: 0,
+  };
 }
 
 function emptySnapshot(): MemoryDbSnapshot {
@@ -55,6 +87,8 @@ function emptySnapshot(): MemoryDbSnapshot {
     progressSnapshots: [],
     readinessReports: [],
     webhookEvents: [],
+    funnelDailyMetrics: [],
+    adminReportSubscriptions: [],
   };
 }
 
@@ -824,6 +858,198 @@ export class MemoryBackendStore implements BackendStore {
     });
     this.saveToDisk();
     return true;
+  }
+
+  async incrementFunnelMetric(
+    event: FunnelEventName,
+    day: string,
+    nowMs: number,
+  ): Promise<void> {
+    const existing = this.data.funnelDailyMetrics.find(
+      (row) => row.day === day && row.event === event,
+    );
+    if (existing) {
+      existing.count += 1;
+      existing.updatedAt = nowMs;
+    } else {
+      this.data.funnelDailyMetrics.push({
+        day,
+        event,
+        count: 1,
+        updatedAt: nowMs,
+      });
+    }
+    this.saveToDisk();
+  }
+
+  async getDailyReportSnapshot(params: {
+    reportDay: string;
+    last7DaysStart: string;
+    reportDayStartMs: number;
+    reportDayEndMs: number;
+    last7DaysStartMs: number;
+    nowMs: number;
+  }): Promise<DailyReportSnapshot> {
+    const funnelYesterday = emptyFunnelCounts();
+    const funnelLast7 = emptyFunnelCounts();
+    const funnelAll = emptyFunnelCounts();
+
+    for (const row of this.data.funnelDailyMetrics) {
+      if (!(row.event in funnelAll)) continue;
+      funnelAll[row.event] += row.count;
+      if (row.day === params.reportDay) {
+        funnelYesterday[row.event] += row.count;
+      }
+      if (row.day >= params.last7DaysStart && row.day <= params.reportDay) {
+        funnelLast7[row.event] += row.count;
+      }
+    }
+
+    const purchasesYesterday = emptyPlanBreakdown();
+    const purchasesLast7 = emptyPlanBreakdown();
+    const purchasesAll = emptyPlanBreakdown();
+    const activeUsers = new Set<string>();
+
+    const addPlan = (target: PlanPurchaseBreakdown, plan: EntitlementPlan) => {
+      if (plan === 'cram14' || plan === 'pass90' || plan === 'team15' || plan === 'weekly') {
+        target[plan] += 1;
+        target.total += 1;
+      }
+    };
+
+    for (const ent of this.data.entitlements) {
+      if (ent.plan === 'dev' || ent.revokedAt !== null) continue;
+      if (ent.provider !== 'team_seat' && ent.provider !== 'dev') {
+        addPlan(purchasesAll, ent.plan);
+        if (
+          ent.startsAt >= params.reportDayStartMs &&
+          ent.startsAt < params.reportDayEndMs
+        ) {
+          addPlan(purchasesYesterday, ent.plan);
+        }
+        if (
+          ent.startsAt >= params.last7DaysStartMs &&
+          ent.startsAt < params.reportDayEndMs
+        ) {
+          addPlan(purchasesLast7, ent.plan);
+        }
+      }
+      if (ent.expiresAt > params.nowMs) {
+        activeUsers.add(ent.userId ?? ent.email ?? ent.id);
+      }
+    }
+
+    let usersYesterday = 0;
+    let usersLast7 = 0;
+    for (const user of this.data.users) {
+      if (
+        user.createdAt >= params.reportDayStartMs &&
+        user.createdAt < params.reportDayEndMs
+      ) {
+        usersYesterday += 1;
+      }
+      if (
+        user.createdAt >= params.last7DaysStartMs &&
+        user.createdAt < params.reportDayEndMs
+      ) {
+        usersLast7 += 1;
+      }
+    }
+
+    let teamsYesterday = 0;
+    let seatsUsed = 0;
+    for (const team of this.data.teams) {
+      if (team.revokedAt !== null) continue;
+      seatsUsed += team.seatsUsed;
+      if (
+        team.createdAt >= params.reportDayStartMs &&
+        team.createdAt < params.reportDayEndMs
+      ) {
+        teamsYesterday += 1;
+      }
+    }
+
+    let reportsYesterday = 0;
+    for (const report of this.data.readinessReports) {
+      if (
+        report.createdAt >= params.reportDayStartMs &&
+        report.createdAt < params.reportDayEndMs
+      ) {
+        reportsYesterday += 1;
+      }
+    }
+
+    return {
+      reportDay: params.reportDay,
+      funnel: {
+        yesterday: funnelYesterday,
+        last7Days: funnelLast7,
+        allTime: funnelAll,
+      },
+      purchases: {
+        yesterday: purchasesYesterday,
+        last7Days: purchasesLast7,
+        allTime: purchasesAll,
+      },
+      activePaidUsers: activeUsers.size,
+      users: {
+        yesterday: usersYesterday,
+        last7Days: usersLast7,
+        total: this.data.users.length,
+      },
+      teams: {
+        yesterday: teamsYesterday,
+        total: this.data.teams.filter((t) => t.revokedAt === null).length,
+        seatsUsed,
+      },
+      reports: {
+        yesterday: reportsYesterday,
+        total: this.data.readinessReports.length,
+      },
+    };
+  }
+
+  async getAdminReportSubscription(
+    reportKey: string,
+  ): Promise<StoredAdminReportSubscription | null> {
+    const row = this.data.adminReportSubscriptions.find(
+      (item) => item.reportKey === reportKey,
+    );
+    return row ? { ...row } : null;
+  }
+
+  async upsertAdminReportSubscription(input: {
+    reportKey: string;
+    recipientEmail: string;
+    unsubscribedAt: number | null;
+    lastSentDay?: string | null;
+    nowMs: number;
+  }): Promise<StoredAdminReportSubscription> {
+    const normalizedEmail = input.recipientEmail.trim().toLowerCase();
+    const existing = this.data.adminReportSubscriptions.find(
+      (item) => item.reportKey === input.reportKey,
+    );
+    if (existing) {
+      existing.recipientEmail = normalizedEmail;
+      existing.unsubscribedAt = input.unsubscribedAt;
+      if (input.lastSentDay !== undefined) {
+        existing.lastSentDay = input.lastSentDay;
+      }
+      existing.updatedAt = input.nowMs;
+      this.saveToDisk();
+      return { ...existing };
+    }
+
+    const created: StoredAdminReportSubscription = {
+      reportKey: input.reportKey,
+      recipientEmail: normalizedEmail,
+      unsubscribedAt: input.unsubscribedAt,
+      lastSentDay: input.lastSentDay ?? null,
+      updatedAt: input.nowMs,
+    };
+    this.data.adminReportSubscriptions.push(created);
+    this.saveToDisk();
+    return { ...created };
   }
 }
 

@@ -23,6 +23,7 @@ import {
 } from '@/components/HvacGraphics';
 import { QuestionCard } from '@/components/QuestionCard';
 import { SECTION_LABELS } from '@/data/regulatoryConstants';
+import { trackFunnelEvent } from '@/lib/analytics/events';
 import {
   ALL_SECTIONS,
   buildExamDraft,
@@ -131,6 +132,9 @@ function ExamWorkspace() {
       ) {
         autoSubmittedSessionRef.current = draft.sessionId;
         const result = submitExam(draft);
+        if (draft.mode === 'diagnostic') {
+          trackFunnelEvent('diagnostic_completed');
+        }
         setLatestResult(result);
         setConfirmSubmitOpen(false);
         setNavigatorOpen(false);
@@ -182,11 +186,17 @@ function ExamWorkspace() {
     setLatestResult(null);
     setDraftClearedNotice(false);
     saveExamDraft(newDraft);
+    if (selectedMode === 'diagnostic') {
+      trackFunnelEvent('diagnostic_started');
+    }
   };
 
   const handleFinalizeExam = (activeDraft: ActiveExamDraft) => {
     autoSubmittedSessionRef.current = activeDraft.sessionId;
     const result = submitExam(activeDraft);
+    if (activeDraft.mode === 'diagnostic') {
+      trackFunnelEvent('diagnostic_completed');
+    }
     setLatestResult(result);
     setConfirmSubmitOpen(false);
     setNavigatorOpen(false);

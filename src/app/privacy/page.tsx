@@ -58,10 +58,10 @@ export default function PrivacyPage() {
             <strong className="text-[var(--ink-primary)]">Resend:</strong> delivers one-time transactional 6-digit verification codes for sign-in and Restore Purchase.
           </li>
           <li>
-            <strong className="text-[var(--ink-primary)]">Neon (PostgreSQL):</strong> stores account, entitlement, team roster, synced progress, and report records.
+            <strong className="text-[var(--ink-primary)]">Neon (PostgreSQL):</strong> stores account, entitlement, team roster, synced progress, report records, and anonymous daily aggregate funnel counts (no personal identifiers).
           </li>
           <li>
-            <strong className="text-[var(--ink-primary)]">Vercel:</strong> hosts the web application and retains short-lived HTTP request logs (IP address, timestamp, user agent) for security and reliability.
+            <strong className="text-[var(--ink-primary)]">Vercel:</strong> hosts the web application, retains short-lived HTTP request logs (IP address, timestamp, user agent) for security and reliability, and provides cookieless, aggregated Vercel Web Analytics (page views and referrers with no personal identifiers or cross-site tracking cookies).
           </li>
           <li>
             <strong className="text-[var(--ink-primary)]">Upstash (Redis):</strong> enforces IP- and account-based rate limiting to prevent OTP and API abuse.
@@ -77,7 +77,7 @@ export default function PrivacyPage() {
           4. Zero Ads, Trackers, or Data Sales
         </h2>
         <p>
-          {LEGAL_ENTITY} runs no third-party advertising networks, behavioral analytics trackers, or cross-site tracking cookies, and never sells or shares personal data for cross-context behavioral advertising.
+          {LEGAL_ENTITY} runs no third-party advertising networks, behavioral profiling trackers, or cross-site tracking cookies, and never sells or shares personal data for cross-context behavioral advertising.
         </p>
       </section>
 

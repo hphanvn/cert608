@@ -197,3 +197,27 @@ export const webhookEvents = pgTable(
     ),
   ],
 );
+
+export const funnelDailyMetrics = pgTable(
+  'funnel_daily_metrics',
+  {
+    day: text('day').notNull(),
+    event: text('event').notNull(),
+    count: integer('count').notNull().default(0),
+    updatedAt: bigint('updated_at_ms', { mode: 'number' }).notNull(),
+  },
+  (table) => [
+    uniqueIndex('funnel_daily_metrics_day_event_idx').on(
+      table.day,
+      table.event,
+    ),
+  ],
+);
+
+export const adminReportSubscriptions = pgTable('admin_report_subscriptions', {
+  reportKey: text('report_key').primaryKey(),
+  recipientEmail: text('recipient_email').notNull(),
+  unsubscribedAt: bigint('unsubscribed_at_ms', { mode: 'number' }),
+  lastSentDay: text('last_sent_day'),
+  updatedAt: bigint('updated_at_ms', { mode: 'number' }).notNull(),
+});

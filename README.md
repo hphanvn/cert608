@@ -77,6 +77,19 @@ If Upstash credentials are missing in production, `/api/billing/restore` fails c
 
 ---
 
+## Analytics & Daily Email Digest
+
+- **Vercel Web Analytics:** Enable Web Analytics in your Vercel project dashboard (the `<Analytics />` component is already mounted in `src/app/layout.tsx`).
+- **Daily Interest & Sales Digest (`vercel.json`):** Runs `/api/v1/cron/daily-report` daily at `14:00 UTC` via Vercel Cron and emails a summary using Resend, including a 1-click unsubscribe/resubscribe link.
+  1. Set `DAILY_REPORT_EMAIL` (your email) and `CRON_SECRET` (random secret, automatically sent by Vercel Cron as `Authorization: Bearer <CRON_SECRET>`) in Vercel Environment Variables.
+  2. Run `npm run db:migrate` against your production `DATABASE_URL` so `funnel_daily_metrics` and `admin_report_subscriptions` exist.
+  3. Test manually anytime:
+     ```bash
+     curl -H "Authorization: Bearer $CRON_SECRET" "https://www.cert608.com/api/v1/cron/daily-report?force=1"
+     ```
+
+---
+
 ## Yearly Regulatory Re-Verification Checklist (Every January)
 
 1. Check **40 CFR § 19.4, Table 1** on eCFR for annual civil monetary penalty inflation adjustments under CAA § 113 (`ALLOWED_PENALTY_AMOUNTS` in `src/data/regulatoryConstants.ts`).

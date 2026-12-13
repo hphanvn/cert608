@@ -273,3 +273,11 @@ export interface ReadinessReportRecord {
   summary: ReadinessSummary;
   createdAt: number;
 }
+
+export interface SignedReportUnsubPayload {
+  typ: 'report_unsub';
+  v: 1;
+  email: string;
+  action: 'unsubscribe' | 'resubscribe';
+  exp: number;
+}

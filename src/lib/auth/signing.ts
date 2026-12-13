@@ -3,6 +3,7 @@ import type {
   EntitlementPlan,
   SignedEntitlementPayload,
   SignedOtpPayload,
+  SignedReportUnsubPayload,
 } from '@/types/exam';
 
 export const ENTITLEMENT_COOKIE_NAME = 'cert608_entitlement';
@@ -14,7 +15,10 @@ export const TEAM15_DURATION_MS = 365 * 24 * 60 * 60 * 1000;
 export const DEV_DURATION_MS = 24 * 60 * 60 * 1000;
 export const SESSION_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
 
-export type SignedTokenBase = SignedEntitlementPayload | SignedOtpPayload;
+export type SignedTokenBase =
+  | SignedEntitlementPayload
+  | SignedOtpPayload
+  | SignedReportUnsubPayload;
 
 function computeSignature(dataB64: string, secret: string): Buffer {
   return crypto.createHmac('sha256', secret).update(dataB64).digest();
@@ -224,4 +228,42 @@ export function buildSessionCookieAttributes(
     path: '/',
     maxAge: Math.max(0, Math.floor((expiresAtMs - nowMs) / 1000)),
   };
+}
+
+export function signReportUnsubToken(
+  payload: Omit<SignedReportUnsubPayload, 'typ' | 'v'>,
+  secret: string,
+): string {
+  return signTypedToken<SignedReportUnsubPayload>(
+    {
+      typ: 'report_unsub',
+      v: 1,
+      email: payload.email.trim().toLowerCase(),
+      action: payload.action,
+      exp: payload.exp,
+    },
+    secret,
+  );
+}
+
+export function verifyReportUnsubToken(
+  token: string,
+  secret: string,
+  nowMs: number = Date.now(),
+): SignedReportUnsubPayload | null {
+  const payload = verifyTypedToken<SignedReportUnsubPayload>(
+    token,
+    'report_unsub',
+    secret,
+    nowMs,
+  );
+  if (!payload) return null;
+  if (
+    typeof payload.email !== 'string' ||
+    !payload.email.trim() ||
+    (payload.action !== 'unsubscribe' && payload.action !== 'resubscribe')
+  ) {
+    return null;
+  }
+  return payload;
 }

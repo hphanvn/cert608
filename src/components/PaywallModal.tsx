@@ -1,11 +1,19 @@
 'use client';
 
+import { useEffect } from 'react';
 import { X } from 'lucide-react';
 import { useApp } from '@/components/AppProvider';
 import { PricingContent } from '@/components/PricingContent';
+import { trackFunnelEvent } from '@/lib/analytics/events';
 
 export function PaywallModal() {
   const { paywallOpen, closePaywall } = useApp();
+
+  useEffect(() => {
+    if (paywallOpen) {
+      trackFunnelEvent('paywall_opened');
+    }
+  }, [paywallOpen]);
 
   if (!paywallOpen) return null;
 

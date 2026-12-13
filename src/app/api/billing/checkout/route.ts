@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { utcDayString } from '@/lib/analytics/events';
 import {
   buildStripeCheckoutSessionParams,
   CheckoutBodySchema,
@@ -62,6 +63,17 @@ export async function POST(req: Request) {
         { error: 'checkout_session_failed' },
         { status: 500 },
       );
+    }
+
+    try {
+      const nowMs = Date.now();
+      await getBackendStore().incrementFunnelMetric(
+        'checkout_started',
+        utcDayString(nowMs),
+        nowMs,
+      );
+    } catch {
+      // Analytics failure must never block checkout
     }
 
     return NextResponse.json({ checkoutUrl: session.url });

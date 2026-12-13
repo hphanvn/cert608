@@ -61,3 +61,52 @@ export async function sendRestoreCodeEmail(options: {
 }): Promise<{ sent: boolean; simulated?: boolean }> {
   return sendOtpEmail({ ...options, purpose: 'restore' });
 }
+
+export async function sendDailyReportEmail(options: {
+  to: string;
+  subject: string;
+  text: string;
+  html: string;
+  unsubscribeUrl: string;
+}): Promise<{ sent: boolean; simulated?: boolean }> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const from =
+    process.env.RESEND_FROM_EMAIL?.trim() || 'Cert608 <noreply@cert608.com>';
+
+  if (!apiKey) {
+    if (process.env.NODE_ENV !== 'production') {
+      console.info(
+        `[Cert608 Dev] Daily report email for ${options.to}: ${options.subject}\n${options.text}`,
+      );
+      return { sent: true, simulated: true };
+    }
+    return { sent: false };
+  }
+
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from,
+      to: [options.to],
+      subject: options.subject,
+      text: options.text,
+      html: options.html,
+      headers: {
+        'List-Unsubscribe': `<${options.unsubscribeUrl}>`,
+        'List-Unsubscribe-Post': 'List-Unsubscribe=One-Click',
+      },
+    }),
+  });
+
+  if (!res.ok) {
+    const msg = await res.text().catch(() => '');
+    console.error(`Resend daily report delivery failed (${res.status}): ${msg}`);
+    return { sent: false };
+  }
+
+  return { sent: true };
+}

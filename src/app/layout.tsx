@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from 'next';
 import { JetBrains_Mono, Plus_Jakarta_Sans } from 'next/font/google';
 import type { ReactNode } from 'react';
+import { Analytics } from '@vercel/analytics/next';
 import { AppProvider } from '@/components/AppProvider';
 import { AppShell } from '@/components/AppShell';
 import './globals.css';
@@ -91,6 +92,7 @@ export default function RootLayout({ children }: { children: ReactNode }) {
         <AppProvider>
           <AppShell>{children}</AppShell>
         </AppProvider>
+        <Analytics />
       </body>
     </html>
   );

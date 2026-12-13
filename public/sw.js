@@ -1,4 +1,4 @@
-const CACHE_VERSION = 'cert608-v3';
+const CACHE_VERSION = 'cert608-v4';
 
 const PRECACHE_ROUTES = [
   '/',
@@ -81,6 +81,7 @@ self.addEventListener('fetch', (event) => {
   // Strictly bypass API routes, checkout routes, team/report dynamic pages, and Next.js RSC flight requests
   if (
     url.pathname.startsWith('/api/') ||
+    url.pathname.startsWith('/_vercel/') ||
     url.pathname.startsWith('/checkout/') ||
     url.pathname.startsWith('/team') ||
     url.pathname.startsWith('/reports') ||

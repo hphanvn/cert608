@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import {
   Check,
   CreditCard,
@@ -13,6 +13,7 @@ import {
 import { useApp } from '@/components/AppProvider';
 import { DisclaimerBlock } from '@/components/DisclaimerBlock';
 import { PRICING_PLANS, REFUND_POLICY_TEXT } from '@/data/regulatoryConstants';
+import { trackFunnelEvent } from '@/lib/analytics/events';
 import type { PaidPlanId } from '@/lib/billing/provider';
 import { webStripeBillingProvider } from '@/lib/billing/webStripeProvider';
 
@@ -49,6 +50,12 @@ export function PricingContent({
   const isEs = locale === 'es';
   const totalBankCount =
     bankCounts.core + bankCounts.type1 + bankCounts.type2 + bankCounts.type3;
+
+  useEffect(() => {
+    if (!compact) {
+      trackFunnelEvent('pricing_viewed');
+    }
+  }, [compact]);
 
   const handleCheckout = async (plan: PaidPlanId) => {
     setLoadingPlan(plan);
