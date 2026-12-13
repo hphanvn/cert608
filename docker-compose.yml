@@ -41,6 +41,8 @@ services:
     restart: unless-stopped
     env_file:
       - ${CERT608_ENV_FILE:-.env}
+    environment:
+      PORT: "3000"
     ports:
       - "127.0.0.1:${PORT:-3008}:3000"
     depends_on:
