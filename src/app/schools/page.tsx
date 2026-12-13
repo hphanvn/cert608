@@ -43,7 +43,7 @@ export default function SchoolsPage() {
     <div className="space-y-6">
       <header className="space-y-2">
         <span className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--warning-soft)] px-3 py-1 text-xs font-bold text-[var(--warning)]">
-          Updated for the Jan 1, 2027 EPA 608 Exam Bank (A2L / A3)
+          Aligned to Jan 1, 2027 EPA 608 Exam Topics (A2L / A3)
         </span>
         <h1 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
           Get Every Tech &amp; Student Ready Before Exam Day
@@ -96,8 +96,8 @@ export default function SchoolsPage() {
               <span>Van Audio Cram &amp; Drills</span>
             </div>
             <p className="text-xs text-[var(--ink-secondary)]">
-              Hands-free spoken review for service-van commutes plus rapid-fire Table 1
-              vacuum drills and P-T gauge practice.
+              Hands-free spoken review between service calls (start while parked) plus
+              rapid-fire Table 1 vacuum drills and P-T gauge practice.
             </p>
           </div>
           <div className="space-y-1">

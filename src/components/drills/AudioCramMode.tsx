@@ -4,7 +4,11 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { Lock, Pause, Play, SkipForward, Volume2, VolumeX } from 'lucide-react';
 import { useApp } from '@/components/AppProvider';
 import { SoundWaveSvg } from '@/components/HvacGraphics';
-import { SECTION_LABELS } from '@/data/regulatoryConstants';
+import {
+  DRIVING_SAFETY_WARNING,
+  DRIVING_SAFETY_WARNING_ES,
+  SECTION_LABELS,
+} from '@/data/regulatoryConstants';
 import { ALL_SECTIONS } from '@/lib/examEngine';
 import { localizeQuestion } from '@/lib/i18n/localizeQuestion';
 import type { ExamSection } from '@/types/exam';
@@ -171,6 +175,13 @@ export function AudioCramMode() {
           <span>{voiceEnabled ? (isEs ? 'Voz Sí' : 'Voice On') : 'Muted'}</span>
         </button>
       </div>
+
+      <p
+        role="note"
+        className="rounded-xl border border-[var(--warning)]/30 bg-[var(--warning-soft)] px-3.5 py-2.5 text-xs font-medium leading-relaxed text-[var(--ink-primary)]"
+      >
+        {isEs ? DRIVING_SAFETY_WARNING_ES : DRIVING_SAFETY_WARNING}
+      </p>
 
       {/* Filters */}
       <div className="flex flex-wrap gap-1.5">

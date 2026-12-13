@@ -120,6 +120,18 @@ export function SchoolsCheckoutCard() {
         >
           {loading ? 'Redirecting to Stripe...' : 'Buy 15-Seat Team Pass — $199'}
         </button>
+
+        <p className="text-center text-[11px] leading-relaxed text-[var(--ink-muted)]">
+          By purchasing, you confirm authority to invite your team/students and agree to our{' '}
+          <Link href="/terms" className="font-semibold text-[var(--accent)] hover:underline">
+            Terms of Service
+          </Link>
+          ,{' '}
+          <Link href="/privacy" className="font-semibold text-[var(--accent)] hover:underline">
+            Privacy Policy
+          </Link>
+          , and Refund Policy (full refund within 14 days if 0 seats redeemed).
+        </p>
       </form>
 
       <div className="mt-4 flex flex-wrap items-center gap-3 border-t border-[var(--border-hairline)] pt-4 text-xs">

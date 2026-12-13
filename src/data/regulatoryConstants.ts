@@ -26,6 +26,21 @@ export const SECTION_DESCRIPTIONS: Record<ExamSection, string> = {
 export const MANDATORY_DISCLAIMER =
   'Cert608 is an independent study tool. It is not affiliated with, endorsed by, or an official product of the U.S. Environmental Protection Agency (EPA) or any EPA-approved certifying organization.';
 
+export const MANDATORY_DISCLAIMER_ES =
+  'Cert608 es una herramienta independiente de estudio. No está afiliada ni respaldada por la Agencia de Protección Ambiental de EE. UU. (EPA) ni por ninguna organización certificadora aprobada por la EPA, y no otorga certificación oficial EPA Sección 608.';
+
+export const FIELD_SAFETY_DISCLAIMER =
+  'Study aid only — not field service, engineering, or safety instructions. Always follow equipment manufacturer (OEM) manuals, applicable 40 CFR Part 82/84 regulations, ASHRAE/UL standards, and OSHA/local safety rules when handling refrigerants (including flammable A2L/A3 refrigerants).';
+
+export const FIELD_SAFETY_DISCLAIMER_ES =
+  'Solo para estudio — no sustituye manuales de servicio ni instrucciones de seguridad en campo. Siga siempre los manuales del fabricante (OEM), 40 CFR Partes 82/84, normas ASHRAE/UL y reglas de OSHA al manipular refrigerantes (incluidos A2L/A3 inflamables).';
+
+export const DRIVING_SAFETY_WARNING =
+  'Safety notice: Start Audio Cram only while safely parked. Never look at, hold, or operate your device while driving, and always obey local hands-free and traffic laws.';
+
+export const DRIVING_SAFETY_WARNING_ES =
+  'Aviso de seguridad: Inicia Audio Cram solo cuando estés estacionado. Nunca mires, sostengas ni operes tu dispositivo mientras conduces, y cumple siempre las leyes locales de tránsito y manos libres.';
+
 export const REFUND_POLICY_TEXT =
   '14-Day Cram Pass and 90-Day Exam Pass: full refund if requested by email within 7 days of purchase. Shop / School Team Pass: full refund within 14 days if no seat codes have been redeemed. Legacy Weekly Cram Pass: cancel anytime; access continues to the end of the paid week; partial weeks are not refunded. Nothing in this policy limits rights you have under applicable law.';
 

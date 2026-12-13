@@ -1,3 +1,4 @@
+import type { Metadata } from 'next';
 import Link from 'next/link';
 import { CheckCircle2 } from 'lucide-react';
 import { DisclaimerBlock } from '@/components/DisclaimerBlock';
@@ -10,6 +11,14 @@ import { ALL_SECTIONS } from '@/lib/examEngine';
 import { getBackendStore } from '@/server/repositories';
 
 export const dynamic = 'force-dynamic';
+
+export const metadata: Metadata = {
+  title: 'Cert608 Practice Score Sheet',
+  robots: {
+    index: false,
+    follow: false,
+  },
+};
 
 export default async function VerifyReportPage({
   params,
@@ -51,8 +60,11 @@ export default async function VerifyReportPage({
           <div>
             <div className="flex items-center gap-2 text-xs font-bold text-[var(--success)]">
               <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
-              <span>VERIFIED · {report.reportCode}</span>
+              <span>PRACTICE SCORE SHEET · {report.reportCode}</span>
             </div>
+            <p className="mt-1 text-[11px] text-[var(--ink-muted)]">
+              Practice readiness snapshot recorded by Cert608 — NOT an official EPA Section 608 score or certification.
+            </p>
 
             <h1 className="mt-2 text-2xl font-bold text-[var(--ink-primary)]">
               {report.candidateName}

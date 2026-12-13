@@ -409,4 +409,70 @@ describe('Cert608 v2 backend services & repositories', () => {
       await store.getActiveEntitlementsForUser(apprentice.id, Date.now()),
     ).toHaveLength(0);
   });
+
+  it('revokes individual and team entitlements idempotently on charge.dispute.created', async () => {
+    const store = new MemoryBackendStore();
+    const fakeStripe = {
+      checkout: {
+        sessions: {
+          list: async () => ({ data: [{ id: 'cs_dispute_team' }] }),
+        },
+      },
+    } as unknown as Stripe;
+
+    const owner = await store.upsertUserByEmail('dispute-owner@shop.com');
+    const prov = await provisionStripeCheckoutSession({
+      session: {
+        id: 'cs_dispute_team',
+        mode: 'payment',
+        status: 'complete',
+        payment_status: 'paid',
+        created: Math.floor(Date.now() / 1000),
+        customer: 'cus_disp',
+        customer_details: { email: 'dispute-owner@shop.com' },
+        metadata: { plan: 'team15', teamName: 'Disputed Shop' },
+      } as unknown as Stripe.Checkout.Session,
+      stripe: fakeStripe,
+      authenticatedUserId: owner.id,
+      store,
+    });
+
+    const codes = await store.listTeamSeatCodes(prov.teamId!);
+    const tech = await store.upsertUserByEmail('dispute-tech@shop.com');
+    await store.redeemSeatCodeTx({
+      code: codes[0]!.code,
+      userId: tech.id,
+      userEmail: tech.email,
+      nowMs: Date.now(),
+    });
+
+    const disputeEvent = {
+      id: 'evt_dispute_1',
+      type: 'charge.dispute.created',
+      data: { object: { payment_intent: 'pi_disp_1' } },
+    } as unknown as Stripe.Event;
+
+    const first = await handleStripeWebhookEvent({
+      event: disputeEvent,
+      stripe: fakeStripe,
+      store,
+    });
+    expect(first).toEqual({ processed: true });
+
+    const duplicate = await handleStripeWebhookEvent({
+      event: disputeEvent,
+      stripe: fakeStripe,
+      store,
+    });
+    expect(duplicate).toEqual({ processed: true, duplicate: true });
+
+    const teamAfter = await store.getTeamById(prov.teamId!);
+    expect(teamAfter?.revokedAt).not.toBeNull();
+    expect(
+      await store.getActiveEntitlementsForUser(owner.id, Date.now()),
+    ).toHaveLength(0);
+    expect(
+      await store.getActiveEntitlementsForUser(tech.id, Date.now()),
+    ).toHaveLength(0);
+  });
 });

@@ -20,50 +20,99 @@ export default function PrivacyPage() {
           1. Local-First Study Storage &amp; Optional Cloud Sync
         </h2>
         <p>
-          Cert608 requires no account or login to study or take the diagnostic. By default, quiz attempts, readiness calculations, mistakes deck, bookmarks, and active mock exam drafts stay locally on your device using browser <code className="font-mono text-xs">localStorage</code> and IndexedDB. If you optionally sign in with a passwordless email code, your progress snapshot and profile display name are synced to our PostgreSQL database so you can study across devices or participate in a Shop / School Team roster.
+          Cert608 requires no account or login to study or take the diagnostic. By default, quiz attempts, readiness calculations, mistakes deck, bookmarks, and active mock exam drafts stay locally on your device using browser{' '}
+          <code className="font-mono text-xs">localStorage</code> and IndexedDB. If you visit with a referral parameter (<code className="font-mono text-xs">?ref=</code>), browser <code className="font-mono text-xs">sessionStorage</code> (<code className="font-mono text-xs">cert608_ref</code>) stores that tag for the current tab only to attribute checkout.
+        </p>
+        <p>
+          If you sign in with a passwordless email code, purchase a pass, join a Team Pass, or generate a Readiness Report, our Neon PostgreSQL database stores the minimum data required: your email address, optional display name, preferred language, study progress snapshots, purchase/entitlement status, team membership, and shareable report summaries. If you redeem a Shop / School Team Pass seat code, that team&rsquo;s owner and managers can view your email address, display name, and section readiness progress on their Team Readiness Roster.
         </p>
       </section>
 
       <section className="space-y-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
         <h2 className="text-base font-bold text-[var(--ink-primary)]">
-          2. Strictly Necessary Cookies &amp; Shareable Reports
+          2. Strictly Necessary Cookies &amp; Unlisted Readiness Reports
         </h2>
         <p>
-          When you purchase Pro access or sign in, {LEGAL_ENTITY} sets strictly necessary, cryptographically signed <code className="font-mono text-xs">HttpOnly</code> cookies (<code className="font-mono text-xs">cert608_entitlement</code> and <code className="font-mono text-xs">cert608_session</code>). If you explicitly generate a verifiable Readiness Report, the candidate name and readiness summary you submit are stored so anyone with the report code can verify it.
+          When you purchase Pro access or sign in, {LEGAL_ENTITY} sets strictly necessary, cryptographically signed{' '}
+          <code className="font-mono text-xs">HttpOnly</code> cookies (
+          <code className="font-mono text-xs">cert608_entitlement</code> and{' '}
+          <code className="font-mono text-xs">cert608_session</code>).
+        </p>
+        <p>
+          If you explicitly generate a shareable Readiness Score Sheet, the candidate name and practice readiness summary you submit are stored under a random report code. Report pages are marked <code className="font-mono text-xs">noindex</code> and disallowed from search crawlers, but anyone who has your report link or code can view that report.
         </p>
       </section>
 
       <section className="space-y-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
         <h2 className="text-base font-bold text-[var(--ink-primary)]">
-          3. Payment Processing &amp; Purchase Restore Emails
+          3. Service Providers (Sub-Processors)
         </h2>
         <p>
-          Payments and recurring subscriptions are processed directly by Stripe. {LEGAL_ENTITY} does not collect or store raw payment card numbers. If you use Restore Purchase, your email address is sent to Stripe to look up active purchases and, when a matching purchase exists, used once via Resend to deliver a 6-digit verification code.
+          {LEGAL_ENTITY} uses the following infrastructure and service providers solely to operate the Service:
+        </p>
+        <ul className="list-disc space-y-1 pl-5">
+          <li>
+            <strong className="text-[var(--ink-primary)]">Stripe:</strong> processes payments and billing lookups; {LEGAL_ENTITY} does not collect or store raw payment card numbers.
+          </li>
+          <li>
+            <strong className="text-[var(--ink-primary)]">Resend:</strong> delivers one-time transactional 6-digit verification codes for sign-in and Restore Purchase.
+          </li>
+          <li>
+            <strong className="text-[var(--ink-primary)]">Neon (PostgreSQL):</strong> stores account, entitlement, team roster, synced progress, and report records.
+          </li>
+          <li>
+            <strong className="text-[var(--ink-primary)]">Vercel:</strong> hosts the web application and retains short-lived HTTP request logs (IP address, timestamp, user agent) for security and reliability.
+          </li>
+          <li>
+            <strong className="text-[var(--ink-primary)]">Upstash (Redis):</strong> enforces IP- and account-based rate limiting to prevent OTP and API abuse.
+          </li>
+          <li>
+            <strong className="text-[var(--ink-primary)]">Cloudflare:</strong> provides DNS and routes support emails sent to {SUPPORT_EMAIL}.
+          </li>
+        </ul>
+      </section>
+
+      <section className="space-y-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
+        <h2 className="text-base font-bold text-[var(--ink-primary)]">
+          4. Zero Ads, Trackers, or Data Sales
+        </h2>
+        <p>
+          {LEGAL_ENTITY} runs no third-party advertising networks, behavioral analytics trackers, or cross-site tracking cookies, and never sells or shares personal data for cross-context behavioral advertising.
         </p>
       </section>
 
       <section className="space-y-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
         <h2 className="text-base font-bold text-[var(--ink-primary)]">
-          4. Zero Ads, Analytics Trackers, or Data Sales
+          5. Children&rsquo;s Privacy
         </h2>
         <p>
-          {LEGAL_ENTITY} runs no third-party advertising networks, behavioral analytics trackers, or cross-site tracking cookies, and never sells personal data. Standard HTTP server logs (IP address, request timestamp, user agent) are retained briefly by our hosting infrastructure for security and rate-limiting.
+          Cert608 is not directed to children under 13, and we do not knowingly collect personal information from children under 13. If you believe a child under 13 has submitted personal information, contact{' '}
+          <a
+            href={`mailto:${SUPPORT_EMAIL}`}
+            className="font-semibold text-[var(--accent)] hover:underline"
+          >
+            {SUPPORT_EMAIL}
+          </a>{' '}
+          for prompt deletion.
         </p>
       </section>
 
       <section className="space-y-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
         <h2 className="text-base font-bold text-[var(--ink-primary)]">
-          5. Deleting Your Data &amp; Contact
+          6. Deleting Your Data &amp; Privacy Rights
         </h2>
         <p>
-          You can delete all study history at any time using the Reset Progress control on the Home screen or by clearing site storage in your browser settings. For privacy inquiries or support, email{' '}
+          You can delete local browser study data at any time using Reset Progress on the Home screen or by clearing site storage in your browser. Resetting local progress does not automatically delete cloud-synced account records or previously generated Readiness Reports.
+        </p>
+        <p>
+          To request access to, correction of, or permanent deletion of your cloud account, synced progress, team membership, or Readiness Reports (and to exercise applicable U.S. state privacy rights, such as California CCPA rights to know and delete), email{' '}
           <a
             href={`mailto:${SUPPORT_EMAIL}`}
             className="font-semibold text-[var(--accent)] hover:underline"
           >
             {SUPPORT_EMAIL}
           </a>
-          .
+          . We will process verified requests within a reasonable timeframe, subject to minimal billing/tax record retention required by law.
         </p>
       </section>
     </article>

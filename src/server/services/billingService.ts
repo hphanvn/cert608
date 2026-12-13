@@ -185,6 +185,28 @@ export async function provisionStripeCheckoutSession(params: {
   };
 }
 
+async function revokeCheckoutByPaymentIntent(params: {
+  paymentIntentId: string;
+  reason: string;
+  stripe: Stripe;
+  store: BackendStore;
+  nowMs: number;
+}) {
+  const { paymentIntentId, reason, stripe, store, nowMs } = params;
+  const sessions = await stripe.checkout.sessions.list({
+    payment_intent: paymentIntentId,
+    limit: 5,
+  });
+  for (const s of sessions.data) {
+    await store.revokeEntitlementsByExternalOrSub({
+      externalId: s.id,
+      reason,
+      nowMs,
+    });
+    await store.revokeTeamByStripeSessionId(s.id, reason, nowMs);
+  }
+}
+
 export async function handleStripeWebhookEvent(params: {
   event: Stripe.Event;
   stripe: Stripe;
@@ -228,22 +250,30 @@ export async function handleStripeWebhookEvent(params: {
     case 'charge.refunded': {
       const charge = event.data.object as Stripe.Charge;
       if (charge.refunded && typeof charge.payment_intent === 'string') {
-        const sessions = await stripe.checkout.sessions.list({
-          payment_intent: charge.payment_intent,
-          limit: 5,
+        await revokeCheckoutByPaymentIntent({
+          paymentIntentId: charge.payment_intent,
+          reason: 'stripe_refund',
+          stripe,
+          store,
+          nowMs,
         });
-        for (const s of sessions.data) {
-          await store.revokeEntitlementsByExternalOrSub({
-            externalId: s.id,
-            reason: 'stripe_refund',
-            nowMs,
-          });
-          await store.revokeTeamByStripeSessionId(
-            s.id,
-            'stripe_refund',
-            nowMs,
-          );
-        }
+      }
+      break;
+    }
+    case 'charge.dispute.created': {
+      const dispute = event.data.object as Stripe.Dispute;
+      const paymentIntentId =
+        typeof dispute.payment_intent === 'string'
+          ? dispute.payment_intent
+          : dispute.payment_intent?.id;
+      if (paymentIntentId) {
+        await revokeCheckoutByPaymentIntent({
+          paymentIntentId,
+          reason: 'stripe_dispute',
+          stripe,
+          store,
+          nowMs,
+        });
       }
       break;
     }

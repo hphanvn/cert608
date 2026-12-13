@@ -297,6 +297,35 @@ export function PricingContent({
         </div>
       </div>
 
+      {/* Clickwrap Terms Notice */}
+      <p className="text-center text-xs leading-relaxed text-[var(--ink-muted)]">
+        {isEs ? (
+          <>
+            Al comprar, aceptas los{' '}
+            <Link href="/terms" onClick={onNavigate} className="font-semibold text-[var(--accent)] hover:underline">
+              Términos de Servicio
+            </Link>
+            , la{' '}
+            <Link href="/privacy" onClick={onNavigate} className="font-semibold text-[var(--accent)] hover:underline">
+              Política de Privacidad
+            </Link>{' '}
+            y la Política de Reembolso (herramienta de estudio — no es certificación oficial de la EPA).
+          </>
+        ) : (
+          <>
+            By clicking a purchase button, you agree to the{' '}
+            <Link href="/terms" onClick={onNavigate} className="font-semibold text-[var(--accent)] hover:underline">
+              Terms of Service
+            </Link>
+            ,{' '}
+            <Link href="/privacy" onClick={onNavigate} className="font-semibold text-[var(--accent)] hover:underline">
+              Privacy Policy
+            </Link>
+            , and Refund Policy below (digital study aid only — not official EPA certification).
+          </>
+        )}
+      </p>
+
       {/* Inline Shop / School Seat Code Redemption */}
       <form
         onSubmit={handleRedeemCode}

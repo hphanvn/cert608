@@ -10,6 +10,7 @@ import { PrintPageButton } from '@/components/PrintPageButton';
 import { REFERENCE_DATA } from '@/data/referenceTables';
 import {
   CIVIL_PENALTIES,
+  FIELD_SAFETY_DISCLAIMER,
   LAST_VERIFIED,
   MANDATORY_DISCLAIMER,
 } from '@/data/regulatoryConstants';
@@ -397,9 +398,14 @@ export default function ReferencePage() {
         </dl>
       </section>
 
-      <p className="hidden border-t border-gray-300 pt-2 text-[10px] leading-snug text-gray-600 print:block">
-        {MANDATORY_DISCLAIMER} Study online free at https://www.cert608.com
-      </p>
+      <div className="rounded-xl bg-[var(--surface-soft)] p-4 text-xs leading-relaxed text-[var(--ink-secondary)] print:border print:border-gray-300 print:bg-transparent print:p-2 print:text-[10px] print:text-gray-600">
+        <p className="font-semibold text-[var(--ink-primary)] print:text-gray-700">
+          {MANDATORY_DISCLAIMER}
+        </p>
+        <p className="mt-1">
+          {FIELD_SAFETY_DISCLAIMER} Study online free at https://www.cert608.com
+        </p>
+      </div>
     </div>
   );
 }

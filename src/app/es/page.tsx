@@ -23,13 +23,13 @@ const HIGHLIGHTS = [
   },
   {
     icon: Target,
-    title: 'Actualizado al Banco EPA 2027 (A2L / A3)',
+    title: 'Alineado a los Temas EPA 608 2027 (A2L / A3)',
     body: 'Incluye R-32, R-454B, R-290, cilindros con rosca izquierda, niveles de evacuación de la Tabla 1 y cálculo de tasas de fuga.',
   },
   {
     icon: Headphones,
-    title: 'Audio Cram para Manejar en la Van',
-    body: 'Repasa preguntas y explicaciones con manos libres mientras manejas entre llamadas de servicio.',
+    title: 'Audio Cram Manos Libres',
+    body: 'Repasa preguntas y explicaciones con audio manos libres entre llamadas de servicio (inícialo estacionado; nunca mires la pantalla al conducir).',
   },
   {
     icon: Smartphone,
@@ -91,7 +91,7 @@ export default function SpanishLandingPage() {
         ))}
       </section>
 
-      <DisclaimerBlock />
+      <DisclaimerBlock locale="es" />
     </div>
   );
 }

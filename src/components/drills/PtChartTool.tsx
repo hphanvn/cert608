@@ -5,6 +5,10 @@ import { CheckCircle2, XCircle } from 'lucide-react';
 import { useApp } from '@/components/AppProvider';
 import { ManifoldGaugeSvg } from '@/components/HvacGraphics';
 import {
+  FIELD_SAFETY_DISCLAIMER,
+  FIELD_SAFETY_DISCLAIMER_ES,
+} from '@/data/regulatoryConstants';
+import {
   checkNonCondensables,
   lookupPressureAtTemp,
   PT_CHALLENGES,
@@ -271,6 +275,10 @@ export function PtChartTool() {
           })}
         </div>
       </section>
+
+      <p className="rounded-xl bg-[var(--surface-soft)] px-3.5 py-2.5 text-xs leading-relaxed text-[var(--ink-secondary)]">
+        {isEs ? FIELD_SAFETY_DISCLAIMER_ES : FIELD_SAFETY_DISCLAIMER}
+      </p>
     </div>
   );
 }
