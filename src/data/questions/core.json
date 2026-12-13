@@ -1,0 +1,372 @@
+[
+  {
+    "id": "core-001",
+    "section": "core",
+    "topic": "Venting prohibition",
+    "difficulty": "foundational",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "Which release of refrigerant is permitted under Clean Air Act Section 608 during good-faith appliance servicing?",
+    "options": [
+      {
+        "id": "A",
+        "text": "De minimis releases associated with good-faith attempts to recover or recycle refrigerant",
+        "rationale": "Under 40 CFR § 82.154(a), small de minimis releases that cannot be avoided while following proper recovery practices are exempt from the venting prohibition."
+      },
+      {
+        "id": "B",
+        "text": "Releasing an HFC blend after recovering 80 percent of its nameplate charge",
+        "rationale": "Section 608 prohibits knowingly venting non-exempt HFC substitutes regardless of what percentage has already been recovered."
+      },
+      {
+        "id": "C",
+        "text": "Purging system hoses to the atmosphere with pure refrigerant to displace air",
+        "rationale": "Using refrigerant to blow air or moisture out of hoses or lines is an intentional prohibited release, not a de minimis servicing release."
+      },
+      {
+        "id": "D",
+        "text": "Venting small charges under two pounds when replacing a residential filter-drier",
+        "rationale": "There is no charge-size exemption allowing technicians to knowingly vent ODS or non-exempt substitute refrigerants during component replacement."
+      }
+    ],
+    "correctOptionId": "A",
+    "explanation": "Clean Air Act Section 608 forbids knowingly venting Class I, Class II, and non-exempt substitute refrigerants during service, maintenance, repair, or disposal. Only unavoidable de minimis releases during compliant recovery using proper low-loss fittings and procedures are permitted.",
+    "sourceCitation": "40 CFR § 82.154(a)",
+    "sourceUrl": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.154",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "core-002",
+    "section": "core",
+    "topic": "Technician certification rules",
+    "difficulty": "foundational",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "Under EPA Section 608 rules, how long must an EPA-approved certifying organization take at most to deliver test results and issue a wallet card after an exam?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Within 10 business days of exam completion",
+        "rationale": "Appendix D specifies a 30-day calendar limit rather than a 10-business-day deadline."
+      },
+      {
+        "id": "B",
+        "text": "Within 30 days from the date of the examination",
+        "rationale": "40 CFR Part 82 Subpart F Appendix D requires certifying organizations to notify applicants of results and issue wallet cards within 30 days of testing."
+      },
+      {
+        "id": "C",
+        "text": "Within 60 days from the date of the examination",
+        "rationale": "60 days exceeds the maximum 30-day issuance window allowed under Appendix D."
+      },
+      {
+        "id": "D",
+        "text": "Within 90 days if the exam was administered online or by mail",
+        "rationale": "No 90-day extension applies; Appendix D establishes a uniform 30-day window from the test date."
+      }
+    ],
+    "correctOptionId": "B",
+    "explanation": "Certifying organizations must provide exam results and mail or issue wallet cards no later than 30 days after the test date. Once earned, EPA Section 608 technician credentials do not expire.",
+    "sourceCitation": "40 CFR Part 82, Subpart F, Appendix D",
+    "sourceUrl": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/appendix-Appendix%20D%20to%20Subpart%20F%20of%20Part%2082",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "core-003",
+    "section": "core",
+    "topic": "Reclamation and ownership",
+    "difficulty": "exam",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "A mechanical contractor recovers R-410A from a supermarket rooftop unit and wants to sell that recovered refrigerant to a neighboring building owner. What must happen before the transfer?",
+    "options": [
+      {
+        "id": "A",
+        "text": "A technician may pump it through two liquid-line filter-driers and certify it visually",
+        "rationale": "Field recycling through filter-driers is only valid when returning refrigerant to appliances owned by the same person, not for sale to a new owner."
+      },
+      {
+        "id": "B",
+        "text": "The contractor may sell it as-is if the buyer signs a contamination waiver",
+        "rationale": "Federal regulations do not allow private waivers to bypass mandatory reclamation before transferring used refrigerant to a different owner."
+      },
+      {
+        "id": "C",
+        "text": "It must be processed by an EPA-certified reclaimer to meet AHRI Standard 700 purity",
+        "rationale": "Under 40 CFR §§ 82.154(d) and 82.164, used refrigerant transferred or sold to a new owner must be reclaimed to AHRI Standard 700 by an EPA-certified reclaimer."
+      },
+      {
+        "id": "D",
+        "text": "Only CFC and HCFC refrigerants require reclamation before resale, whereas HFCs do not",
+        "rationale": "The resale reclamation requirement extends to non-exempt substitute refrigerants such as HFCs as well as Class I and Class II ODS."
+      }
+    ],
+    "correctOptionId": "C",
+    "explanation": "Recovered refrigerant can be recycled on-site and returned to the same appliance or another appliance owned by the same entity. Before recovered refrigerant is sold or transferred to a different owner, an EPA-certified reclaimer must reprocess and test it to AHRI Standard 700 purity.",
+    "sourceCitation": "40 CFR §§ 82.154(d), 82.164",
+    "sourceUrl": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.154",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "core-004",
+    "section": "core",
+    "topic": "Open-book and Universal certification",
+    "difficulty": "tricky",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "A technician passed an open-book mail-in Type I exam with 88 percent and later passes Core, Type II, and Type III at a closed-book proctored testing center. What certification status does the technician hold?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Universal certification, because all four sections were eventually passed above 84 percent",
+        "rationale": "Closed-book Type I must be passed to qualify for Universal; mail-in Type I tests cannot be combined toward Universal."
+      },
+      {
+        "id": "B",
+        "text": "Type I, Type II, and Type III certifications, while Type II and Type III are held provisionally",
+        "rationale": "EPA credentials are never provisional, and passing closed-book Core, Type II, and Type III earns full Type II and Type III credentials."
+      },
+      {
+        "id": "C",
+        "text": "Only Core and Type I, because combining separate test sittings is prohibited",
+        "rationale": "EPA allows combining separately passed proctored sections; the restriction applies specifically to open-book/mail-in tests."
+      },
+      {
+        "id": "D",
+        "text": "Type I, Type II, and Type III individually, but NOT Universal certification",
+        "rationale": "Under Appendix D and EPA certification rules, open-book/mail-in Type I tests cannot be combined with other sections to grant Universal status."
+      }
+    ],
+    "correctOptionId": "D",
+    "explanation": "Passing closed-book Core, Type II, and Type III grants valid Type II and Type III certifications, and the mail-in Type I (above 84%) grants standalone Type I. However, Appendix D prohibits using an open-book mail-in Type I score toward Universal certification, so the technician must pass closed-book Type I to upgrade to Universal.",
+    "sourceCitation": "40 CFR Part 82, Subpart F, Appendix D",
+    "sourceUrl": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/appendix-Appendix%20D%20to%20Subpart%20F%20of%20Part%2082",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "core-005",
+    "section": "core",
+    "topic": "Recovery cylinders and shipping",
+    "difficulty": "foundational",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "What is the maximum liquid capacity allowed when filling a DOT-approved refillable refrigerant recovery cylinder, and how often must DOT-4BA or DOT-4BW cylinders be requalified?",
+    "options": [
+      {
+        "id": "A",
+        "text": "80 percent liquid capacity by weight; requalified every 5 years",
+        "rationale": "Leaving 20 percent headspace prevents hydrostatic rupture from thermal expansion, and DOT requires 5-year requalification (typically hydrostatic testing) for DOT-4BA/4BW cylinders."
+      },
+      {
+        "id": "B",
+        "text": "90 percent liquid capacity by weight; requalified every 5 years",
+        "rationale": "Filling to 90 percent leaves insufficient vapor space to safely accommodate ambient temperature increases."
+      },
+      {
+        "id": "C",
+        "text": "80 percent liquid capacity by weight; requalified every 10 years",
+        "rationale": "Standard DOT-4BA and DOT-4BW refrigerant recovery cylinders require requalification on a 5-year interval, not every 10 years."
+      },
+      {
+        "id": "D",
+        "text": "85 percent liquid capacity by weight; requalified every 3 years",
+        "rationale": "Neither 85 percent fill nor a 3-year retest period matches standard recovery-cylinder safety and DOT requalification rules."
+      }
+    ],
+    "correctOptionId": "A",
+    "explanation": "Never fill a recovery cylinder past 80 percent of its liquid capacity so liquid expansion in warm conditions cannot overpressurize the vessel or lift the relief valve. Under 49 CFR § 180.209, DOT-4BA and DOT-4BW recovery cylinders must be requalified every 5 years.",
+    "sourceCitation": "49 CFR § 180.209; EPA Section 608 recovery cylinder safety",
+    "sourceUrl": "https://www.epa.gov/section608",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "core-006",
+    "section": "core",
+    "topic": "A2L refrigerant safety",
+    "difficulty": "foundational",
+    "examScope": "exam",
+    "isA2LOrNewRule": true,
+    "isFreePreview": true,
+    "stem": "Under ASHRAE safety classifications covered on Section 608 exams, how are A2L refrigerants such as R-32 and R-454B categorized?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Higher toxicity and non-flammable",
+        "rationale": "Higher toxicity and non-flammable describes class B1 refrigerants such as R-123, not A2L."
+      },
+      {
+        "id": "B",
+        "text": "Lower toxicity and lower flammability",
+        "rationale": "In ASHRAE 34, letter A indicates lower toxicity, numeral 2 denotes flammability, and suffix L marks lower burning velocity (mildly flammable)."
+      },
+      {
+        "id": "C",
+        "text": "Lower toxicity and higher flammability",
+        "rationale": "Lower toxicity and higher flammability describes class A3 hydrocarbons like R-290 and R-600a, not A2L blends."
+      },
+      {
+        "id": "D",
+        "text": "Higher toxicity and lower flammability",
+        "rationale": "Class B2L refers to higher toxicity with lower flammability (such as ammonia), whereas A2L is lower toxicity."
+      }
+    ],
+    "correctOptionId": "B",
+    "explanation": "ASHRAE Standard 34 assigns 'A' for lower toxicity and '2L' for lower flammability with a slow burning velocity under 10 cm/s. R-32 and R-454B are A2L refrigerants requiring spark-free recovery equipment, ventilation, and nitrogen purging before brazing.",
+    "sourceCitation": "EPA Section 608 A2L safety & ASHRAE 34 classifications",
+    "sourceUrl": "https://www.epa.gov/section608",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "core-007",
+    "section": "core",
+    "topic": "A2L cylinder and brazing practice",
+    "difficulty": "exam",
+    "examScope": "exam",
+    "isA2LOrNewRule": true,
+    "isFreePreview": true,
+    "stem": "A technician arrives to service a split system charged with R-454B and spots a new refrigerant cylinder in the van. What cylinder feature distinguishes flammable A2L cylinders under industry practice?",
+    "options": [
+      {
+        "id": "A",
+        "text": "A solid gray shoulder and right-hand CGA-660 valve threads",
+        "rationale": "A gray body with a yellow top marks recovery cylinders, and standard right-hand threads are used on non-flammable A1 cylinders."
+      },
+      {
+        "id": "B",
+        "text": "A disposable breakaway dip tube designed for upside-down liquid charging only",
+        "rationale": "Dip tubes relate to liquid withdrawal orientation, not the safety identification used on flammable refrigerant cylinders."
+      },
+      {
+        "id": "C",
+        "text": "Left-hand cylinder valve threads and a red band or marking near the top",
+        "rationale": "Under AHRI Guideline K industry practice, flammable A2L and A3 cylinders use left-hand (reverse) valve threads and a red top band to prevent accidental connection to non-flammable fittings."
+      },
+      {
+        "id": "D",
+        "text": "Brass flare fittings stamped exclusively for hydrocarbon A3 refrigerants",
+        "rationale": "A2L cylinders use left-hand threaded CGA outlets specifically standardized for mildly flammable refrigerants rather than A3-only flare markings."
+      }
+    ],
+    "correctOptionId": "C",
+    "explanation": "In industry practice (AHRI Guideline K), A2L refrigerant cylinders feature left-hand (reverse) outlet threads and a red band or stripe at the shoulder. Technicians must use compatible left-hand adapters or hoses and A2L-rated recovery gear.",
+    "sourceCitation": "EPA Section 608 A2L handling; industry cylinder standards",
+    "sourceUrl": "https://www.epa.gov/section608",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "core-008",
+    "section": "core",
+    "topic": "Civil monetary penalties",
+    "difficulty": "tricky",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "Under 40 CFR § 19.4 inflation adjustments effective for 2026 enforcement, what is the statutory maximum civil judicial penalty per day per violation under Clean Air Act Section 113(b)?",
+    "options": [
+      {
+        "id": "A",
+        "text": "$11,823 per day per violation",
+        "rationale": "$11,823 per day is the Clean Air Act § 113(d)(3) field citation penalty cap, not the judicial maximum."
+      },
+      {
+        "id": "B",
+        "text": "$59,114 per day per violation",
+        "rationale": "$59,114 per day is the administrative penalty rate under CAA § 113(d)(1), subject to a $472,901 total administrative cap."
+      },
+      {
+        "id": "C",
+        "text": "$472,901 per day per violation",
+        "rationale": "$472,901 is the total aggregate administrative penalty cap under § 113(d)(1), not a daily judicial rate."
+      },
+      {
+        "id": "D",
+        "text": "$124,426 per day per violation",
+        "rationale": "40 CFR § 19.4 Table 1 sets the statutory civil judicial maximum under 42 U.S.C. § 7413(b) at $124,426 per day per violation (2025 figure maintained for 2026)."
+      }
+    ],
+    "correctOptionId": "D",
+    "explanation": "EPA adjusts Clean Air Act civil penalties annually under 40 CFR § 19.4. For 2026 enforcement (maintaining 2025 levels per OMB M-26-11), the statutory civil judicial maximum is $124,426 per day per violation, while administrative penalties are capped at $59,114/day ($472,901 total).",
+    "sourceCitation": "40 CFR § 19.4, Table 1; 42 U.S.C. § 7413(b)",
+    "sourceUrl": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-A/part-19/section-19.4",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "core-009",
+    "section": "core",
+    "topic": "Apprentice exemption and technician definition",
+    "difficulty": "exam",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "When may an uncertified apprentice legally attach manifold gauges and recover refrigerant from a commercial rooftop unit?",
+    "options": [
+      {
+        "id": "A",
+        "text": "When registered in a DOL-recognized or state-recognized apprenticeship program (up to 2 years) AND closely and continually supervised by a certified technician",
+        "rationale": "Under 40 CFR §§ 82.152 and 82.161, both requirements must hold: valid DOL/SAC registration within the 2-year limit and direct, continual supervision by a certified technician."
+      },
+      {
+        "id": "B",
+        "text": "At any time during their first year of employment as long as a certified supervisor signs the work order later",
+        "rationale": "Post-job sign-off does not satisfy EPA rules; supervision must be close and continual and the worker must be formally registered as an apprentice."
+      },
+      {
+        "id": "C",
+        "text": "For up to 5 years after starting trade school even without formal DOL registration",
+        "rationale": "Trade-school enrollment alone does not create an apprentice exemption, and the regulatory limit is 2 years from first registration."
+      },
+      {
+        "id": "D",
+        "text": "Whenever handling HFC substitutes only, because Section 608 registration applies solely to ODS",
+        "rationale": "Section 608 technician certification requirements extend to non-exempt substitute refrigerants including HFCs."
+      }
+    ],
+    "correctOptionId": "A",
+    "explanation": "Attaching hoses and gauges violates the integrity of a refrigerant circuit and requires EPA Section 608 certification. An uncertified helper may perform those tasks only while registered with a DOL or recognized state apprenticeship program (maximum 2 years) under close, continual supervision by a certified technician.",
+    "sourceCitation": "40 CFR §§ 82.152, 82.161",
+    "sourceUrl": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.152",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "core-010",
+    "section": "core",
+    "topic": "Ozone depletion and refrigerant classes",
+    "difficulty": "foundational",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "Which refrigerant family consists of Class II ozone-depleting substances containing hydrogen, chlorine, fluorine, and carbon?",
+    "options": [
+      {
+        "id": "A",
+        "text": "CFCs such as R-11 and R-12",
+        "rationale": "CFCs contain chlorine, fluorine, and carbon without hydrogen and are classified as Class I ozone-depleting substances."
+      },
+      {
+        "id": "B",
+        "text": "HFCs such as R-134a and R-410A",
+        "rationale": "HFCs contain hydrogen, fluorine, and carbon with zero chlorine, giving them zero ozone depletion potential."
+      },
+      {
+        "id": "C",
+        "text": "HCFCs such as R-22 and R-123",
+        "rationale": "Hydrochlorofluorocarbons (HCFCs) contain hydrogen, which lets most molecules break down in the lower atmosphere, giving them lower ODP than CFCs as Class II substances."
+      },
+      {
+        "id": "D",
+        "text": "HFOs such as R-1234yf and R-1233zd(E)",
+        "rationale": "HFOs are unsaturated fluorochemicals designed for ultra-low GWP; R-1234yf has zero chlorine, and R-1233zd(E) is treated as an HFO substitute rather than a Class II ODS."
+      }
+    ],
+    "correctOptionId": "C",
+    "explanation": "HCFCs (hydrochlorofluorocarbons) like R-22 and R-123 contain chlorine and therefore deplete stratospheric ozone, classifying them as Class II ODS under 40 CFR Part 82. Their hydrogen atom reduces atmospheric lifetime compared with Class I CFCs.",
+    "sourceCitation": "40 CFR § 82.152; 40 CFR Part 82, Subpart A",
+    "sourceUrl": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.152",
+    "lastVerifiedDate": "2026-12"
+  }
+]

@@ -1,0 +1,372 @@
+[
+  {
+    "id": "type3-001",
+    "section": "type3",
+    "topic": "Low-pressure evacuation standard",
+    "difficulty": "foundational",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "To what evacuation level must an R-123 low-pressure centrifugal chiller be evacuated before opening it for major repair, using recovery equipment manufactured in 2020?",
+    "options": [
+      {
+        "id": "A",
+        "text": "10 inches of Hg vacuum",
+        "rationale": "10 inches of Hg relative to 29.9 in Hg is a Table 1 target for medium- and high-pressure appliances, not low-pressure chillers."
+      },
+      {
+        "id": "B",
+        "text": "15 inches of Hg vacuum",
+        "rationale": "15 inches of Hg vacuum applies to medium-pressure systems ≥ 200 pounds, whereas low-pressure chillers require deep vacuum in mm Hg absolute."
+      },
+      {
+        "id": "C",
+        "text": "25 mm Hg absolute",
+        "rationale": "Table 1 of 40 CFR § 82.156 requires low-pressure appliances to be evacuated to 25 mm Hg absolute regardless of whether recovery equipment was made before or on/after Nov 15, 1993."
+      },
+      {
+        "id": "D",
+        "text": "0 psig",
+        "rationale": "0 psig applies only as the ceiling when evacuating leaking components that cannot hold a deeper vacuum without contaminating the charge."
+      }
+    ],
+    "correctOptionId": "C",
+    "explanation": "40 CFR § 82.156 Table 1 sets the evacuation level for all low-pressure appliances at 25 mm Hg absolute (roughly 28.9 inches of Hg vacuum below standard atmospheric pressure), regardless of recovery-equipment manufacture date.",
+    "sourceCitation": "40 CFR § 82.156(b), Table 1",
+    "sourceUrl": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.156",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "type3-002",
+    "section": "type3",
+    "topic": "Chiller leak testing pressure",
+    "difficulty": "tricky",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "When pressurizing a low-pressure centrifugal chiller with dry nitrogen to leak-test the vessel, what is the maximum pressure limit and why must it not be exceeded?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Do not exceed 10 psig because the rupture disc is typically set to burst around 15 psig",
+        "rationale": "Standard Type III practice limits pressurized leak tests on low-pressure chillers to 10 psig so the vessel's ~15 psig rupture disc is not blown open."
+      },
+      {
+        "id": "B",
+        "text": "Pressurize to 45 psia because § 82.152 classifies low pressure up to 45 psia",
+        "rationale": "Pressurizing to 45 psia (about 30 psig) would rupture the 15 psig safety relief disc and release nitrogen/refrigerant."
+      },
+      {
+        "id": "C",
+        "text": "Pressurize with compressed shop air up to 25 psig to match high-side condenser test specs",
+        "rationale": "Never introduce compressed air or oxygen into a chiller (explosion and moisture contamination hazard), and 25 psig exceeds the rupture disc."
+      },
+      {
+        "id": "D",
+        "text": "Limit nitrogen pressure to 150 psig using a two-stage regulator",
+        "rationale": "150 psig is an extreme pressure suited for high-pressure components, not low-pressure chiller shells."
+      }
+    ],
+    "correctOptionId": "A",
+    "explanation": "Low-pressure chiller shells operate largely under vacuum and protect against overpressure with a rupture disc rated near 15 psig. Regulated dry nitrogen (never compressed air or oxygen) leak testing must stay at or below 10 psig to avoid blowing the disc.",
+    "sourceCitation": "EPA Section 608 Type III leak testing & safety topics",
+    "sourceUrl": "https://www.epa.gov/section608",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "type3-003",
+    "section": "type3",
+    "topic": "Recharging low-pressure chillers",
+    "difficulty": "exam",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "After repairing and evacuating an R-123 chiller, why must a technician introduce refrigerant vapor before adding liquid refrigerant?",
+    "options": [
+      {
+        "id": "A",
+        "text": "To keep the rupture disc seated during initial operation",
+        "rationale": "Adding vapor prevents freezing inside heat-exchanger water tubes rather than controlling rupture-disc seating."
+      },
+      {
+        "id": "B",
+        "text": "To raise saturation pressure above the freezing point of water so liquid flashing does not freeze water inside the chiller tubes",
+        "rationale": "Charging liquid directly into a deep vacuum causes intense flash-boiling below 32°F, risking cracked evaporator/condenser tubes from ice expansion."
+      },
+      {
+        "id": "C",
+        "text": "Because R-123 cannot enter the evaporator as a liquid below 104°F",
+        "rationale": "R-123 enters as a liquid once pressure rises safely above the freezing point; flashing under deep vacuum is the actual risk."
+      },
+      {
+        "id": "D",
+        "text": "To dissolve nitrogen gas trapped inside the compressor sump",
+        "rationale": "All nitrogen must be evacuated prior to charging; refrigerant vapor is not added to dissolve non-condensables."
+      }
+    ],
+    "correctOptionId": "B",
+    "explanation": "Charging liquid refrigerant into a deeply evacuated chiller forces rapid evaporation at sub-freezing temperatures, freezing stagnant or chilled water in the tubes and potentially splitting them. Charge vapor first until saturation temperature exceeds 32°F (typically ~36°F) before introducing liquid.",
+    "sourceCitation": "EPA Section 608 Type III recharging topics",
+    "sourceUrl": "https://www.epa.gov/section608",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "type3-004",
+    "section": "type3",
+    "topic": "Water circulation during recovery and evacuation",
+    "difficulty": "foundational",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "What precaution must be taken with chilled-water and condenser-water systems while recovering refrigerant from a low-pressure chiller?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Shut off all water pumps immediately so water traps cold inside the barrels",
+        "rationale": "Stopping water pumps with chilled water left in the tubes increases freeze-up risk as refrigerant pressure drops during recovery."
+      },
+      {
+        "id": "B",
+        "text": "Circulate water continuously through the tubes (or drain the water sides) to prevent tube freeze-up",
+        "rationale": "As pressure drops during recovery, boiling refrigerant removes heat rapidly; circulating water (or draining barrels completely) prevents water from freezing and bursting tubes."
+      },
+      {
+        "id": "C",
+        "text": "Inject ethylene glycol directly into the refrigerant purge drum",
+        "rationale": "Glycol belongs in hydronic water loops when specified, never inside the refrigerant circuit or purge tank."
+      },
+      {
+        "id": "D",
+        "text": "Leave condenser water valves closed until vacuum reaches 25 mm Hg absolute",
+        "rationale": "Closed valves trap stagnant water in tubes during vacuum pull-down, risking freeze damage."
+      }
+    ],
+    "correctOptionId": "B",
+    "explanation": "During refrigerant recovery on a low-pressure chiller, dropping system pressure can chill refrigerant saturation temperatures well below 32°F. Keeping water circulating through the evaporator and condenser barrels — or draining them — protects the tubes from freeze damage.",
+    "sourceCitation": "EPA Section 608 Type III recovery practices",
+    "sourceUrl": "https://www.epa.gov/section608",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "type3-005",
+    "section": "type3",
+    "topic": "Low-pressure refrigerant recovery sequence",
+    "difficulty": "exam",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "What is the proper sequence for recovering refrigerant from an R-123 centrifugal chiller, and how does the recovery machine condense low-pressure vapor?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Recover vapor first for 4 hours, then pump liquid using an air-cooled automotive recovery unit",
+        "rationale": "Liquid should be removed first to cut total time, and low-pressure recovery units typically use water-cooled condensers."
+      },
+      {
+        "id": "B",
+        "text": "Vent remaining vapor after draining liquid gravity-style into an open drum",
+        "rationale": "Venting R-123 vapor is illegal and transferring into an unsealed drum fails containment and EPA evacuation mandates."
+      },
+      {
+        "id": "C",
+        "text": "Recover liquid first, then recover vapor using a dedicated water-cooled recovery condenser machine",
+        "rationale": "Draining/pumping liquid first removes most of the charge quickly; remaining vapor is then pulled down to 25 mm Hg absolute with a water-cooled Type III recovery unit."
+      },
+      {
+        "id": "D",
+        "text": "Run the chiller's own centrifugal compressor under vacuum to push vapor into the storage drum",
+        "rationale": "Running a chiller's hermetic/open motor under deep vacuum risks winding burnout from lack of refrigerant cooling and excessive arc potential."
+      }
+    ],
+    "correctOptionId": "C",
+    "explanation": "Type III recovery starts with liquid removal (often gravity or pump-assisted) before switching to vapor recovery. Because chiller vapor volume is large at sub-atmospheric pressures, certified Type III recovery machines use water-cooled condensers to condense vapor efficiently.",
+    "sourceCitation": "40 CFR § 82.156; EPA Type III recovery methods",
+    "sourceUrl": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.156",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "type3-006",
+    "section": "type3",
+    "topic": "Purge units and air infiltration",
+    "difficulty": "foundational",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "Why do low-pressure chillers require high-efficiency purge units, and what causes air and moisture to enter these systems?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Because purge units raise evaporator pressure above 170 psia to match R-22 efficiency",
+        "rationale": "Purge units remove non-condensable gases to restore condenser heat transfer, not to convert the chiller into a high-pressure system."
+      },
+      {
+        "id": "B",
+        "text": "Because low-pressure refrigerants chemically generate oxygen whenever compressed",
+        "rationale": "Refrigerants do not chemically generate oxygen; non-condensables enter through vacuum leaks."
+      },
+      {
+        "id": "C",
+        "text": "Because the evaporator runs at a vacuum (below atmospheric pressure) during normal operation, allowing air and water vapor to leak inward at joints",
+        "rationale": "Sub-atmospheric operating pressures draw ambient air and moisture into seals, O-rings, and gaskets; purge units separate and expel non-condensables while returning condensed refrigerant."
+      },
+      {
+        "id": "D",
+        "text": "Because EPA requires purging refrigerant gas every 30 days to verify leak rates",
+        "rationale": "Frequent purge-unit runtime actually signals excessive vacuum leaks that must be inspected and repaired, never deliberate venting."
+      }
+    ],
+    "correctOptionId": "C",
+    "explanation": "Low-pressure chillers operate below atmospheric pressure on the low side (and sometimes throughout when idle), pulling air and moisture inward through small shaft or gasket leaks. High-efficiency purge units collect non-condensables from the top of the condenser and vent air with minimal refrigerant loss.",
+    "sourceCitation": "EPA Section 608 Type III purge unit topics",
+    "sourceUrl": "https://www.epa.gov/section608",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "type3-007",
+    "section": "type3",
+    "topic": "Low-pressure refrigerant examples in § 82.152",
+    "difficulty": "foundational",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "Which group contains refrigerants explicitly listed in 40 CFR § 82.152 as examples of low-pressure appliances (liquid saturation pressure below 45 psia at 104°F)?",
+    "options": [
+      {
+        "id": "A",
+        "text": "R-12, R-134a, and R-500",
+        "rationale": "R-12, R-134a, and R-500 are explicit medium-pressure examples (45–170 psia at 104°F) in § 82.152."
+      },
+      {
+        "id": "B",
+        "text": "R-11, R-123, R-113, and R-245fa",
+        "rationale": "40 CFR § 82.152 explicitly names R-11, R-123, R-113, and R-245fa as examples for low-pressure appliances (< 45 psia at 104°F)."
+      },
+      {
+        "id": "C",
+        "text": "R-22, R-407C, and R-410A",
+        "rationale": "R-22, R-407C, and R-410A are high-pressure examples (170–355 psia at 104°F) covered by Type II."
+      },
+      {
+        "id": "D",
+        "text": "R-13, R-23, and R-508B",
+        "rationale": "R-13, R-23, and R-508B are very high-pressure examples (> 355 psia or critical temp < 104°F) covered by Type II."
+      }
+    ],
+    "correctOptionId": "B",
+    "explanation": "Under 40 CFR § 82.152, low-pressure appliances use refrigerants with liquid saturation pressure below 45 psia at 104°F, naming R-11, R-123, R-113, and R-245fa as examples.",
+    "sourceCitation": "40 CFR § 82.152",
+    "sourceUrl": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.152",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "type3-008",
+    "section": "type3",
+    "topic": "Chiller hydro-test and hydrostatic tube leaks",
+    "difficulty": "exam",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "If a low-pressure chiller shows frequent purge-unit operation and water droplets appear in the oil sump, what testing method helps confirm a leaking evaporator or condenser tube?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Add R-410A liquid into the oil sump to raise system pressure to 120 psig",
+        "rationale": "Adding high-pressure R-410A would blow the chiller's 15 psig rupture disc and illegally mix refrigerants."
+      },
+      {
+        "id": "B",
+        "text": "Pressurize the water boxes with 80 psig oxygen and observe oil sight glasses",
+        "rationale": "Pressurizing any refrigeration equipment with oxygen poses an immediate combustion/explosion danger."
+      },
+      {
+        "id": "C",
+        "text": "Bypass the purge unit permanently so moisture freezes harmlessly in the purge drum",
+        "rationale": "Allowing water to accumulate acidifies oil, corrodes bearings, and damages the compressor."
+      },
+      {
+        "id": "D",
+        "text": "Run a hydrostatic water-tube pressure test or inspect inside open water boxes with soap bubbles / leak detector while the shell is pressurized with nitrogen below 10 psig",
+        "rationale": "Water entering the oil indicates a failed heat-exchanger tube; inspecting open water-box tube sheets with shell-side regulated nitrogen pressure (< 10 psig) or hydrostatic testing pinpoints leaking tubes."
+      }
+    ],
+    "correctOptionId": "D",
+    "explanation": "Frequent purge discharge and milky or watery oil point toward water-box tube leaks or shaft-seal air intrusion. Draining the water boxes and inspecting tube sheets while keeping shell nitrogen pressure at or below 10 psig safely pinpoints leaking tubes.",
+    "sourceCitation": "EPA Section 608 Type III leak detection topics",
+    "sourceUrl": "https://www.epa.gov/section608",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "type3-009",
+    "section": "type3",
+    "topic": "Rupture disc discharge piping",
+    "difficulty": "exam",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "Under mechanical equipment room safety standards (ASHRAE Standard 15) tested in Type III, where must a low-pressure chiller's rupture disc relief line vent, and what sensors protect equipment rooms using R-123?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Discharge outdoors to a safe location; the machinery room needs an R-123 refrigerant monitor/alarm and ventilation system",
+        "rationale": "ASHRAE 15 requires relief piping from rupture discs to vent outdoors away from air intakes and occupants, along with refrigerant-specific detectors (for class B1 R-123) and mechanical ventilation."
+      },
+      {
+        "id": "B",
+        "text": "Discharge directly above the chiller starter panel so operators hear the burst",
+        "rationale": "Releasing bulk refrigerant inside the room exposes occupants to toxic/asphyxiating concentrations."
+      },
+      {
+        "id": "C",
+        "text": "Cap the rupture disc outlet during seasonal shutdowns to keep moisture out",
+        "rationale": "Capping a pressure relief device disables vital overpressure protection and creates a vessel-rupture hazard."
+      },
+      {
+        "id": "D",
+        "text": "Only an oxygen-depletion meter is needed because R-123 is class A1 non-toxic",
+        "rationale": "R-123 is classified as B1 (higher toxicity, non-flammable), requiring a refrigerant-specific detector sensitive to its low exposure limit rather than oxygen depletion alone."
+      }
+    ],
+    "correctOptionId": "A",
+    "explanation": "Rupture discs on chillers must be piped outdoors in accordance with ASHRAE Standard 15 and local codes so any emergency relief release never fills the mechanical room. Because R-123 is ASHRAE B1 (higher toxicity), machinery rooms also require an appropriate R-123 refrigerant detector and exhaust ventilation.",
+    "sourceCitation": "EPA Section 608 Type III safety & ASHRAE 15",
+    "sourceUrl": "https://www.epa.gov/section608",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "type3-010",
+    "section": "type3",
+    "topic": "Newer low-pressure HFO & A2L awareness",
+    "difficulty": "tricky",
+    "examScope": "exam",
+    "isA2LOrNewRule": true,
+    "isFreePreview": true,
+    "stem": "As facilities transition away from HCFC-123 chillers toward newer low-pressure HFO alternatives such as R-1233zd(E) (A1) or R-514A (B1), alongside modern A2L chiller/machinery-room safety standards, which rule STILL governs refrigerant handling and evacuation?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Switching to HFO chillers allows uncertified plumbers to break open refrigerant lines without supervision",
+        "rationale": "Opening circuits containing non-exempt substitutes requires EPA Section 608 technician certification."
+      },
+      {
+        "id": "B",
+        "text": "Low-GWP HFO chillers may be vented openly during condenser tube brushing",
+        "rationale": "Unlike CO2 or ammonia in specific exemptions, non-exempt HFO and HFO-blend refrigerants are covered by the Clean Air Act § 608(c) venting ban."
+      },
+      {
+        "id": "C",
+        "text": "R-514A carries an A2L classification so technicians may skip ASHRAE 15 machinery-room toxicity alarms",
+        "rationale": "R-514A is classified B1 (higher toxicity, non-flammable), still requiring ASHRAE 15 machinery-room monitoring and ventilation."
+      },
+      {
+        "id": "D",
+        "text": "Non-exempt HFO substitutes remain subject to the Section 608 venting prohibition, technician certification, and 25 mm Hg absolute low-pressure evacuation",
+        "rationale": "Low-GWP non-exempt HFO substitutes are not exempt from Section 608: technicians must hold Type III certification, avoid venting, and evacuate low-pressure appliances to 25 mm Hg absolute before opening."
+      }
+    ],
+    "correctOptionId": "D",
+    "explanation": "Modern low-pressure HFO substitutes like R-1233zd(E) and R-514A replace phased-down R-123 in new centrifugal chillers, but they remain non-exempt substitutes under 40 CFR Part 82 Subpart F. Technicians must remain Type III certified, never vent, respect ASHRAE 15 safety classifications, and evacuate to 25 mm Hg absolute.",
+    "sourceCitation": "40 CFR §§ 82.154(a), 82.156(b), Table 1",
+    "sourceUrl": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.156",
+    "lastVerifiedDate": "2026-12"
+  }
+]

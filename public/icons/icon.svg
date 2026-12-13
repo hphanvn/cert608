@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" fill="none">
+  <defs>
+    <linearGradient id="bg" x1="48" y1="32" x2="464" y2="480" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#142033" />
+      <stop offset="100%" stop-color="#0B121D" />
+    </linearGradient>
+    <linearGradient id="ring" x1="112" y1="88" x2="400" y2="400" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#60A5FA" />
+      <stop offset="55%" stop-color="#2563EB" />
+      <stop offset="100%" stop-color="#1D4ED8" />
+    </linearGradient>
+  </defs>
+
+  <rect width="512" height="512" rx="112" fill="url(#bg)" />
+  <rect x="20" y="20" width="472" height="472" rx="96" stroke="#233247" stroke-width="4" />
+
+  <!-- Precision gauge arc -->
+  <path
+    d="M116 336 A164 164 0 1 1 396 336"
+    stroke="url(#ring)"
+    stroke-width="22"
+    stroke-linecap="round"
+  />
+  <path
+    d="M148 318 A128 128 0 1 1 364 318"
+    stroke="#334155"
+    stroke-width="4"
+    stroke-dasharray="6 14"
+    stroke-linecap="round"
+  />
+
+  <!-- Center readout pill -->
+  <rect x="114" y="198" width="284" height="122" rx="28" fill="#131E2E" stroke="#2D4263" stroke-width="4" />
+  <text
+    x="256"
+    y="281"
+    text-anchor="middle"
+    font-family="ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace"
+    font-size="88"
+    font-weight="700"
+    letter-spacing="-3"
+    fill="#F8FAFC"
+  >608</text>
+
+  <!-- Subtle manifold indicator dots -->
+  <circle cx="176" cy="376" r="10" fill="#3B82F6" />
+  <circle cx="256" cy="376" r="10" fill="#E2E8F0" opacity="0.7" />
+  <circle cx="336" cy="376" r="10" fill="#F59E0B" />
+</svg>

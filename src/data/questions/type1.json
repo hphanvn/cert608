@@ -1,0 +1,372 @@
+[
+  {
+    "id": "type1-001",
+    "section": "type1",
+    "topic": "Small appliance definition",
+    "difficulty": "foundational",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "Which piece of equipment meets the EPA regulatory definition of a small appliance under Type I certification?",
+    "options": [
+      {
+        "id": "A",
+        "text": "A split-system residential heat pump factory-precharged with 8 pounds of R-410A and brazed in the field",
+        "rationale": "Split systems require field piping assembly and exceed the 5-pound charge limit, placing them under Type II."
+      },
+      {
+        "id": "B",
+        "text": "A window air conditioner fully manufactured, charged, and hermetically sealed in a factory with 3.5 pounds of refrigerant",
+        "rationale": "Under 40 CFR § 82.152, a small appliance is fully manufactured, charged, and hermetically sealed in a factory with 5 pounds or less of refrigerant."
+      },
+      {
+        "id": "C",
+        "text": "A supermarket reach-in cooler with an open-drive compressor charged on-site with 4.5 pounds of R-404A",
+        "rationale": "Open-drive systems field-charged on-site are not factory-charged hermetically sealed small appliances."
+      },
+      {
+        "id": "D",
+        "text": "An agricultural tractor cab air conditioner holding 3 pounds of R-134a",
+        "rationale": "Off-road vehicle cab cooling systems under 20 pounds with open-drive compressors are MVAC-like appliances, not stationary small appliances."
+      }
+    ],
+    "correctOptionId": "B",
+    "explanation": "40 CFR § 82.152 defines a small appliance as equipment fully manufactured, charged, and hermetically sealed at a factory containing 5 lb or less of refrigerant. Examples include household refrigerators, freezers, window air conditioners, dehumidifiers, and vending machines.",
+    "sourceCitation": "40 CFR § 82.152",
+    "sourceUrl": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.152",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "type1-002",
+    "section": "type1",
+    "topic": "Small appliance recovery percentages",
+    "difficulty": "tricky",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "A technician services a 2018 domestic refrigerator with an operating compressor using recovery equipment manufactured in 2015. What is the minimum recovery efficiency required if the technician does not evacuate to 4 inches of Hg vacuum?",
+    "options": [
+      {
+        "id": "A",
+        "text": "80 percent of the refrigerant in the refrigerator",
+        "rationale": "80 percent applies when the appliance compressor is non-operating or when the recovery equipment itself was built before November 15, 1993."
+      },
+      {
+        "id": "B",
+        "text": "95 percent of the refrigerant in the refrigerator",
+        "rationale": "95 percent is a vehicle MVAC or higher figure not used in § 82.156 small-appliance recovery requirements."
+      },
+      {
+        "id": "C",
+        "text": "90 percent of the refrigerant in the refrigerator",
+        "rationale": "Because the recovery equipment was made on or after November 15, 1993 and the refrigerator's compressor operates, 40 CFR § 82.156(b) requires 90 percent recovery (or 4 in Hg vacuum)."
+      },
+      {
+        "id": "D",
+        "text": "10 inches of Hg vacuum",
+        "rationale": "10 inches of Hg vacuum applies to certain larger medium- and high-pressure appliances in Table 1, not small appliances."
+      }
+    ],
+    "correctOptionId": "C",
+    "explanation": "For small appliances serviced with recovery equipment manufactured on or after November 15, 1993, the required standard is 90 percent recovery when the appliance compressor is operating, 80 percent when the compressor is non-operating, or evacuation to 4 in Hg vacuum.",
+    "sourceCitation": "40 CFR § 82.156(b)",
+    "sourceUrl": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.156",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "type1-003",
+    "section": "type1",
+    "topic": "Recovery equipment manufacture date",
+    "difficulty": "tricky",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "In 40 CFR § 82.156 evacuation requirements for small appliances, what does the November 15, 1993 manufacture date cutoff refer to?",
+    "options": [
+      {
+        "id": "A",
+        "text": "The date the small appliance itself left the factory",
+        "rationale": "A common misconception is tying the date to the refrigerator or window unit, whereas the rule ties it to the service equipment."
+      },
+      {
+        "id": "B",
+        "text": "The date the recovery or recycling equipment used by the technician was manufactured",
+        "rationale": "Section 82.156 differentiates required vacuum and recovery efficiency by whether the recovery or recycling machine was manufactured before or on/after November 15, 1993."
+      },
+      {
+        "id": "C",
+        "text": "The date the technician first obtained Type I certification",
+        "rationale": "Technician certification dates do not expire and never alter required appliance evacuation levels."
+      },
+      {
+        "id": "D",
+        "text": "The date the refrigerant cylinder passed its hydrostatic requalification",
+        "rationale": "Cylinder requalification follows a 5-year DOT interval under 49 CFR § 180.209 and is unrelated to the 1993 equipment threshold."
+      }
+    ],
+    "correctOptionId": "B",
+    "explanation": "The 'before' versus 'on or after November 15, 1993' split in 40 CFR § 82.156 always refers to the manufacture date of the recovery or recycling equipment, never the age of the refrigerator, freezer, or air conditioner being serviced.",
+    "sourceCitation": "40 CFR § 82.156(b), § 82.158",
+    "sourceUrl": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.156",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "type1-004",
+    "section": "type1",
+    "topic": "System-dependent passive recovery",
+    "difficulty": "exam",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "Up to what appliance full-charge limit may a non-permanently attached system-dependent (passive) recovery device be used?",
+    "options": [
+      {
+        "id": "A",
+        "text": "5 pounds or less",
+        "rationale": "5 pounds is the definition cutoff for small appliances, whereas § 82.156(e) allows passive recovery up to a higher charge cap."
+      },
+      {
+        "id": "B",
+        "text": "15 pounds or less",
+        "rationale": "Under 40 CFR § 82.156(e), system-dependent recovery equipment cannot be used on appliances with a full charge exceeding 15 pounds unless permanently attached as a pump-out unit."
+      },
+      {
+        "id": "C",
+        "text": "50 pounds or less",
+        "rationale": "50 pounds is the Section 608 ODS leak-repair threshold under § 82.157, far above the passive recovery limit."
+      },
+      {
+        "id": "D",
+        "text": "200 pounds or less",
+        "rationale": "200 pounds is the charge boundary in Table 1 for high- and medium-pressure systems, not a passive recovery limit."
+      }
+    ],
+    "correctOptionId": "B",
+    "explanation": "40 CFR § 82.156(e) restricts system-dependent (passive) recovery equipment to appliances containing 15 lb or less of refrigerant (unless permanently installed as a pump-out unit). For a passive capture bag or non-powered cylinder, the small appliance's compressor or internal pressure drives refrigerant out.",
+    "sourceCitation": "40 CFR § 82.156(e)",
+    "sourceUrl": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.156",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "type1-005",
+    "section": "type1",
+    "topic": "A3 hydrocarbon small appliance safety",
+    "difficulty": "exam",
+    "examScope": "exam",
+    "isA2LOrNewRule": true,
+    "isFreePreview": true,
+    "stem": "A technician needs to replace a sealed-system compressor on a modern residential refrigerator charged with 55 grams of R-600a (isobutane). Which practice is essential during service?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Braze the suction stub with an open torch as soon as system pressure reaches 2 psig",
+        "rationale": "Applying a torch while flammable R-600a remains inside the lines creates a severe fire and explosion hazard."
+      },
+      {
+        "id": "B",
+        "text": "Recover the R-600a with a standard non-spark-proof vacuum pump inside an enclosed utility closet",
+        "rationale": "Standard brushed motors and relays can ignite class A3 hydrocarbons, especially in unventilated spaces."
+      },
+      {
+        "id": "C",
+        "text": "Use spark-free tools in a well-ventilated area, remove refrigerant and purge with dry nitrogen before any brazing",
+        "rationale": "R-600a is a class A3 higher-flammability refrigerant requiring spark-free equipment, continuous ventilation, and complete removal plus nitrogen purging before using a torch."
+      },
+      {
+        "id": "D",
+        "text": "Flush the evaporator with R-113 liquid solvent to neutralize flammability",
+        "rationale": "R-113 is a phased-out Class I CFC and using it as a flushing solvent that could release to air violates federal rules."
+      }
+    ],
+    "correctOptionId": "C",
+    "explanation": "R-600a (isobutane) and R-290 (propane) are A3 higher-flammability refrigerants increasingly found in modern small appliances. Although EPA exempts certain approved end-uses from the Section 608 venting ban, technicians must use spark-proof gear, ensure ventilation, and purge with inert nitrogen before brazing.",
+    "sourceCitation": "40 CFR § 82.154(a); EPA hydrocarbon safety guidance",
+    "sourceUrl": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.154",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "type1-006",
+    "section": "type1",
+    "topic": "Small appliance disposal verification",
+    "difficulty": "foundational",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "Under 40 CFR § 82.155 safe disposal rules, what must a scrap metal recycler obtain when accepting discarded small appliances without personally recovering refrigerant from them?",
+    "options": [
+      {
+        "id": "A",
+        "text": "A signed statement from the supplier verifying all non-exempt refrigerant was properly removed before delivery",
+        "rationale": "40 CFR § 82.155(b) permits final disposers to accept appliances if the supplier signs a verification statement confirming prior compliant recovery, kept for 3 years."
+      },
+      {
+        "id": "B",
+        "text": "A copy of the original retail sales receipt showing the appliance manufacture date",
+        "rationale": "Retail purchase receipts do not document refrigerant recovery prior to scrapping."
+      },
+      {
+        "id": "C",
+        "text": "A notarized permit from the local fire marshal authorizing landfill burial",
+        "rationale": "Section 608 safe disposal verification is a federal supplier-signed statement, not a local fire marshal landfill permit."
+      },
+      {
+        "id": "D",
+        "text": "Nothing, because appliances under 5 pounds are exempt from disposal recovery",
+        "rationale": "Refrigerant must still be recovered from small appliances containing ODS or non-exempt HFC substitutes before final disposal or scrapping."
+      }
+    ],
+    "correctOptionId": "A",
+    "explanation": "Persons taking the final step in disposing of small appliances must either recover any remaining non-exempt refrigerant (to 4 in Hg vacuum or 80/90% efficiency as applicable) OR obtain a signed verification statement from the supplier confirming prior removal and retain records for 3 years.",
+    "sourceCitation": "40 CFR § 82.155(b)-(c)",
+    "sourceUrl": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.155",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "type1-007",
+    "section": "type1",
+    "topic": "Access valves and process stubs",
+    "difficulty": "exam",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "A technician attaches a solderless piercing (line-tap) valve to a small refrigerator's process stub to recover R-134a. After completing the repair and sealing the system, what should be done with the piercing valve?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Leave it installed permanently as a field convenience port on every refrigerator",
+        "rationale": "Solderless saddle piercing valves rely on elastomeric gaskets that commonly deteriorate and leak over time."
+      },
+      {
+        "id": "B",
+        "text": "Tighten the piercing needle slightly further and wrap the valve in electrical tape",
+        "rationale": "Electrical tape does not contain refrigerant pressure and overtightening can distort thin copper stubs."
+      },
+      {
+        "id": "C",
+        "text": "Remove the piercing valve after service rather than leaving a gasketed saddle valve installed permanently",
+        "rationale": "Standard Type I service practice removes temporary piercing valves and leaves a properly brazed/crimped stub or permanent brazed access fitting so gaskets cannot leak later."
+      },
+      {
+        "id": "D",
+        "text": "Unscrew the piercing needle while the compressor runs under full discharge pressure",
+        "rationale": "Removing a line-tap assembly under pressure would vent refrigerant and spray oil."
+      }
+    ],
+    "correctOptionId": "C",
+    "explanation": "Temporary solderless piercing valves are prone to eventual gasket leaks. After recovery and repair, technicians should remove temporary line-tap valves and install a permanent brazed fitting or properly pinch-off and braze-seal the process stub (with inert purge for flammable refrigerants).",
+    "sourceCitation": "EPA Section 608 Type I topics; 40 CFR § 82.154(b)",
+    "sourceUrl": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.154",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "type1-008",
+    "section": "type1",
+    "topic": "Troubleshooting non-working compressor recovery",
+    "difficulty": "exam",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "When attempting to recover R-134a from a freezer with a seized compressor using a passive system-dependent recovery bag, why will accessing only the high side fail to remove all refrigerant?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Passive bags only absorb CFCs and cannot collect HFC molecules",
+        "rationale": "Passive bags rely on appliance pressure regardless of CFC or HFC chemistry, though they cannot pull a vacuum on an inoperative system."
+      },
+      {
+        "id": "B",
+        "text": "R-134a turns solid inside capillary tubes below 70°F ambient temperature",
+        "rationale": "R-134a boils at -15°F at atmospheric pressure and remains fluid, not solid, at room temperature."
+      },
+      {
+        "id": "C",
+        "text": "EPA prohibits connecting any hose to the low side of small appliances",
+        "rationale": "Connecting to both high and low sides is often necessary on systems with locked compressors or restricted metering devices."
+      },
+      {
+        "id": "D",
+        "text": "Internal compressor valves and check valves restrict migration between the high and low sides when the compressor does not run",
+        "rationale": "With a non-operating compressor, refrigerant can remain trapped across the capillary tube or compressor valves unless both high and low sides are accessed."
+      }
+    ],
+    "correctOptionId": "D",
+    "explanation": "If a small appliance compressor cannot operate, internal valves or a clogged capillary tube block equalization. Using passive recovery alone will leave trapped refrigerant behind; technicians should access both high and low sides with an active (self-contained) recovery machine.",
+    "sourceCitation": "40 CFR § 82.156(b); EPA Type I service practice",
+    "sourceUrl": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.156",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "type1-009",
+    "section": "type1",
+    "topic": "A3 charge limits and venting exemptions",
+    "difficulty": "tricky",
+    "examScope": "exam",
+    "isA2LOrNewRule": true,
+    "isFreePreview": true,
+    "stem": "Which statement accurately describes EPA's Section 608 venting rule for hydrocarbon refrigerants like R-290 (propane) in small commercial freezers?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Technician recovery and venting exemptions apply only to specific SNAP-approved end-uses and charge limits",
+        "rationale": "Under 40 CFR § 82.154(a)(1), R-290, R-600a, and R-441A are exempt from the Section 608 venting ban only within listed approved end-uses; the exemption cannot be generalized to unapproved systems."
+      },
+      {
+        "id": "B",
+        "text": "R-290 may be vented indoors next to gas water heaters because natural refrigerants never ignite in small rooms",
+        "rationale": "R-290 is an A3 highly flammable hydrocarbon that poses severe ignition hazards near open flames or hot surfaces."
+      },
+      {
+        "id": "C",
+        "text": "R-290 is a Class II ODS that must always be evacuated to 25 mm Hg absolute",
+        "rationale": "Propane contains zero chlorine and zero ozone depletion potential, and 25 mm Hg absolute is for low-pressure Type III chillers."
+      },
+      {
+        "id": "D",
+        "text": "Any technician without Section 608 certification may service R-404A systems as long as they carry R-290 training",
+        "rationale": "Servicing non-exempt HFC appliances like R-404A still requires full EPA Section 608 certification."
+      }
+    ],
+    "correctOptionId": "A",
+    "explanation": "EPA exempts R-290, R-600a, and R-441A from the Section 608 venting prohibition only in specific SNAP-approved end-uses (such as factory-charged self-contained household refrigerators, retail food refrigeration, and room AC within strict charge limits). Safety still requires ventilation and keeping away from ignition sources.",
+    "sourceCitation": "40 CFR § 82.154(a)(1)",
+    "sourceUrl": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.154",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "type1-010",
+    "section": "type1",
+    "topic": "Recovery equipment certification and pressure check",
+    "difficulty": "foundational",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "Before beginning refrigerant recovery on an unfamiliar small appliance, why should the technician inspect the unit's nameplate and verify static system pressure against temperature?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Because high ambient temperatures convert R-134a into a low-pressure chiller refrigerant",
+        "rationale": "Pressure classification is fixed at 104°F in 40 CFR § 82.152; ambient temperature does not change a refrigerant's regulatory class."
+      },
+      {
+        "id": "B",
+        "text": "Because EPA requires recording compressor serial numbers before every home visit",
+        "rationale": "EPA does not require logging home refrigerator compressor serial numbers prior to routine recovery."
+      },
+      {
+        "id": "C",
+        "text": "To confirm the appliance's manufacture date is before November 15, 1993 for Table 1 vacuum targets",
+        "rationale": "Small appliances do not use Table 1 multi-level targets, and the 1993 date refers to recovery equipment rather than the appliance."
+      },
+      {
+        "id": "D",
+        "text": "To determine whether non-condensables, nitrogen, or a mixed/flammable refrigerant is present before contaminating recovery tanks or risking fire",
+        "rationale": "Checking the nameplate and comparing static pressure to saturation temperature at ambient detects non-condensables or misidentified/flammable refrigerants before recovery begins."
+      }
+    ],
+    "correctOptionId": "D",
+    "explanation": "Verifying the appliance nameplate and comparing the standing pressure against a pressure-temperature chart reveals whether air/nitrogen contamination or an unexpected refrigerant (including hydrocarbons or mixed blends) is inside, protecting safety and preventing cross-contaminated recovery cylinders.",
+    "sourceCitation": "EPA Section 608 Type I topics; 40 CFR § 82.158",
+    "sourceUrl": "https://www.epa.gov/section608",
+    "lastVerifiedDate": "2026-12"
+  }
+]

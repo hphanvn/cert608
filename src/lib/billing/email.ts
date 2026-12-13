@@ -1,0 +1,46 @@
+export async function sendRestoreCodeEmail(options: {
+  to: string;
+  code: string;
+}): Promise<{ sent: boolean; simulated?: boolean }> {
+  const apiKey = process.env.RESEND_API_KEY?.trim();
+  const from =
+    process.env.RESEND_FROM_EMAIL?.trim() || 'Cert608 <noreply@cert608.com>';
+
+  if (!apiKey) {
+    if (process.env.NODE_ENV !== 'production') {
+      console.info(
+        `[Cert608 Dev] Restore verification code for ${options.to}: ${options.code}`,
+      );
+      return { sent: true, simulated: true };
+    }
+    return { sent: false };
+  }
+
+  const res = await fetch('https://api.resend.com/emails', {
+    method: 'POST',
+    headers: {
+      Authorization: `Bearer ${apiKey}`,
+      'Content-Type': 'application/json',
+    },
+    body: JSON.stringify({
+      from,
+      to: [options.to],
+      subject: 'Your Cert608 Restore Purchase Code',
+      text: [
+        'Use this 6-digit verification code to restore your Cert608 Pro access:',
+        '',
+        options.code,
+        '',
+        'This code expires in 10 minutes. If you did not request it, you can ignore this email.',
+      ].join('\n'),
+    }),
+  });
+
+  if (!res.ok) {
+    const msg = await res.text().catch(() => '');
+    console.error(`Resend email delivery failed (${res.status}): ${msg}`);
+    return { sent: false };
+  }
+
+  return { sent: true };
+}

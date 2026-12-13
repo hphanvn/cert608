@@ -1,0 +1,372 @@
+[
+  {
+    "id": "type2-001",
+    "section": "type2",
+    "topic": "Pressure classifications at 104°F",
+    "difficulty": "foundational",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "Under 40 CFR § 82.152 definitions, which refrigerant listed as an example in the regulation classifies an appliance as a high-pressure appliance at 104°F?",
+    "options": [
+      {
+        "id": "A",
+        "text": "R-134a",
+        "rationale": "At 104°F, R-134a has a liquid saturation pressure between 45 and 170 psia and is a medium-pressure example in § 82.152."
+      },
+      {
+        "id": "B",
+        "text": "R-410A",
+        "rationale": "40 CFR § 82.152 lists R-22, R-407A, R-407C, R-410A, and R-502 as high-pressure refrigerants (170 to 355 psia at 104°F)."
+      },
+      {
+        "id": "C",
+        "text": "R-508B",
+        "rationale": "R-508B has a critical temperature below 104°F / saturation pressure above 355 psia and is a very high-pressure example in § 82.152."
+      },
+      {
+        "id": "D",
+        "text": "R-123",
+        "rationale": "R-123 has a liquid saturation pressure below 45 psia at 104°F and is classified as a low-pressure refrigerant."
+      }
+    ],
+    "correctOptionId": "B",
+    "explanation": "40 CFR § 82.152 defines a high-pressure appliance as one using a refrigerant with a liquid phase saturation pressure between 170 and 355 psia at 104°F. Explicit regulatory examples include R-22, R-407A, R-407C, R-410A, and R-502.",
+    "sourceCitation": "40 CFR § 82.152",
+    "sourceUrl": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.152",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "type2-002",
+    "section": "type2",
+    "topic": "Table 1 evacuation levels",
+    "difficulty": "exam",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "Using certified recovery equipment manufactured in 2022, to what minimum vacuum level must a technician evacuate a supermarket R-407C rack holding 250 pounds of refrigerant before a major repair?",
+    "options": [
+      {
+        "id": "A",
+        "text": "0 inches of Hg vacuum",
+        "rationale": "0 inches of Hg applies to high-pressure appliances holding less than 200 pounds, not a 250-pound high-pressure system."
+      },
+      {
+        "id": "B",
+        "text": "4 inches of Hg vacuum",
+        "rationale": "4 inches of Hg applies to high-pressure appliances ≥ 200 pounds only when using recovery equipment manufactured before November 15, 1993."
+      },
+      {
+        "id": "C",
+        "text": "10 inches of Hg vacuum",
+        "rationale": "Per 40 CFR § 82.156 Table 1, high-pressure appliances containing 200 pounds or more require 10 inches of Hg vacuum with recovery equipment made on or after November 15, 1993."
+      },
+      {
+        "id": "D",
+        "text": "15 inches of Hg vacuum",
+        "rationale": "15 inches of Hg vacuum is the Table 1 target for medium-pressure appliances holding 200 pounds or more (with equipment made on/after Nov 15, 1993)."
+      }
+    ],
+    "correctOptionId": "C",
+    "explanation": "R-407C is a high-pressure refrigerant and 250 lb meets the ≥ 200 lb tier. With modern recovery equipment built on or after November 15, 1993, Table 1 of 40 CFR § 82.156 requires evacuation to 10 in Hg vacuum before opening the circuit.",
+    "sourceCitation": "40 CFR § 82.156(b), Table 1",
+    "sourceUrl": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.156",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "type2-003",
+    "section": "type2",
+    "topic": "Medium-pressure Table 1 evacuation",
+    "difficulty": "tricky",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "A cold-storage warehouse appliance holds 300 pounds of R-134a. Using modern recovery equipment manufactured after 1993, what evacuation level is required before opening the system for condenser replacement?",
+    "options": [
+      {
+        "id": "A",
+        "text": "15 inches of Hg vacuum",
+        "rationale": "R-134a is a medium-pressure refrigerant with 300 lb (≥ 200 lb), so Table 1 requires 15 inches of Hg vacuum for recovery equipment built on or after November 15, 1993."
+      },
+      {
+        "id": "B",
+        "text": "10 inches of Hg vacuum",
+        "rationale": "10 inches of Hg applies to medium-pressure appliances under 200 pounds or high-pressure appliances ≥ 200 pounds."
+      },
+      {
+        "id": "C",
+        "text": "4 inches of Hg vacuum",
+        "rationale": "4 inches of Hg applies to medium-pressure systems only when serviced with recovery machines built before November 15, 1993."
+      },
+      {
+        "id": "D",
+        "text": "25 mm Hg absolute",
+        "rationale": "25 mm Hg absolute applies exclusively to low-pressure appliances like R-123 chillers."
+      }
+    ],
+    "correctOptionId": "A",
+    "explanation": "R-134a falls in the medium-pressure category (45–170 psia at 104°F). Under Table 1 of 40 CFR § 82.156, medium-pressure systems with 200 lb or more require 15 in Hg vacuum when evacuated with recovery equipment made on or after November 15, 1993.",
+    "sourceCitation": "40 CFR § 82.156(b), Table 1",
+    "sourceUrl": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.156",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "type2-004",
+    "section": "type2",
+    "topic": "Section 608 ODS leak repair rates",
+    "difficulty": "exam",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "Under 40 CFR § 82.157, an R-22 supermarket display case circuit with a 120-pound full charge triggers mandatory leak repair if its calculated annual leak rate exceeds what threshold?",
+    "options": [
+      {
+        "id": "A",
+        "text": "10 percent per year",
+        "rationale": "10 percent is the Section 608 annual leak-rate trigger for comfort cooling appliances, not commercial refrigeration."
+      },
+      {
+        "id": "B",
+        "text": "20 percent per year",
+        "rationale": "40 CFR § 82.157 sets a 20 percent annual leak-rate threshold for commercial refrigeration appliances holding 50 pounds or more of ODS."
+      },
+      {
+        "id": "C",
+        "text": "30 percent per year",
+        "rationale": "30 percent is the leak-rate trigger for industrial process refrigeration (IPR), whereas retail food cases are commercial refrigeration."
+      },
+      {
+        "id": "D",
+        "text": "50 percent per year",
+        "rationale": "50 is the poundage applicability threshold for ODS appliances under § 82.157, not an annual leak-rate trigger percentage."
+      }
+    ],
+    "correctOptionId": "B",
+    "explanation": "Under 40 CFR § 82.157, appliances with ≥ 50 lb of Class I/II ODS must repair leaks when annual loss rates exceed 10% (comfort cooling and other), 20% (commercial refrigeration), or 30% (industrial process refrigeration).",
+    "sourceCitation": "40 CFR § 82.157(c)",
+    "sourceUrl": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.157",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "type2-005",
+    "section": "type2",
+    "topic": "Section 608 chronic leaker reporting",
+    "difficulty": "tricky",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "An office building R-22 chiller with a 400-pound full charge loses and requires 520 pounds of refrigerant added over a single calendar year. What special EPA reporting obligation is triggered under 40 CFR § 82.157?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Report only if the chiller exceeds 1,500 pounds of full charge",
+        "rationale": "Section 608 chronic-leaker reporting under § 82.157 applies to covered appliances ≥ 50 pounds, not just ≥ 1,500-pound systems."
+      },
+      {
+        "id": "B",
+        "text": "Because additions remained below 200 percent, only the building engineer's three-year logbook entry is needed",
+        "rationale": "The chronic-leaker threshold in § 82.157(j) is 125 percent of full charge in a calendar year, not 200 percent."
+      },
+      {
+        "id": "C",
+        "text": "The appliance must be retired within 30 days with zero opportunity to repair leaks",
+        "rationale": "Chronic-leaker reporting requires describing leak-identification and repair/retrofit efforts to EPA by March 1, rather than immediate 30-day demolition."
+      },
+      {
+        "id": "D",
+        "text": "Because total additions reached at least 125 percent of full charge in one calendar year, the owner/operator must report to EPA by March 1 of the following year",
+        "rationale": "520 / 400 = 130%, exceeding the 125% chronic-leaker threshold in § 82.157(j) and requiring an EPA report by March 1 of the next year."
+      }
+    ],
+    "correctOptionId": "D",
+    "explanation": "When any appliance covered by 40 CFR § 82.157 leaks 125 percent or more of its full charge within a calendar year, the owner or operator must submit a chronic-leaker report to EPA by March 1 of the following year describing efforts to locate and repair leaks.",
+    "sourceCitation": "40 CFR § 82.157(j)",
+    "sourceUrl": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.157",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "type2-006",
+    "section": "type2",
+    "topic": "A2L equipment compatibility and servicing",
+    "difficulty": "exam",
+    "examScope": "exam",
+    "isA2LOrNewRule": true,
+    "isFreePreview": true,
+    "stem": "Before opening and recovering R-454B from a modern commercial heat pump, what equipment check must the technician perform first?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Verify the recovery machine, vacuum pump, and recovery cylinder are rated for A2L refrigerants and clear nearby ignition sources",
+        "rationale": "R-454B is an A2L mildly flammable refrigerant; standard brushed-motor gear or sparks can ignite escaping vapor, so A2L-rated equipment and ventilation/ignition control are required."
+      },
+      {
+        "id": "B",
+        "text": "Warm the recovery cylinder above 130°F to equalize pressure during recovery",
+        "rationale": "Heating cylinders above safe temperature limits risks overpressure, relief discharge, and thermal ignition hazards."
+      },
+      {
+        "id": "C",
+        "text": "Mix the R-454B into a partially filled R-410A recovery cylinder because both use POE oil",
+        "rationale": "Mixing different refrigerants ruins reclaimability and creates unsafe mixed-vapor pressures."
+      },
+      {
+        "id": "D",
+        "text": "Use compressed shop air to push residual R-454B vapor out of the evaporator",
+        "rationale": "Introducing compressed air/oxygen into a flammable A2L refrigerant creates an explosive air-fuel mixture inside the piping."
+      }
+    ],
+    "correctOptionId": "A",
+    "explanation": "Servicing A2L systems such as R-454B or R-32 requires A2L-certified recovery machines, spark-free vacuum pumps, left-hand threaded A2L cylinder connections where applicable, proper ventilation, and elimination of ignition sources.",
+    "sourceCitation": "EPA Section 608 A2L service practices; 40 CFR § 82.158",
+    "sourceUrl": "https://www.epa.gov/section608",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "type2-007",
+    "section": "type2",
+    "topic": "A2L brazing and nitrogen purge",
+    "difficulty": "exam",
+    "examScope": "exam",
+    "isA2LOrNewRule": true,
+    "isFreePreview": true,
+    "stem": "Why must a technician flow dry nitrogen through copper piping after recovering R-32 and before unbrazing or brazing a reversing valve?",
+    "options": [
+      {
+        "id": "A",
+        "text": "To raise liquid pressure above 355 psia so the valve seats stay open",
+        "rationale": "Nitrogen purge flows at near-atmospheric pressure (around 1–2 psig), never at 355 psia during brazing."
+      },
+      {
+        "id": "B",
+        "text": "Because R-32 reacts with copper below 104°F to form explosive compounds without nitrogen",
+        "rationale": "R-32 is chemically stable with copper at normal temperatures; the fire hazard is unpurged flammable vapor contacting torch flame."
+      },
+      {
+        "id": "C",
+        "text": "To displace residual flammable A2L vapor and prevent internal copper oxide scaling while heating",
+        "rationale": "Purging with dry nitrogen removes trace R-32 pockets that could flash when heated by the torch and eliminates internal soot/oxidation during brazing."
+      },
+      {
+        "id": "D",
+        "text": "To turn the A2L refrigerant into an exempt A1 blend inside the line set",
+        "rationale": "Nitrogen purging displaces refrigerant vapor rather than altering the chemical safety class of residual refrigerant."
+      }
+    ],
+    "correctOptionId": "C",
+    "explanation": "Following full recovery on an A2L system like R-32, flowing low-pressure dry nitrogen through the tubing clears trapped mildly flammable vapor out of oil and pockets while also preventing internal copper oxide scale that could plug TXVs.",
+    "sourceCitation": "EPA Section 608 Type II & A2L safety practices",
+    "sourceUrl": "https://www.epa.gov/section608",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "type2-008",
+    "section": "type2",
+    "topic": "Push-pull liquid recovery",
+    "difficulty": "foundational",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "When using the push-pull method to recover liquid refrigerant from a large commercial split system, how must the recovery unit be connected?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Connect both hoses to the liquid port on the appliance and cap the vapor valve",
+        "rationale": "Both a liquid line (to cylinder liquid port) and a vapor return line (creating pressure differential) are required for push-pull flow."
+      },
+      {
+        "id": "B",
+        "text": "Pump liquid refrigerant directly from the appliance through the recovery machine's intake valve and discharge liquid into the tank vapor port",
+        "rationale": "Push-pull relies on the recovery compressor moving vapor only so liquid bypasses the compressor and speeds bulk recovery."
+      },
+      {
+        "id": "C",
+        "text": "Use push-pull whenever recovering small quantities under 3 pounds without a sight glass",
+        "rationale": "Push-pull is designed for larger liquid charges (generally > 15 lb) with dedicated liquid and vapor ports and is ineffective for tiny charges."
+      },
+      {
+        "id": "D",
+        "text": "Pull vapor from the top of the recovery cylinder to lower cylinder pressure while liquid drains from the appliance into the cylinder's liquid port",
+        "rationale": "In push-pull recovery, the machine draws vapor from the recovery tank's vapor port and discharges compressed vapor back into the appliance's vapor side, pushing liquid out into the tank's liquid port."
+      }
+    ],
+    "correctOptionId": "D",
+    "explanation": "Push-pull speeds bulk liquid removal from large systems: the recovery machine pulls vapor from the cylinder vapor valve and pumps it into the high-side vapor port of the appliance, forcing liquid refrigerant straight into the cylinder's liquid valve without passing liquid through the compressor.",
+    "sourceCitation": "EPA Section 608 Type II recovery methods",
+    "sourceUrl": "https://www.epa.gov/section608",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "type2-009",
+    "section": "type2",
+    "topic": "Verification tests after repair",
+    "difficulty": "exam",
+    "examScope": "exam",
+    "isA2LOrNewRule": false,
+    "isFreePreview": true,
+    "stem": "After repairing a leak on an R-22 industrial process refrigeration unit covered by 40 CFR § 82.157, when must the follow-up verification test be performed?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Within 24 hours before adding any refrigerant back to the appliance",
+        "rationale": "Checking the repair before adding refrigerant back is the initial verification test, not the follow-up verification test."
+      },
+      {
+        "id": "B",
+        "text": "Within 10 days of passing the initial verification test or within 10 days after reaching normal operating conditions",
+        "rationale": "40 CFR § 82.157(e) requires a follow-up verification test once the system returns to normal operating characteristics and conditions, within 10 days (or of the successful initial test)."
+      },
+      {
+        "id": "C",
+        "text": "Within 90 days during the next seasonal maintenance visit",
+        "rationale": "Waiting 90 days misses the 10-day follow-up verification deadline required by § 82.157."
+      },
+      {
+        "id": "D",
+        "text": "Follow-up tests are optional whenever an ultrasonic detector was used initially",
+        "rationale": "Both initial and follow-up verification tests are mandatory for repaired appliances under § 82.157."
+      }
+    ],
+    "correctOptionId": "B",
+    "explanation": "Covered repairs require two verification tests: an initial test right after repair (before recharging) and a follow-up verification test within 10 days of the successful initial test or after the appliance returns to normal operating conditions.",
+    "sourceCitation": "40 CFR §§ 82.152, 82.157(e)",
+    "sourceUrl": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.157",
+    "lastVerifiedDate": "2026-12"
+  },
+  {
+    "id": "type2-010",
+    "section": "type2",
+    "topic": "A2L vs Class B1 & Type II coverage",
+    "difficulty": "tricky",
+    "examScope": "exam",
+    "isA2LOrNewRule": true,
+    "isFreePreview": true,
+    "stem": "A technician holds ONLY Core and Type II certifications. Which of the following stationary equipment service jobs is the technician legally certified to perform?",
+    "options": [
+      {
+        "id": "A",
+        "text": "Piercing and recovering an R-134a factory-sealed household dehumidifier holding 1.2 pounds",
+        "rationale": "Factory-charged hermetically sealed small appliances holding ≤ 5 pounds fall under Type I certification."
+      },
+      {
+        "id": "B",
+        "text": "Evacuating an R-123 centrifugal building chiller holding 400 pounds",
+        "rationale": "R-123 is a low-pressure refrigerant (< 45 psia at 104°F) requiring Type III certification."
+      },
+      {
+        "id": "C",
+        "text": "Recovering and charging an R-32 commercial rooftop heat pump and a very high-pressure R-508B cascade freezer",
+        "rationale": "Type II certification covers medium-, high-, and very-high-pressure stationary appliances (except small appliances and MVACs), which includes R-32 heat pumps and R-508B cascade systems."
+      },
+      {
+        "id": "D",
+        "text": "Recovering R-1234yf from a passenger sedan air-conditioning system",
+        "rationale": "Motor vehicle air conditioners (MVACs) are regulated under Clean Air Act Section 609, not Section 608 Type II."
+      }
+    ],
+    "correctOptionId": "C",
+    "explanation": "Type II covers medium-, high-, and very-high-pressure stationary appliances (excluding small appliances and MVACs). That includes R-32 comfort cooling systems as well as ultra-low-temperature cascade equipment using very high-pressure refrigerants like R-508B.",
+    "sourceCitation": "40 CFR §§ 82.152, 82.161",
+    "sourceUrl": "https://www.ecfr.gov/current/title-40/chapter-I/subchapter-C/part-82/subpart-F/section-82.161",
+    "lastVerifiedDate": "2026-12"
+  }
+]
