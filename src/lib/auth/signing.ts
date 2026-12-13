@@ -6,9 +6,13 @@ import type {
 } from '@/types/exam';
 
 export const ENTITLEMENT_COOKIE_NAME = 'cert608_entitlement';
+export const SESSION_COOKIE_NAME = 'cert608_session';
 export const WEEKLY_GRACE_WINDOW_MS = 7 * 24 * 60 * 60 * 1000;
+export const CRAM14_DURATION_MS = 14 * 24 * 60 * 60 * 1000;
 export const PASS90_DURATION_MS = 90 * 24 * 60 * 60 * 1000;
+export const TEAM15_DURATION_MS = 365 * 24 * 60 * 60 * 1000;
 export const DEV_DURATION_MS = 24 * 60 * 60 * 1000;
+export const SESSION_DURATION_MS = 30 * 24 * 60 * 60 * 1000;
 
 export type SignedTokenBase = SignedEntitlementPayload | SignedOtpPayload;
 
@@ -23,6 +27,14 @@ export function constantTimeEqualHex(a: string, b: string): boolean {
     return false;
   }
   return crypto.timingSafeEqual(bufA, bufB);
+}
+
+export function generateOpaqueToken(): string {
+  return crypto.randomBytes(32).toString('base64url');
+}
+
+export function hashOpaqueToken(rawToken: string): string {
+  return crypto.createHash('sha256').update(rawToken).digest('hex');
 }
 
 export function signTypedToken<T extends SignedTokenBase>(
@@ -91,6 +103,14 @@ export function verifyTypedToken<T extends SignedTokenBase>(
   return record as unknown as T;
 }
 
+const VALID_PLANS = new Set<EntitlementPlan>([
+  'cram14',
+  'pass90',
+  'team15',
+  'weekly',
+  'dev',
+]);
+
 export function verifyEntitlementToken(
   token: string,
   secret: string,
@@ -106,14 +126,13 @@ export function verifyEntitlementToken(
   if (!payload || payload.isPro !== true) {
     return null;
   }
-  if (
-    payload.plan !== 'pass90' &&
-    payload.plan !== 'weekly' &&
-    payload.plan !== 'dev'
-  ) {
+  if (!VALID_PLANS.has(payload.plan)) {
     return null;
   }
-  if (typeof payload.expiresAt !== 'number' || !Number.isFinite(payload.expiresAt)) {
+  if (
+    typeof payload.expiresAt !== 'number' ||
+    !Number.isFinite(payload.expiresAt)
+  ) {
     return null;
   }
   if (isProduction && payload.plan === 'dev') {
@@ -189,5 +208,20 @@ export function buildEntitlementCookieAttributes(
     secure: isProduction,
     path: '/',
     maxAge: cookieMaxAgeSeconds(plan, expiresAtMs, nowMs),
+  };
+}
+
+export function buildSessionCookieAttributes(
+  expiresAtMs: number,
+  nowMs: number = Date.now(),
+  isProduction: boolean = process.env.NODE_ENV === 'production',
+) {
+  return {
+    name: SESSION_COOKIE_NAME,
+    httpOnly: true,
+    sameSite: 'lax' as const,
+    secure: isProduction,
+    path: '/',
+    maxAge: Math.max(0, Math.floor((expiresAtMs - nowMs) / 1000)),
   };
 }

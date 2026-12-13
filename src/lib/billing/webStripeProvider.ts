@@ -13,11 +13,14 @@ async function readJsonError(res: Response, fallback: string): Promise<string> {
 export class WebStripeBillingProvider implements BillingProvider {
   readonly kind = 'web-stripe' as const;
 
-  async startCheckout(plan: PaidPlanId): Promise<{ checkoutUrl: string }> {
+  async startCheckout(
+    plan: PaidPlanId,
+    options?: { teamName?: string },
+  ): Promise<{ checkoutUrl: string }> {
     const res = await fetch('/api/billing/checkout', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ plan }),
+      body: JSON.stringify({ plan, teamName: options?.teamName }),
     });
     if (!res.ok) {
       throw new Error(await readJsonError(res, 'Could not start checkout.'));

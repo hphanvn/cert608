@@ -39,17 +39,31 @@ npm run build
 
 ---
 
-## Stripe Test-Mode & Portal Setup
+## Stripe Test-Mode & One-Time Passes
 
-1. Create two Stripe Products & Prices in Test Mode:
+1. Create three Stripe Products & Prices in Test Mode (all **one-time**):
+   - **14-Day Cram Pass**: `$12.99` **one-time** price → copy Price ID to `STRIPE_PRICE_CRAM14`
    - **90-Day Exam Pass**: `$24.99` **one-time** price → copy Price ID to `STRIPE_PRICE_90DAY`
-   - **Weekly Cram Pass**: `$9.99` **recurring weekly** price → copy Price ID to `STRIPE_PRICE_WEEKLY`
-2. Configure **Stripe Customer Portal** (Billing → Customer Portal) with **Cancel subscriptions** enabled so weekly subscribers can cancel cleanly via `Manage Subscription`.
-3. Add a Webhook endpoint pointing to `https://<your-domain>/api/billing/webhook` listening to:
+   - **Shop / School Team Pass (15 seats)**: `$199` **one-time** price → copy Price ID to `STRIPE_PRICE_TEAM15`
+2. Add a Webhook endpoint pointing to `https://<your-domain>/api/billing/webhook` listening to:
    - `checkout.session.completed`
-   - `customer.subscription.deleted`
-   - `invoice.payment_failed`
+   - `charge.refunded`
+   - `customer.subscription.deleted` (for grandfathered legacy weekly subscriptions)
    Copy the signing secret to `STRIPE_WEBHOOK_SECRET`.
+
+---
+
+## PostgreSQL & Drizzle Migrations (Production Required)
+
+Set `DATABASE_URL` (e.g. Neon, Supabase, or RDS PostgreSQL) and run:
+
+```bash
+npm run db:migrate
+```
+
+In local development (`NODE_ENV !== 'production'`), if `DATABASE_URL` is omitted, the backend automatically uses a dev-only JSON-backed adapter in `.data/cert608-dev-db.json`. In production (`NODE_ENV === 'production'`), `/api/v1/*` routes fail closed with HTTP `503` if `DATABASE_URL` is missing.
+
+For future iOS App Store / Google Play builds (Capacitor), configure `ALLOWED_MOBILE_ORIGINS`, `APPLE_IAP_*` / `GOOGLE_PLAY_SERVICE_ACCOUNT_JSON`, and `IAP_WEBHOOK_SHARED_SECRET`. Native clients authenticate using `Authorization: Bearer <sessionToken>` from `/api/v1/auth/otp/verify`.
 
 ---
 

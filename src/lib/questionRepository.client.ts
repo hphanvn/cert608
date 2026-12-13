@@ -6,12 +6,14 @@ import type {
   FreeBankResponse,
   ProBankResponse,
   Question,
+  QuestionTranslation,
 } from '@/types/exam';
 
-const PRO_BANK_IDB_KEY = 'cert608_pro_bank_v1';
+const PRO_BANK_IDB_KEY = 'cert608_pro_bank_v2';
 
 interface CachedProBank {
   questions: Question[];
+  translationsEs: Record<string, QuestionTranslation>;
   bankCounts: BankCounts;
   expiresAt: number;
 }
@@ -32,6 +34,7 @@ export async function fetchProBankClient(): Promise<ProBankResponse> {
   const data = (await res.json()) as ProBankResponse;
   await saveCachedProBank({
     questions: data.questions,
+    translationsEs: data.translationsEs ?? {},
     bankCounts: data.bankCounts,
     expiresAt: data.expiresAt,
   });

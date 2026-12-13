@@ -27,25 +27,50 @@ export const MANDATORY_DISCLAIMER =
   'Cert608 is an independent study tool. It is not affiliated with, endorsed by, or an official product of the U.S. Environmental Protection Agency (EPA) or any EPA-approved certifying organization.';
 
 export const REFUND_POLICY_TEXT =
-  '90-Day Exam Pass: full refund if requested by email within 7 days of purchase. Weekly Cram Pass: cancel anytime; access continues to the end of the paid week; partial weeks are not refunded. Nothing in this policy limits rights you have under applicable law.';
+  '14-Day Cram Pass and 90-Day Exam Pass: full refund if requested by email within 7 days of purchase. Shop / School Team Pass: full refund within 14 days if no seat codes have been redeemed. Legacy Weekly Cram Pass: cancel anytime; access continues to the end of the paid week; partial weeks are not refunded. Nothing in this policy limits rights you have under applicable law.';
+
+export const PASS_DURATIONS_MS = {
+  cram14: 14 * 24 * 60 * 60 * 1000,
+  pass90: 90 * 24 * 60 * 60 * 1000,
+  team15: 365 * 24 * 60 * 60 * 1000,
+  dev: 24 * 60 * 60 * 1000,
+} as const;
 
 export const PRICING_PLANS = {
+  cram14: {
+    id: 'cram14' as const,
+    name: '14-Day Cram Pass',
+    priceDisplay: '$12.99',
+    cadenceLabel: 'one-time payment',
+    summary:
+      'No auto-renewal, ever. Full Pro access for 14 days — built for final-week exam prep.',
+  },
   pass90: {
     id: 'pass90' as const,
     name: '90-Day Exam Pass',
     priceDisplay: '$24.99',
     cadenceLabel: 'one-time payment',
-    summary: 'No auto-renewal. Full Pro access for 90 days from purchase.',
+    summary:
+      'No auto-renewal, ever. Full Pro access for 90 days — costs less than one retest fee.',
+  },
+  team15: {
+    id: 'team15' as const,
+    name: 'Shop / School Team Pass',
+    priceDisplay: '$199',
+    cadenceLabel: 'one-time / 1 year (15 seats)',
+    summary:
+      'No auto-renewal. 15 redeemable technician seats, cohort invite codes, and Apprentice Readiness Roster.',
   },
   weekly: {
     id: 'weekly' as const,
-    name: 'Weekly Cram Pass',
+    legacy: true,
+    name: 'Weekly Cram Pass (Legacy)',
     priceDisplay: '$9.99',
     cadenceLabel: 'per week',
     summary:
-      'Renews automatically every week at $9.99 until you cancel. Cancel anytime from Manage Subscription; you keep access until the end of the week you paid for.',
+      'Grandfathered weekly subscription. Manage or cancel anytime from Manage Subscription; access continues until the end of the paid week.',
     checkoutDisclosure:
-      'Auto-renews weekly at $9.99 until canceled. Cancel anytime via Manage Subscription; access continues until the end of the paid week. Partial weeks are not refunded. By continuing to checkout, you authorize recurring weekly charges until canceled.',
+      'Auto-renews weekly at $9.99 until canceled. Cancel anytime via Manage Subscription; access continues until the end of the paid week.',
   },
 } as const;
 

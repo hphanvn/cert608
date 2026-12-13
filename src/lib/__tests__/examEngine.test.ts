@@ -3,12 +3,14 @@ import {
   buildExamDraft,
   computeRemainingSeconds,
   computeSectionReadiness,
+  computeTargetedReadiness,
   computeUniversalReadiness,
   deterministicOptionOrder,
   getOrderedOptions,
   gradeExam,
   passMark,
   recordSessionAttempt,
+  summarizeReadiness,
   updateMistakesForAnswer,
 } from '@/lib/examEngine';
 import { createEmptyState } from '@/lib/storage';
@@ -283,5 +285,47 @@ describe('examEngine', () => {
     const order2 = deterministicOptionOrder('sess-a', 'core-001');
     expect(order1).toEqual(order2);
     expect([...order1].sort()).toEqual(['A', 'B', 'C', 'D']);
+  });
+
+  it('builds and grades custom multi-section retake mocks and targeted readiness', () => {
+    const bank: Question[] = [];
+    const byId: Record<string, Question> = {};
+    for (const sec of ['core', 'type1', 'type2', 'type3'] as const) {
+      for (let i = 1; i <= 10; i += 1) {
+        const q = makeQuestion(sec, i, 'A');
+        bank.push(q);
+        byId[q.id] = q;
+      }
+    }
+
+    const customDraft = buildExamDraft({
+      mode: 'custom',
+      sections: ['core', 'type2'],
+      allQuestions: bank,
+      durationSec: null,
+      sessionId: 'retake-1',
+      rng: createSeededRng(12),
+    });
+
+    expect(customDraft.sections).toEqual(['core', 'type2']);
+    expect(customDraft.questionIds).toHaveLength(20);
+    expect(customDraft.questionIds.every((id) => id.startsWith('core-') || id.startsWith('type2-'))).toBe(true);
+
+    const answers = Object.fromEntries(customDraft.questionIds.map((id) => [id, 'A' as OptionId]));
+    const result = gradeExam({ ...customDraft, answers }, byId, 5000);
+    expect(result.passed).toBe(true);
+    expect(result.earnedCertifications).toEqual(['Core', 'Type II']);
+
+    const attempts = [
+      { questionId: 'core-001', section: 'core' as const, correct: true, sessionId: 's1', mode: 'study' as const, ts: 10 },
+      { questionId: 'type2-001', section: 'type2' as const, correct: false, sessionId: 's1', mode: 'study' as const, ts: 20 },
+    ];
+    const targeted = computeTargetedReadiness(attempts, { core: 10, type1: 10, type2: 10, type3: 10 }, ['core', 'type2']);
+    expect(targeted.weakestSection).toBe('type2');
+    expect(targeted.overall).toBe(0);
+
+    const summary = summarizeReadiness(attempts, [result], { core: 10, type1: 10, type2: 10, type3: 10 });
+    expect(summary.totalAttempts).toBe(2);
+    expect(summary.recentMockScores).toHaveLength(1);
   });
 });

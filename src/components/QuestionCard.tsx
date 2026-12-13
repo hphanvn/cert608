@@ -9,10 +9,15 @@ import {
   ExternalLink,
   Flag,
   MessageSquareWarning,
+  ShieldCheck,
+  Thermometer,
   XCircle,
 } from 'lucide-react';
+import { useApp } from '@/components/AppProvider';
+import { PtChartDrawer } from '@/components/PtChartDrawer';
 import { SECTION_LABELS } from '@/data/regulatoryConstants';
 import { getOrderedOptions } from '@/lib/examEngine';
+import { localizeQuestion } from '@/lib/i18n/localizeQuestion';
 import type { OptionId, Question } from '@/types/exam';
 
 const DISPLAY_SLOTS: readonly OptionId[] = ['A', 'B', 'C', 'D'];
@@ -30,6 +35,7 @@ interface QuestionCardProps {
   isFlagged?: boolean;
   onToggleFlag?: () => void;
   questionNumberLabel?: string;
+  showPtButton?: boolean;
 }
 
 export function QuestionCard({
@@ -43,21 +49,30 @@ export function QuestionCard({
   isFlagged = false,
   onToggleFlag,
   questionNumberLabel,
+  showPtButton = false,
 }: QuestionCardProps) {
+  const { locale, translationsEs } = useApp();
   const [rationalesOpen, setRationalesOpen] = useState(false);
+  const [ptOpen, setPtOpen] = useState(false);
+
+  const localized = useMemo(
+    () => localizeQuestion(question, locale, translationsEs),
+    [locale, question, translationsEs],
+  );
 
   const orderedOptions = useMemo(
-    () => getOrderedOptions(question, optionOrder),
-    [question, optionOrder],
+    () => getOrderedOptions(localized, optionOrder),
+    [localized, optionOrder],
   );
 
   const isCorrect =
-    showFeedback && selectedOptionId === question.correctOptionId;
+    showFeedback && selectedOptionId === localized.correctOptionId;
+  const isEs = locale === 'es';
 
   const reportHref = `mailto:${encodeURIComponent(
     SUPPORT_EMAIL,
-  )}?subject=${encodeURIComponent(`[Cert608] Issue with ${question.id}`)}&body=${encodeURIComponent(
-    `Question ID: ${question.id}\nSection: ${SECTION_LABELS[question.section]}\n\nDescribe the issue you spotted:\n`,
+  )}?subject=${encodeURIComponent(`[Cert608] Issue with ${localized.id}`)}&body=${encodeURIComponent(
+    `Question ID: ${localized.id}\nSection: ${SECTION_LABELS[localized.section]}\n\nDescribe the issue you spotted:\n`,
   )}`;
 
   return (
@@ -70,22 +85,36 @@ export function QuestionCard({
             </span>
           )}
           <span className="rounded-md bg-[var(--surface-soft)] px-2 py-0.5 font-medium text-[var(--ink-secondary)]">
-            {SECTION_LABELS[question.section]}
+            {SECTION_LABELS[localized.section]}
           </span>
-          <span className="text-[var(--ink-muted)]">{question.topic}</span>
-          {question.examScope === 'field' && (
+          <span className="text-[var(--ink-muted)]">{localized.topic}</span>
+          {localized.examScope === 'field' && (
             <span className="rounded-md bg-[var(--warning-soft)] px-2 py-0.5 font-semibold text-[var(--warning)]">
-              Not on Section 608 exam
+              {isEs ? 'Regla de campo (no examen 608)' : 'Not on Section 608 exam'}
             </span>
           )}
-          {question.isA2LOrNewRule && (
+          {localized.isA2LOrNewRule && (
             <span className="rounded-md bg-[var(--accent-soft)] px-2 py-0.5 font-medium text-[var(--accent)]">
-              A2L / New Rule
+              {isEs ? 'A2L / Regla 2027' : 'A2L / New Rule'}
             </span>
           )}
+          <span className="inline-flex items-center gap-1 rounded-md bg-[var(--success-soft)] px-2 py-0.5 font-mono text-[11px] font-medium text-[var(--success)]">
+            <ShieldCheck className="h-3 w-3" aria-hidden="true" />
+            {localized.lastVerifiedDate}
+          </span>
         </div>
 
         <div className="flex items-center gap-1">
+          {showPtButton && (
+            <button
+              type="button"
+              onClick={() => setPtOpen(true)}
+              className="tactile-press inline-flex min-h-[44px] items-center gap-1 rounded-lg border border-[var(--border-hairline)] px-2.5 text-xs font-medium text-[var(--ink-secondary)] hover-surface"
+            >
+              <Thermometer className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>P-T</span>
+            </button>
+          )}
           {onToggleFlag && (
             <button
               type="button"
@@ -98,7 +127,7 @@ export function QuestionCard({
               }`}
             >
               <Flag className="h-4 w-4" aria-hidden="true" />
-              <span>{isFlagged ? 'Flagged' : 'Flag'}</span>
+              <span>{isFlagged ? (isEs ? 'Marcada' : 'Flagged') : isEs ? 'Marcar' : 'Flag'}</span>
             </button>
           )}
           {onToggleBookmark && (
@@ -124,14 +153,14 @@ export function QuestionCard({
       </header>
 
       <h2 className="mt-4 text-base font-semibold leading-relaxed text-[var(--ink-primary)] sm:text-lg">
-        {question.stem}
+        {localized.stem}
       </h2>
 
       <div className="mt-4 space-y-2.5" role="radiogroup" aria-label="Answer choices">
         {orderedOptions.map((option, slotIdx) => {
           const displayLetter = DISPLAY_SLOTS[slotIdx] ?? option.id;
           const isSelected = selectedOptionId === option.id;
-          const isThisCorrect = option.id === question.correctOptionId;
+          const isThisCorrect = option.id === localized.correctOptionId;
 
           let optionStyle =
             'border-[var(--border-hairline)] bg-[var(--canvas)] text-[var(--ink-primary)] hover-surface';
@@ -200,15 +229,21 @@ export function QuestionCard({
                   isCorrect ? 'text-[var(--success)]' : 'text-[var(--error)]'
                 }`}
               >
-                {isCorrect ? 'Correct answer' : 'Incorrect — review explanation below'}
+                {isCorrect
+                  ? isEs
+                    ? 'Respuesta correcta'
+                    : 'Correct answer'
+                  : isEs
+                    ? 'Incorrecto — revisa la explicación'
+                    : 'Incorrect — review explanation below'}
               </p>
               <span className="font-mono text-xs text-[var(--ink-muted)]">
-                {question.id}
+                {localized.id}
               </span>
             </div>
 
             <p className="text-sm leading-relaxed text-[var(--ink-primary)]">
-              {question.explanation}
+              {localized.explanation}
             </p>
 
             <div>
@@ -218,7 +253,11 @@ export function QuestionCard({
                 aria-expanded={rationalesOpen}
                 className="tactile-press inline-flex min-h-[44px] items-center gap-1.5 text-xs font-semibold text-[var(--accent)] hover:underline"
               >
-                <span>Why each choice is right or wrong</span>
+                <span>
+                  {isEs
+                    ? 'Por qué cada opción es correcta o incorrecta'
+                    : 'Why each choice is right or wrong'}
+                </span>
                 {rationalesOpen ? (
                   <ChevronUp className="h-4 w-4" aria-hidden="true" />
                 ) : (
@@ -230,7 +269,7 @@ export function QuestionCard({
                 <ul className="mt-2 space-y-2 border-t border-[var(--border-hairline)] pt-2.5 text-xs">
                   {orderedOptions.map((opt, idx) => {
                     const label = DISPLAY_SLOTS[idx] ?? opt.id;
-                    const optCorrect = opt.id === question.correctOptionId;
+                    const optCorrect = opt.id === localized.correctOptionId;
                     return (
                       <li key={opt.id} className="leading-relaxed">
                         <span
@@ -240,7 +279,7 @@ export function QuestionCard({
                               : 'text-[var(--ink-secondary)]'
                           }`}
                         >
-                          {label} ({optCorrect ? 'Right' : 'Wrong'}):
+                          {label} ({optCorrect ? (isEs ? 'Correcta' : 'Right') : isEs ? 'Incorrecta' : 'Wrong'}):
                         </span>
                         <span className="text-[var(--ink-secondary)]">
                           {opt.rationale}
@@ -254,12 +293,12 @@ export function QuestionCard({
 
             <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--border-hairline)] pt-2.5 text-xs">
               <a
-                href={question.sourceUrl}
+                href={localized.sourceUrl}
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex min-h-[44px] items-center gap-1 font-medium text-[var(--accent)] hover:underline"
               >
-                <span>Source: {question.sourceCitation}</span>
+                <span>{isEs ? 'Fuente' : 'Source'}: {localized.sourceCitation}</span>
                 <ExternalLink className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
               </a>
               <a
@@ -267,12 +306,14 @@ export function QuestionCard({
                 className="inline-flex min-h-[44px] items-center gap-1 text-[var(--ink-muted)] hover:text-[var(--ink-primary)]"
               >
                 <MessageSquareWarning className="h-3.5 w-3.5" aria-hidden="true" />
-                <span>Report issue</span>
+                <span>{isEs ? 'Reportar problema' : 'Report issue'}</span>
               </a>
             </div>
           </div>
         )}
       </div>
+
+      <PtChartDrawer open={ptOpen} onClose={() => setPtOpen(false)} locale={locale} />
     </article>
   );
 }

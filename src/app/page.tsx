@@ -6,26 +6,37 @@ import {
   AlertTriangle,
   ArrowRight,
   BookOpen,
+  Calendar,
   ClipboardCheck,
   Download,
+  FileCheck2,
   FileText,
+  Gauge,
   Layers,
   RotateCcw,
+  ShieldCheck,
   Upload,
   X,
 } from 'lucide-react';
 import { useApp } from '@/components/AppProvider';
 import {
+  LAST_VERIFIED,
   SECTION_DESCRIPTIONS,
   SECTION_LABELS,
 } from '@/data/regulatoryConstants';
 import { ALL_SECTIONS, computeUniversalReadiness } from '@/lib/examEngine';
+import { getMessages } from '@/lib/i18n/messages';
+import { PRESET_SECTIONS } from '@/lib/storage';
+import { computeStudyPlan } from '@/lib/studyPlanner';
+import type { ExamSection, StudyGoalPreset } from '@/types/exam';
 
 export default function HomePage() {
   const {
     hydrated,
     state,
+    locale,
     bankCounts,
+    updateStudyGoal,
     dismissBankUpdateNotice,
     exportProgress,
     importProgress,
@@ -36,13 +47,51 @@ export default function HomePage() {
   const [backupNotice, setBackupNotice] = useState<string | null>(null);
   const [confirmReset, setConfirmReset] = useState(false);
 
+  const msg = getMessages(locale);
+  const isEs = locale === 'es';
+
   const readiness = useMemo(
     () => computeUniversalReadiness(state.attempts, bankCounts),
     [state.attempts, bankCounts],
   );
 
+  const studyPlan = useMemo(
+    () =>
+      computeStudyPlan({
+        goal: state.studyGoal,
+        attempts: state.attempts,
+        mistakes: state.mistakes,
+        bankCounts,
+      }),
+    [bankCounts, state.attempts, state.mistakes, state.studyGoal],
+  );
+
   const mistakesCount = Object.keys(state.mistakes).length;
   const totalAttempts = state.attempts.length;
+
+  const handlePresetChange = (preset: StudyGoalPreset) => {
+    if (preset === 'custom') {
+      updateStudyGoal({ preset: 'custom' });
+      return;
+    }
+    updateStudyGoal({
+      preset,
+      targetSections: [...PRESET_SECTIONS[preset]],
+    });
+  };
+
+  const handleToggleTargetSection = (sec: ExamSection) => {
+    const current = state.studyGoal.targetSections;
+    const exists = current.includes(sec);
+    const next = exists
+      ? current.filter((s) => s !== sec)
+      : [...current, sec];
+    if (next.length === 0) return;
+    updateStudyGoal({
+      preset: 'custom',
+      targetSections: ALL_SECTIONS.filter((s) => next.includes(s)),
+    });
+  };
 
   const handleExport = () => {
     const json = exportProgress();
@@ -69,6 +118,15 @@ export default function HomePage() {
       e.target.value = '';
     }
   };
+
+  const planTargetHref =
+    studyPlan.recommendedAction === 'diagnostic'
+      ? '/exam?mode=diagnostic'
+      : studyPlan.recommendedAction === 'mistakes'
+        ? '/mistakes'
+        : studyPlan.recommendedAction === 'mock_exam'
+          ? `/exam?mode=${state.studyGoal.targetSections.length === 4 ? 'universal' : 'custom'}`
+          : `/study?section=${studyPlan.weakestTargetSection}`;
 
   return (
     <div className="space-y-6">
@@ -99,38 +157,44 @@ export default function HomePage() {
       <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-5 sm:p-7">
         <div className="flex flex-col justify-between gap-6 md:flex-row md:items-center">
           <div className="max-w-xl space-y-2.5">
+            <div className="inline-flex items-center gap-1.5 rounded-lg bg-[var(--success-soft)] px-2.5 py-1 text-[11px] font-semibold text-[var(--success)]">
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>
+                {msg.home.verifiedBadge} ({LAST_VERIFIED}) · A2L/A3 2027
+              </span>
+            </div>
             <h1 className="text-2xl font-bold tracking-tight text-[var(--ink-primary)] sm:text-3xl">
-              EPA Section 608 Exam Prep
+              {msg.home.heroTitle}
             </h1>
             <p className="text-sm leading-relaxed text-[var(--ink-secondary)]">
-              Drill Core, Type I, Type II, and Type III questions grounded in current 40 CFR Part 82 Subpart F regulations and 2027 A2L/A3 safety rules. No account required to start.
+              {msg.home.heroDesc}
             </p>
             <div className="flex flex-wrap items-center gap-3 pt-1">
               <Link
                 href="/exam?mode=diagnostic"
                 className="tactile-press inline-flex min-h-[46px] items-center justify-center gap-2 rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
               >
-                <span>Start Free 20-Question Diagnostic</span>
+                <span>{msg.home.startDiag}</span>
                 <ArrowRight className="h-4 w-4" aria-hidden="true" />
               </Link>
               <Link
                 href="/reference"
                 className="tactile-press inline-flex min-h-[46px] items-center justify-center rounded-xl border border-[var(--border-strong)] bg-[var(--canvas)] px-4 text-sm font-medium text-[var(--ink-primary)] hover-surface"
               >
-                Open Cheat Sheet
+                {msg.home.openCheatSheet}
               </Link>
             </div>
           </div>
 
           <div className="flex shrink-0 flex-col items-start rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-soft)] px-5 py-4 md:min-w-[220px] md:items-end">
             <span className="text-xs font-medium text-[var(--ink-muted)]">
-              Universal Readiness
+              {msg.home.universalReadiness}
             </span>
             <span className="mt-1 font-mono text-4xl font-bold tracking-tight text-[var(--ink-primary)] tabular-nums">
               {readiness.overall}%
             </span>
             <span className="mt-1 text-[11px] text-[var(--ink-muted)] md:text-right">
-              Readiness estimate — not a pass prediction
+              {msg.home.readinessNote}
             </span>
           </div>
         </div>
@@ -182,7 +246,7 @@ export default function HomePage() {
               >
                 <div className="flex items-baseline justify-between gap-2">
                   <span className="text-sm font-semibold text-[var(--ink-primary)] group-hover:text-[var(--accent)]">
-                    {SECTION_LABELS[sec]}
+                    {msg.sectionLabels[sec]}
                   </span>
                   <span className="font-mono text-sm font-bold text-[var(--ink-primary)] tabular-nums">
                     {score}%
@@ -213,6 +277,116 @@ export default function HomePage() {
         </div>
       </section>
 
+      {/* Personalized Exam Date & Retaker Planner */}
+      <section className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-5">
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2">
+            <Calendar className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+            <h2 className="text-base font-bold text-[var(--ink-primary)]">
+              {msg.home.planTitle}
+            </h2>
+          </div>
+          <span className="font-mono text-xs font-semibold text-[var(--accent)]">
+            {studyPlan.daysUntilExam !== null
+              ? studyPlan.daysUntilExam === 0
+                ? msg.home.examToday
+                : `${studyPlan.daysUntilExam} ${msg.home.daysLeft}`
+              : `${studyPlan.dailyQuestionTarget} ${msg.home.questionsPerDay}`}
+          </span>
+        </div>
+
+        <div className="mt-3 grid grid-cols-1 gap-4 md:grid-cols-2">
+          <div>
+            <p className="text-xs font-medium text-[var(--ink-secondary)]">
+              {msg.home.targetCert}
+            </p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {(
+                [
+                  { id: 'universal', label: 'Universal' },
+                  { id: 'core_type1', label: 'Core + I' },
+                  { id: 'core_type2', label: 'Core + II' },
+                  { id: 'core_type3', label: 'Core + III' },
+                  { id: 'custom', label: isEs ? 'Retoma' : 'Retake / Custom' },
+                ] as const
+              ).map((p) => (
+                <button
+                  key={p.id}
+                  type="button"
+                  onClick={() => handlePresetChange(p.id)}
+                  className={`min-h-[38px] rounded-lg px-2.5 text-xs font-semibold ${
+                    state.studyGoal.preset === p.id
+                      ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                      : 'border border-[var(--border-hairline)] bg-[var(--canvas)] text-[var(--ink-secondary)] hover-surface'
+                  }`}
+                >
+                  {p.label}
+                </button>
+              ))}
+            </div>
+            {state.studyGoal.preset === 'custom' && (
+              <div className="mt-2 flex flex-wrap gap-1.5">
+                {ALL_SECTIONS.map((sec) => {
+                  const active = state.studyGoal.targetSections.includes(sec);
+                  return (
+                    <button
+                      key={sec}
+                      type="button"
+                      onClick={() => handleToggleTargetSection(sec)}
+                      className={`min-h-[34px] rounded-md px-2.5 text-[11px] font-semibold ${
+                        active
+                          ? 'bg-[var(--accent-soft)] text-[var(--accent)]'
+                          : 'border border-[var(--border-hairline)] text-[var(--ink-muted)]'
+                      }`}
+                    >
+                      {SECTION_LABELS[sec]}
+                    </button>
+                  );
+                })}
+              </div>
+            )}
+          </div>
+
+          <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-end">
+            <div>
+              <label
+                htmlFor="home-exam-date"
+                className="block text-xs font-medium text-[var(--ink-secondary)]"
+              >
+                {msg.home.examDate}
+              </label>
+              <input
+                id="home-exam-date"
+                type="date"
+                value={state.studyGoal.examDateIso ?? ''}
+                onChange={(e) =>
+                  updateStudyGoal({
+                    examDateIso: e.target.value ? e.target.value : null,
+                  })
+                }
+                className="mt-1.5 min-h-[40px] rounded-lg border border-[var(--border-strong)] bg-[var(--canvas)] px-3 text-xs text-[var(--ink-primary)]"
+              />
+            </div>
+
+            <div className="flex items-center gap-3">
+              <div className="text-right text-xs">
+                <p className="text-[var(--ink-muted)]">{msg.home.dailyTarget}</p>
+                <p className="font-mono font-bold text-[var(--ink-primary)]">
+                  {studyPlan.dailyQuestionTarget} {msg.home.questionsPerDay}
+                </p>
+              </div>
+              <Link
+                href={planTargetHref}
+                className="tactile-press inline-flex min-h-[42px] items-center gap-1.5 rounded-xl bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-ink)] hover:bg-[var(--accent-hover)]"
+              >
+                <span>{msg.home.startTargeted}</span>
+                <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+              </Link>
+            </div>
+          </div>
+        </div>
+      </section>
+
       {/* Primary navigation tiles */}
       <section aria-label="Study and exam modes" className="grid grid-cols-1 gap-3 sm:grid-cols-2">
         <Link
@@ -225,10 +399,30 @@ export default function HomePage() {
             </span>
             <div>
               <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
-                Study by Section
+                {msg.home.studyBySection}
               </h2>
               <p className="text-xs text-[var(--ink-secondary)]">
-                Instant feedback, option rationales &amp; eCFR citations
+                {msg.home.studyBySectionDesc}
+              </p>
+            </div>
+          </div>
+          <ArrowRight className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" aria-hidden="true" />
+        </Link>
+
+        <Link
+          href="/drills"
+          className="tactile-press flex min-h-[76px] items-center justify-between gap-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-4 hover-surface"
+        >
+          <div className="flex items-center gap-3.5">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--accent-soft)] text-[var(--accent)]">
+              <Gauge className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
+                {msg.home.interactiveDrills}
+              </h2>
+              <p className="text-xs text-[var(--ink-secondary)]">
+                {msg.home.interactiveDrillsDesc}
               </p>
             </div>
           </div>
@@ -245,10 +439,10 @@ export default function HomePage() {
             </span>
             <div>
               <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
-                Mock Exam Simulator
+                {msg.home.mockExam}
               </h2>
               <p className="text-xs text-[var(--ink-secondary)]">
-                20-Q Diagnostic (free), 25-Q Section &amp; 100-Q Universal
+                {msg.home.mockExamDesc}
               </p>
             </div>
           </div>
@@ -266,14 +460,14 @@ export default function HomePage() {
             <div>
               <div className="flex items-center gap-2">
                 <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
-                  Mistakes Deck
+                  {msg.home.mistakesDeck}
                 </h2>
                 <span className="rounded-full bg-[var(--surface-soft)] px-2 py-0.5 font-mono text-xs font-semibold text-[var(--ink-primary)] tabular-nums">
                   {mistakesCount}
                 </span>
               </div>
               <p className="text-xs text-[var(--ink-secondary)]">
-                Clear items by answering right across 2 separate sessions
+                {msg.home.mistakesDeckDesc}
               </p>
             </div>
           </div>
@@ -290,10 +484,30 @@ export default function HomePage() {
             </span>
             <div>
               <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
-                HVAC Cheat Sheet
+                {msg.home.cheatSheet}
               </h2>
               <p className="text-xs text-[var(--ink-secondary)]">
-                Pressure classes, Table 1 vacuums, dual leak rules (Free)
+                {msg.home.cheatSheetDesc}
+              </p>
+            </div>
+          </div>
+          <ArrowRight className="h-4 w-4 shrink-0 text-[var(--ink-muted)]" aria-hidden="true" />
+        </Link>
+
+        <Link
+          href="/reports"
+          className="tactile-press flex min-h-[76px] items-center justify-between gap-4 rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-4 hover-surface"
+        >
+          <div className="flex items-center gap-3.5">
+            <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-[var(--surface-soft)] text-[var(--ink-primary)]">
+              <FileCheck2 className="h-5 w-5" aria-hidden="true" />
+            </span>
+            <div>
+              <h2 className="text-sm font-semibold text-[var(--ink-primary)]">
+                {msg.home.reportsAndTeam}
+              </h2>
+              <p className="text-xs text-[var(--ink-secondary)]">
+                {msg.home.reportsAndTeamDesc}
               </p>
             </div>
           </div>
@@ -307,7 +521,7 @@ export default function HomePage() {
           Device Progress Backup &amp; Reset
         </summary>
         <p className="mt-2 text-xs text-[var(--ink-secondary)]">
-          Your attempts, mistakes deck, and bookmarks stay only on this browser. Export a JSON file anytime to move progress to another device (Pro status must be restored separately with your checkout email).
+          Your attempts, mistakes deck, and bookmarks stay on this browser (and sync automatically if signed in). Export a JSON file anytime to move progress manually.
         </p>
 
         {backupNotice && (

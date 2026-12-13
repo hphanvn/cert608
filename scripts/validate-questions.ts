@@ -1,11 +1,16 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { ALLOWED_PENALTY_AMOUNTS } from '../src/data/regulatoryConstants';
-import { checkShuffleSafety, QuestionListSchema } from '../src/lib/questionSchema';
+import {
+  checkShuffleSafety,
+  QuestionListSchema,
+  QuestionTranslationMapSchema,
+} from '../src/lib/questionSchema';
 import type { ExamSection, OptionId, Question } from '../src/types/exam';
 
 const SECTIONS: ExamSection[] = ['core', 'type1', 'type2', 'type3'];
 const QUESTIONS_DIR = path.resolve(process.cwd(), 'src/data/questions');
+const ES_QUESTIONS_DIR = path.resolve(process.cwd(), 'src/data/questions/es');
 
 const STOPWORDS = new Set([
   'a',
@@ -286,6 +291,93 @@ function main() {
     }
   }
 
+  // Validate Spanish translations (must match English IDs & pass shuffle/regulatory linters)
+  let totalEsTranslations = 0;
+  for (const section of SECTIONS) {
+    const esPath = path.join(ES_QUESTIONS_DIR, `${section}.json`);
+    if (!fs.existsSync(esPath)) {
+      warnings.push(`Missing Spanish translation file: ${esPath}`);
+      continue;
+    }
+
+    let rawEs: unknown;
+    try {
+      rawEs = JSON.parse(fs.readFileSync(esPath, 'utf-8'));
+    } catch (err) {
+      errors.push(
+        `Invalid JSON in es/${section}.json: ${err instanceof Error ? err.message : String(err)}`,
+      );
+      continue;
+    }
+
+    const parsedEs = QuestionTranslationMapSchema.safeParse(rawEs);
+    if (!parsedEs.success) {
+      for (const issue of parsedEs.error.issues) {
+        errors.push(
+          `es/${section}.json [${issue.path.join('.')}]: ${issue.message}`,
+        );
+      }
+      continue;
+    }
+
+    const esMap = parsedEs.data;
+    for (const [qId, tr] of Object.entries(esMap)) {
+      totalEsTranslations += 1;
+      if (!seenIds.has(qId)) {
+        errors.push(`es/${section}.json: unknown question id "${qId}"`);
+      }
+      if (!qId.startsWith(`${section}-`)) {
+        errors.push(
+          `es/${section}.json: translation "${qId}" does not belong to section "${section}"`,
+        );
+      }
+
+      const syntheticForLint = {
+        id: `${qId}-es`,
+        stem: tr.stem,
+        explanation: tr.explanation,
+        options: (['A', 'B', 'C', 'D'] as const).map((id) => ({
+          id,
+          text: tr.options[id].text,
+          rationale: tr.options[id].rationale,
+        })) as Question['options'],
+      };
+
+      for (const msg of checkShuffleSafety(syntheticForLint)) {
+        errors.push(msg);
+      }
+
+      const esTexts = [
+        tr.stem,
+        tr.explanation,
+        tr.topic,
+        ...(['A', 'B', 'C', 'D'] as const).flatMap((id) => [
+          tr.options[id].text,
+          tr.options[id].rationale,
+        ]),
+      ];
+
+      for (const text of esTexts) {
+        for (const dollarMatch of text.matchAll(DOLLAR_AMOUNT_RE)) {
+          const normalized = dollarMatch[0].replace(/\s+/g, '');
+          if (!ALLOWED_PENALTY_SET.has(normalized)) {
+            errors.push(
+              `${qId} (es): Disallowed dollar amount "${dollarMatch[0]}"`,
+            );
+          }
+        }
+        for (const leakHit of checkSupersededLeakRateProximity(text)) {
+          errors.push(`${qId} (es): ${leakHit}`);
+        }
+        for (const term of BANNED_TERMS) {
+          if (term.regex.test(text)) {
+            errors.push(`${qId} (es): Banned term "${term.label}" found in text`);
+          }
+        }
+      }
+    }
+  }
+
   // Summary printout
   console.log('\n=== Cert608 Question Bank Validation Summary ===');
   for (const section of SECTIONS) {
@@ -309,7 +401,7 @@ function main() {
       `${section.padEnd(6)} | total=${String(qs.length).padStart(3)} | free=${freeCount} | exam=${examCount} field=${fieldCount} | a2l/new=${a2lCount} | diff(F/E/T)=${diffMix.foundational}/${diffMix.exam}/${diffMix.tricky} | letters(A/B/C/D)=${letters.A}/${letters.B}/${letters.C}/${letters.D}`,
     );
   }
-  console.log(`Total questions: ${allQuestions.length}`);
+  console.log(`Total questions: ${allQuestions.length} (ES translations: ${totalEsTranslations})`);
 
   if (warnings.length > 0) {
     console.warn(`\nWarnings (${warnings.length}):`);

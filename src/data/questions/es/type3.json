@@ -1,0 +1,232 @@
+{
+  "type3-001": {
+    "topic": "Estándar de evacuación de baja presión",
+    "stem": "¿A qué nivel de evacuación debe evacuarse un chiller centrífugo de baja presión con R-123 antes de abrirlo para una reparación mayor, usando equipo de recuperación fabricado en 2020?",
+    "explanation": "La Tabla 1 de 40 CFR § 82.156 fija el nivel de evacuación para todos los equipos de baja presión en 25 mm Hg absolutos (aproximadamente 28.9 pulgadas de Hg de vacío bajo la presión atmosférica estándar), sin importar la fecha de fabricación del equipo de recuperación.",
+    "options": {
+      "A": {
+        "text": "10 pulgadas de Hg de vacío",
+        "rationale": "10 pulgadas de Hg respecto a 29.9 in Hg es una meta de la Tabla 1 para equipos de presión media y alta, no para chillers de baja presión."
+      },
+      "B": {
+        "text": "15 pulgadas de Hg de vacío",
+        "rationale": "15 pulgadas de Hg de vacío aplica a sistemas de presión media ≥ 200 libras, mientras que los chillers de baja presión exigen vacío profundo en mm Hg absolutos."
+      },
+      "C": {
+        "text": "25 mm Hg absolutos",
+        "rationale": "La Tabla 1 de 40 CFR § 82.156 exige evacuar equipos de baja presión a 25 mm Hg absolutos sin importar si la máquina de recuperación se fabricó antes o después del 15 de nov. de 1993."
+      },
+      "D": {
+        "text": "0 psig",
+        "rationale": "0 psig aplica únicamente como tope al evacuar componentes con fuga que no pueden sostener un vacío mayor sin contaminar la carga."
+      }
+    }
+  },
+  "type3-002": {
+    "topic": "Presión de prueba de fugas en chillers",
+    "stem": "Al presurizar un chiller centrífugo de baja presión con nitrógeno seco para probar fugas en el recipiente, ¿cuál es el límite máximo de presión y por qué no debe superarse?",
+    "explanation": "Las carcasas de chillers de baja presión operan mayormente bajo vacío y se protegen contra sobrepresión con un disco de ruptura tarado cerca de 15 psig. Las pruebas de fuga con nitrógeno seco regulado (nunca aire comprimido ni oxígeno) deben mantenerse en 10 psig o menos para no reventar el disco.",
+    "options": {
+      "A": {
+        "text": "No superar 10 psig porque el disco de ruptura suele estar calibrado para estallar alrededor de 15 psig",
+        "rationale": "La práctica estándar Tipo III limita las pruebas de fuga presurizadas en chillers de baja presión a 10 psig para no activar el disco de ruptura de ~15 psig."
+      },
+      "B": {
+        "text": "Presurizar a 45 psia porque § 82.152 clasifica baja presión hasta 45 psia",
+        "rationale": "Presurizar a 45 psia (unos 30 psig) rompería el disco de alivio de 15 psig y liberaría nitrógeno y refrigerante."
+      },
+      "C": {
+        "text": "Presurizar con aire comprimido de taller hasta 25 psig para igualar especificaciones del condensador de alta",
+        "rationale": "Nunca introduzca aire comprimido ni oxígeno en un chiller (riesgo de explosión y humedad), y 25 psig supera el disco de ruptura."
+      },
+      "D": {
+        "text": "Limitar la presión de nitrógeno a 150 psig usando un regulador de dos etapas",
+        "rationale": "150 psig es una presión extrema apta para componentes de alta presión, no para carcasas de chillers de baja presión."
+      }
+    }
+  },
+  "type3-003": {
+    "topic": "Recarga de chillers de baja presión",
+    "stem": "Después de reparar y evacuar un chiller de R-123, ¿por qué debe el técnico introducir vapor de refrigerante antes de agregar refrigerante líquido?",
+    "explanation": "Cargar refrigerante líquido en un chiller profundamente evacuado provoca una evaporación violenta a temperaturas bajo cero, congelando el agua estancada o helada en los tubos y pudiendo agrietarlos. Cargue vapor primero hasta que la temperatura de saturación supere los 32°F (típicamente ~36°F) antes de introducir líquido.",
+    "options": {
+      "A": {
+        "text": "Para mantener asentado el disco de ruptura durante el arranque inicial",
+        "rationale": "Agregar vapor evita el congelamiento dentro de los tubos de agua del intercambiador, no controla el asiento del disco de ruptura."
+      },
+      "B": {
+        "text": "Para elevar la presión de saturación por encima del punto de congelación del agua de modo que la evaporación instantánea del líquido no congele el agua dentro de los tubos",
+        "rationale": "Cargar líquido directo en un vacío profundo provoca ebullición instantánea bajo 32°F, arriesgando agrietar los tubos del evaporador/condensador por expansión de hielo."
+      },
+      "C": {
+        "text": "Porque el R-123 no puede entrar al evaporador como líquido por debajo de 104°F",
+        "rationale": "El R-123 entra como líquido una vez que la presión sube con seguridad sobre el punto de congelación; el riesgo real es la evaporación súbita bajo vacío profundo."
+      },
+      "D": {
+        "text": "Para disolver el gas nitrógeno atrapado dentro del cárter del compresor",
+        "rationale": "Todo el nitrógeno debe evacuarse antes de cargar; no se agrega vapor para disolver gases no condensables."
+      }
+    }
+  },
+  "type3-004": {
+    "topic": "Circulación de agua durante recuperación y evacuación",
+    "stem": "¿Qué precaución debe tomarse con los sistemas de agua helada y agua de condensador mientras se recupera refrigerante de un chiller de baja presión?",
+    "explanation": "Durante la recuperación en un chiller de baja presión, la caída de presión puede enfriar la saturación del refrigerante muy por debajo de 32°F. Mantener el agua circulando por los barriles del evaporador y condensador —o drenarlos— protege los tubos contra daños por congelamiento.",
+    "options": {
+      "A": {
+        "text": "Apagar todas las bombas de agua de inmediato para que el agua retenga el frío en los barriles",
+        "rationale": "Detener las bombas con agua dentro de los tubos aumenta el riesgo de congelamiento al caer la presión durante la recuperación."
+      },
+      "B": {
+        "text": "Circular agua continuamente por los tubos (o drenar los lados de agua) para evitar el congelamiento de los tubos",
+        "rationale": "Al bajar la presión durante la recuperación, el refrigerante en ebullición absorbe calor rápido; circular agua (o drenar los barriles) impide que el agua se congele y rompa los tubos."
+      },
+      "C": {
+        "text": "Inyectar etilenglicol directamente en el tambor de purga de refrigerante",
+        "rationale": "El glicol pertenece a los lazos hidrónicos de agua cuando se especifica, nunca dentro del circuito refrigerante ni del tanque de purga."
+      },
+      "D": {
+        "text": "Dejar cerradas las válvulas de agua del condensador hasta que el vacío alcance 25 mm Hg absolutos",
+        "rationale": "Las válvulas cerradas atrapan agua estancada en los tubos durante el vacío, arriesgando daños por hielo."
+      }
+    }
+  },
+  "type3-005": {
+    "topic": "Secuencia de recuperación en baja presión",
+    "stem": "¿Cuál es la secuencia adecuada para recuperar refrigerante de un chiller centrífugo de R-123, y cómo condensa la máquina de recuperación el vapor de baja presión?",
+    "explanation": "La recuperación Tipo III inicia con la extracción de líquido (por gravedad o bombeo) antes de cambiar a recuperación de vapor. Como el volumen de vapor del chiller es grande a presiones subatmosféricas, las máquinas certificadas Tipo III usan condensadores enfriados por agua para condensar el vapor eficientemente.",
+    "options": {
+      "A": {
+        "text": "Recuperar vapor primero por 4 horas y luego bombear líquido con una unidad automotriz enfriada por aire",
+        "rationale": "El líquido debe retirarse primero para reducir el tiempo total, y las unidades de baja presión usan típicamente condensadores enfriados por agua."
+      },
+      "B": {
+        "text": "Liberar el vapor restante después de drenar líquido por gravedad a un tambor abierto",
+        "rationale": "Liberar vapor de R-123 es ilegal y transferirlo a un tambor sin sellar incumple la contención y las metas de evacuación de la EPA."
+      },
+      "C": {
+        "text": "Recuperar líquido primero y luego recuperar vapor usando una máquina con condensador de recuperación enfriado por agua",
+        "rationale": "Drenar o bombear líquido primero retira la mayor parte de la carga rápido; el vapor restante se lleva hasta 25 mm Hg absolutos con una unidad Tipo III enfriada por agua."
+      },
+      "D": {
+        "text": "Hacer funcionar el compresor centrífugo del propio chiller bajo vacío para empujar vapor al tambor",
+        "rationale": "Operar el motor hermético o abierto de un chiller bajo vacío profundo arriesga quemar los devanados por falta de enfriamiento y riesgo de arco eléctrico."
+      }
+    }
+  },
+  "type3-006": {
+    "topic": "Unidades de purga e infiltración de aire",
+    "stem": "¿Por qué los chillers de baja presión requieren unidades de purga de alta eficiencia, y qué provoca que aire y humedad entren en estos sistemas?",
+    "explanation": "Los chillers de baja presión operan debajo de la presión atmosférica en el lado de baja (y a veces en todo el equipo en reposo), succionando aire y humedad por pequeñas fugas en sellos o empaques. Las unidades de purga separan y expulsan gases no condensables desde la parte superior del condensador con pérdida mínima de refrigerante.",
+    "options": {
+      "A": {
+        "text": "Porque las unidades de purga elevan la presión del evaporador sobre 170 psia para igualar la eficiencia del R-22",
+        "rationale": "Las unidades de purga retiran gases no condensables para restaurar la transferencia de calor en el condensador, no para convertir el chiller en un sistema de alta presión."
+      },
+      "B": {
+        "text": "Porque los refrigerantes de baja presión generan oxígeno químicamente al comprimirse",
+        "rationale": "Los refrigerantes no generan oxígeno químicamente; los no condensables entran a través de fugas bajo vacío."
+      },
+      "C": {
+        "text": "Porque el evaporador opera en vacío (bajo presión atmosférica) normalmente, permitiendo que aire y vapor de agua se filtren hacia adentro por las uniones",
+        "rationale": "Las presiones subatmosféricas succionan aire ambiente y humedad por sellos, juntas tóricas y empaques; la unidad de purga expulsa los no condensables y devuelve el refrigerante condensado."
+      },
+      "D": {
+        "text": "Porque la EPA exige purgar gas refrigerante cada 30 días para verificar tasas de fuga",
+        "rationale": "El funcionamiento frecuente de la unidad de purga en realidad señala fugas excesivas de vacío que deben inspeccionarse y repararse, nunca una liberación deliberada."
+      }
+    }
+  },
+  "type3-007": {
+    "topic": "Ejemplos de refrigerantes de baja presión en § 82.152",
+    "stem": "¿Qué grupo contiene refrigerantes nombrados explícitamente en 40 CFR § 82.152 como ejemplos de equipos de baja presión (presión de saturación líquida menor a 45 psia a 104°F)?",
+    "explanation": "Bajo 40 CFR § 82.152, los equipos de baja presión usan refrigerantes con presión de saturación líquida inferior a 45 psia a 104°F, nombrando como ejemplos a R-11, R-123, R-113 y R-245fa.",
+    "options": {
+      "A": {
+        "text": "R-12, R-134a y R-500",
+        "rationale": "R-12, R-134a y R-500 son ejemplos explícitos de presión media (45–170 psia a 104°F) en § 82.152."
+      },
+      "B": {
+        "text": "R-11, R-123, R-113 y R-245fa",
+        "rationale": "40 CFR § 82.152 nombra explícitamente R-11, R-123, R-113 y R-245fa como ejemplos de equipos de baja presión (< 45 psia a 104°F)."
+      },
+      "C": {
+        "text": "R-22, R-407C y R-410A",
+        "rationale": "R-22, R-407C y R-410A son ejemplos de alta presión (170–355 psia a 104°F) cubiertos por Tipo II."
+      },
+      "D": {
+        "text": "R-13, R-23 y R-508B",
+        "rationale": "R-13, R-23 y R-508B son ejemplos de muy alta presión (> 355 psia o temp. crítica < 104°F) cubiertos por Tipo II."
+      }
+    }
+  },
+  "type3-008": {
+    "topic": "Prueba hidrostática y fugas en tubos del chiller",
+    "stem": "Si un chiller de baja presión muestra operación frecuente de la unidad de purga y aparecen gotas de agua en el cárter de aceite, ¿qué método de prueba ayuda a confirmar un tubo del evaporador o condensador con fuga?",
+    "explanation": "La descarga frecuente de purga y el aceite lechoso o con agua apuntan a fugas en tubos de las cajas de agua o intrusión por sello de eje. Drenar las cajas de agua e inspeccionar las placas tubulares manteniendo la carcasa presurizada con nitrógeno a 10 psig o menos localiza tubos con fuga con seguridad.",
+    "options": {
+      "A": {
+        "text": "Agregar R-410A líquido en el cárter de aceite para subir la presión a 120 psig",
+        "rationale": "Agregar R-410A de alta presión reventaría el disco de ruptura de 15 psig y mezclaría refrigerantes ilegalmente."
+      },
+      "B": {
+        "text": "Presurizar las cajas de agua con oxígeno a 80 psig y observar las mirillas de aceite",
+        "rationale": "Presurizar cualquier equipo de refrigeración con oxígeno crea un peligro inmediato de combustión y explosión."
+      },
+      "C": {
+        "text": "Anular la unidad de purga permanentemente para que la humedad se congele sin daño en el tambor de purga",
+        "rationale": "Permitir la acumulación de agua acidifica el aceite, corroe los cojinetes y daña el compresor."
+      },
+      "D": {
+        "text": "Ejecutar una prueba hidrostática de tubos de agua o inspeccionar dentro de las cajas de agua abiertas con espuma jabonosa / detector mientras la carcasa se presuriza con nitrógeno debajo de 10 psig",
+        "rationale": "El agua en el aceite indica un tubo dañado; inspeccionar las placas tubulares con presión regulada de nitrógeno en carcasa (< 10 psig) o prueba hidrostática localiza tubos con fuga."
+      }
+    }
+  },
+  "type3-009": {
+    "topic": "Tubería de descarga del disco de ruptura",
+    "stem": "Bajo las normas de seguridad de cuartos de máquinas (ASHRAE 15) evaluadas en Tipo III, ¿hacia dónde debe ventilar la línea de alivio del disco de ruptura de un chiller de baja presión, y qué sensores protegen cuartos que usan R-123?",
+    "explanation": "Los discos de ruptura en chillers deben entubarse al exterior conforme a ASHRAE 15 y códigos locales para que una descarga de emergencia nunca llene el cuarto de máquinas. Como el R-123 es ASHRAE B1 (mayor toxicidad), las salas requieren un detector específico de R-123 y ventilación de extracción.",
+    "options": {
+      "A": {
+        "text": "Descargar al exterior hacia un lugar seguro; el cuarto de máquinas necesita monitor/alarma de refrigerante R-123 y sistema de ventilación",
+        "rationale": "ASHRAE 15 exige que la tubería de alivio de discos de ruptura ventile al exterior lejos de tomas de aire y ocupantes, junto con detectores específicos (para R-123 clase B1) y ventilación mecánica."
+      },
+      "B": {
+        "text": "Descargar directamente sobre el tablero de arranque del chiller para que los operadores escuchen el estallido",
+        "rationale": "Liberar refrigerante masivamente dentro del cuarto expone a los ocupantes a concentraciones tóxicas o asfixiantes."
+      },
+      "C": {
+        "text": "Tapar la salida del disco de ruptura durante paros estacionales para evitar humedad",
+        "rationale": "Tapar un dispositivo de alivio de presión anula la protección vital contra sobrepresión y crea riesgo de ruptura del recipiente."
+      },
+      "D": {
+        "text": "Solo se necesita un medidor de agotamiento de oxígeno porque el R-123 es clase A1 no tóxico",
+        "rationale": "El R-123 se clasifica como B1 (mayor toxicidad, no inflamable), requiriendo un detector específico sensible a su bajo límite de exposición."
+      }
+    }
+  },
+  "type3-010": {
+    "topic": "Conocimiento de nuevos HFO de baja presión y A2L",
+    "stem": "A medida que las instalaciones reemplazan los chillers de HCFC-123 por alternativas HFO más nuevas de baja presión como R-1233zd(E) (A1) o R-514A (B1), junto con estándares modernos de seguridad A2L en cuartos de máquinas, ¿qué regla SIGUE rigiendo el manejo y la evacuación?",
+    "explanation": "Los sustitutos HFO modernos de baja presión como R-1233zd(E) y R-514A reemplazan al R-123 en chillers centrífugos nuevos, pero siguen siendo sustitutos no exentos bajo 40 CFR Parte 82 Subparte F. Los técnicos deben contar con certificación Tipo III, nunca liberar refrigerante, respetar ASHRAE 15 y evacuar a 25 mm Hg absolutos.",
+    "options": {
+      "A": {
+        "text": "Cambiar a chillers HFO permite que plomeros no certificados abran líneas de refrigerante sin supervisión",
+        "rationale": "Abrir circuitos que contienen sustitutos no exentos requiere certificación de técnico EPA Sección 608."
+      },
+      "B": {
+        "text": "Los chillers HFO de bajo GWP pueden liberarse abiertamente durante el cepillado de tubos del condensador",
+        "rationale": "A diferencia del CO2 o amoníaco en exenciones específicas, los refrigerantes HFO y mezclas no exentas están cubiertos por la prohibición de liberación de la Sección 608(c)."
+      },
+      "C": {
+        "text": "El R-514A lleva clasificación A2L por lo que se pueden omitir alarmas de toxicidad ASHRAE 15 en el cuarto de máquinas",
+        "rationale": "El R-514A se clasifica como B1 (mayor toxicidad, no inflamable), requiriendo monitoreo y ventilación ASHRAE 15."
+      },
+      "D": {
+        "text": "Los sustitutos HFO no exentos siguen sujetos a la prohibición de liberación de la Sección 608, certificación de técnicos y evacuación de baja presión a 25 mm Hg absolutos",
+        "rationale": "Los sustitutos HFO no exentos de bajo GWP no están exentos de la Sección 608: se requiere certificación Tipo III, cero liberación y evacuación a 25 mm Hg absolutos antes de abrir."
+      }
+    }
+  }
+}

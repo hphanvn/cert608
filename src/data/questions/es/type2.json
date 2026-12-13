@@ -1,0 +1,232 @@
+{
+  "type2-001": {
+    "topic": "Clasificaciones de presión a 104°F",
+    "stem": "Según las definiciones de 40 CFR § 82.152, ¿qué refrigerante listado como ejemplo en la regulación clasifica a un equipo como de alta presión a 104°F?",
+    "explanation": "40 CFR § 82.152 define un equipo de alta presión como aquel que usa un refrigerante con presión de saturación líquida entre 170 y 355 psia a 104°F. Los ejemplos regulatorios explícitos incluyen R-22, R-407A, R-407C, R-410A y R-502.",
+    "options": {
+      "A": {
+        "text": "R-134a",
+        "rationale": "A 104°F, el R-134a tiene una presión de saturación líquida entre 45 y 170 psia y es un ejemplo de presión media en § 82.152."
+      },
+      "B": {
+        "text": "R-410A",
+        "rationale": "40 CFR § 82.152 enumera R-22, R-407A, R-407C, R-410A y R-502 como refrigerantes de alta presión (170 a 355 psia a 104°F)."
+      },
+      "C": {
+        "text": "R-508B",
+        "rationale": "El R-508B tiene temperatura crítica inferior a 104°F / presión superior a 355 psia y es un ejemplo de muy alta presión en § 82.152."
+      },
+      "D": {
+        "text": "R-123",
+        "rationale": "El R-123 tiene una presión de saturación líquida inferior a 45 psia a 104°F y se clasifica como refrigerante de baja presión."
+      }
+    }
+  },
+  "type2-002": {
+    "topic": "Niveles de evacuación de la Tabla 1",
+    "stem": "Usando equipo de recuperación certificado fabricado en 2022, ¿a qué nivel mínimo de vacío debe evacuar un técnico un rack de supermercado con 250 libras de R-407C antes de una reparación mayor?",
+    "explanation": "El R-407C es un refrigerante de alta presión y 250 lb cumple el nivel ≥ 200 lb. Con equipo moderno de recuperación fabricado el 15 de noviembre de 1993 o después, la Tabla 1 de 40 CFR § 82.156 exige evacuar a 10 in Hg de vacío antes de abrir el circuito.",
+    "options": {
+      "A": {
+        "text": "0 pulgadas de Hg de vacío",
+        "rationale": "0 pulgadas de Hg aplica a equipos de alta presión con menos de 200 libras, no a un sistema de alta presión de 250 libras."
+      },
+      "B": {
+        "text": "4 pulgadas de Hg de vacío",
+        "rationale": "4 pulgadas de Hg aplica a equipos de alta presión ≥ 200 libras solo cuando se usa equipo de recuperación fabricado antes del 15 de noviembre de 1993."
+      },
+      "C": {
+        "text": "10 pulgadas de Hg de vacío",
+        "rationale": "Según la Tabla 1 de 40 CFR § 82.156, los equipos de alta presión con 200 libras o más requieren 10 pulgadas de Hg de vacío con equipo fabricado el 15 de noviembre de 1993 o después."
+      },
+      "D": {
+        "text": "15 pulgadas de Hg de vacío",
+        "rationale": "15 pulgadas de Hg de vacío es la meta de la Tabla 1 para equipos de presión media con 200 libras o más (con equipo fabricado a partir del 15 de noviembre de 1993)."
+      }
+    }
+  },
+  "type2-003": {
+    "topic": "Evacuación de presión media en Tabla 1",
+    "stem": "Un equipo de almacén refrigerado contiene 300 libras de R-134a. Usando equipo de recuperación moderno fabricado después de 1993, ¿qué nivel de vacío se requiere antes de abrir el sistema para reemplazar el condensador?",
+    "explanation": "El R-134a pertenece a la categoría de presión media (45–170 psia a 104°F). Bajo la Tabla 1 de 40 CFR § 82.156, los sistemas de presión media con 200 lb o más requieren 15 in Hg de vacío cuando se evacúan con equipo fabricado el 15 de noviembre de 1993 o después.",
+    "options": {
+      "A": {
+        "text": "15 pulgadas de Hg de vacío",
+        "rationale": "El R-134a es de presión media con 300 lb (≥ 200 lb), por lo que la Tabla 1 exige 15 pulgadas de Hg de vacío para equipo de recuperación fabricado desde el 15 de noviembre de 1993."
+      },
+      "B": {
+        "text": "10 pulgadas de Hg de vacío",
+        "rationale": "10 pulgadas de Hg aplica a equipos de presión media menores de 200 libras o equipos de alta presión ≥ 200 libras."
+      },
+      "C": {
+        "text": "4 pulgadas de Hg de vacío",
+        "rationale": "4 pulgadas de Hg aplica a sistemas de presión media únicamente cuando se usan máquinas de recuperación fabricadas antes del 15 de noviembre de 1993."
+      },
+      "D": {
+        "text": "25 mm Hg absolutos",
+        "rationale": "25 mm Hg absolutos aplica exclusivamente a equipos de baja presión como los chillers de R-123."
+      }
+    }
+  },
+  "type2-004": {
+    "topic": "Tasas de fuga de reparación ODS Sección 608",
+    "stem": "Bajo 40 CFR § 82.157, un circuito de vitrina de supermercado con R-22 y una carga total de 120 libras activa la reparación obligatoria de fugas si su tasa anual calculada supera qué umbral?",
+    "explanation": "Bajo 40 CFR § 82.157, los equipos con ≥ 50 lb de ODS Clase I o II deben reparar fugas cuando la pérdida anual supera 10% (enfriamiento de confort y otros), 20% (refrigeración comercial) o 30% (refrigeración de procesos industriales).",
+    "options": {
+      "A": {
+        "text": "10 por ciento por año",
+        "rationale": "El 10 por ciento es el umbral anual de la Sección 608 para equipos de enfriamiento de confort, no para refrigeración comercial."
+      },
+      "B": {
+        "text": "20 por ciento por año",
+        "rationale": "40 CFR § 82.157 fija un umbral anual del 20 por ciento para equipos de refrigeración comercial con 50 libras o más de ODS."
+      },
+      "C": {
+        "text": "30 por ciento por año",
+        "rationale": "El 30 por ciento es el umbral para refrigeración de procesos industriales (IPR), mientras que las vitrinas minoristas son refrigeración comercial."
+      },
+      "D": {
+        "text": "50 por ciento por año",
+        "rationale": "50 es el umbral en libras de aplicabilidad para equipos ODS bajo § 82.157, no un porcentaje de tasa anual."
+      }
+    }
+  },
+  "type2-005": {
+    "topic": "Reporte de fugadores crónicos Sección 608",
+    "stem": "Un chiller de oficina con R-22 y carga total de 400 libras pierde y requiere agregar 520 libras de refrigerante en un solo año calendario. ¿Qué obligación especial de reporte ante la EPA se activa bajo 40 CFR § 82.157?",
+    "explanation": "Cuando cualquier equipo cubierto por 40 CFR § 82.157 fuga el 125 por ciento o más de su carga total dentro de un año calendario, el propietario u operador debe enviar un informe de fugador crónico a la EPA a más tardar el 1 de marzo del año siguiente describiendo los esfuerzos para localizar y reparar fugas.",
+    "options": {
+      "A": {
+        "text": "Reportar solo si el chiller supera las 1,500 libras de carga total",
+        "rationale": "El reporte de fugador crónico bajo § 82.157 aplica a equipos cubiertos ≥ 50 libras, no solo a sistemas ≥ 1,500 libras."
+      },
+      "B": {
+        "text": "Como las recargas quedaron debajo del 200 por ciento, solo se necesita el registro de tres años del ingeniero del edificio",
+        "rationale": "El umbral de fugador crónico en § 82.157(j) es del 125 por ciento de la carga total en un año calendario, no del 200 por ciento."
+      },
+      "C": {
+        "text": "El equipo debe retirarse en 30 días sin oportunidad de reparar fugas",
+        "rationale": "El reporte de fugador crónico exige describir los esfuerzos de identificación y reparación/modernización a la EPA antes del 1 de marzo, no una demolición inmediata en 30 días."
+      },
+      "D": {
+        "text": "Como las adiciones totales alcanzaron al menos el 125 por ciento de la carga total en un año calendario, el propietario/operador debe reportar a la EPA a más tardar el 1 de marzo del año siguiente",
+        "rationale": "520 / 400 = 130%, superando el umbral de 125% en § 82.157(j) y exigiendo un reporte a la EPA antes del 1 de marzo del año siguiente."
+      }
+    }
+  },
+  "type2-006": {
+    "topic": "Compatibilidad de equipo A2L y servicio",
+    "stem": "Antes de abrir y recuperar R-454B de una bomba de calor comercial moderna, ¿qué verificación de equipo debe realizar primero el técnico?",
+    "explanation": "Dar servicio a sistemas A2L como R-454B o R-32 requiere máquinas de recuperación certificadas para A2L, bombas de vacío libres de chispas, conexiones de cilindro con rosca izquierda cuando aplique, ventilación adecuada y eliminación de fuentes de ignición.",
+    "options": {
+      "A": {
+        "text": "Verificar que la máquina de recuperación, la bomba de vacío y el cilindro estén clasificados para refrigerantes A2L y despejar fuentes de ignición cercanas",
+        "rationale": "El R-454B es un refrigerante A2L levemente inflamable; los motores con escobillas estándar o chispas pueden encender el vapor que escapa."
+      },
+      "B": {
+        "text": "Calentar el cilindro de recuperación por encima de 130°F para igualar la presión durante la recuperación",
+        "rationale": "Calentar cilindros sobre límites seguros genera sobrepresión, descarga de alivio y riesgos térmicos de ignición."
+      },
+      "C": {
+        "text": "Mezclar el R-454B en un cilindro parcialmente lleno de R-410A porque ambos usan aceite POE",
+        "rationale": "Mezclar diferentes refrigerantes arruina su capacidad de reclamación y crea presiones de vapor inseguras."
+      },
+      "D": {
+        "text": "Usar aire comprimido de taller para empujar el vapor residual de R-454B fuera del evaporador",
+        "rationale": "Introducir aire comprimido u oxígeno en un refrigerante inflamable A2L crea una mezcla explosiva de aire y combustible dentro de la tubería."
+      }
+    }
+  },
+  "type2-007": {
+    "topic": "Soldadura A2L y purga con nitrógeno",
+    "stem": "¿Por qué debe un técnico hacer fluir nitrógeno seco por la tubería de cobre después de recuperar R-32 y antes de desoldar o soldar una válvula inversora?",
+    "explanation": "Tras la recuperación completa en un sistema A2L como R-32, hacer fluir nitrógeno seco a baja presión elimina el vapor levemente inflamable atrapado en aceite y cavidades mientras evita la cascarilla interna de óxido de cobre que podría obstruir las TXV.",
+    "options": {
+      "A": {
+        "text": "Para elevar la presión líquida por encima de 355 psia y mantener abiertos los asientos de la válvula",
+        "rationale": "La purga de nitrógeno fluye cerca de la presión atmosférica (alrededor de 1–2 psig), nunca a 355 psia durante la soldadura."
+      },
+      "B": {
+        "text": "Porque el R-32 reacciona con el cobre por debajo de 104°F formando compuestos explosivos sin nitrógeno",
+        "rationale": "El R-32 es químicamente estable con el cobre a temperaturas normales; el riesgo de incendio es el vapor inflamable sin purgar en contacto con la llama."
+      },
+      "C": {
+        "text": "Para desplazar el vapor residual inflamable A2L y evitar la oxidación interna del cobre al calentar",
+        "rationale": "Purgar con nitrógeno seco elimina rastros de R-32 que podrían encenderse con el soplete y evita hollín u oxidación interna durante la soldadura."
+      },
+      "D": {
+        "text": "Para convertir el refrigerante A2L en una mezcla exenta A1 dentro del juego de líneas",
+        "rationale": "La purga con nitrógeno desplaza el vapor refrigerante en lugar de alterar la clasificación química de seguridad."
+      }
+    }
+  },
+  "type2-008": {
+    "topic": "Recuperación líquida push-pull",
+    "stem": "Al usar el método push-pull para recuperar refrigerante líquido de un sistema split comercial grande, ¿cómo debe conectarse la unidad de recuperación?",
+    "explanation": "El método push-pull acelera la extracción de líquido en sistemas grandes: la máquina de recuperación succiona vapor de la válvula de vapor del cilindro y lo bombea al puerto de vapor de alta del equipo, empujando el líquido directamente hacia la válvula líquida del cilindro sin pasar líquido por el compresor.",
+    "options": {
+      "A": {
+        "text": "Conectar ambas mangueras al puerto líquido del equipo y tapar la válvula de vapor",
+        "rationale": "Se requieren tanto una línea líquida (al puerto líquido del cilindro) como una línea de retorno de vapor para crear el diferencial de presión."
+      },
+      "B": {
+        "text": "Bombear refrigerante líquido directamente desde el equipo a través de la válvula de admisión de la máquina y descargarlo en el puerto de vapor del tanque",
+        "rationale": "Push-pull depende de que el compresor de recuperación mueva solo vapor para que el líquido evite el compresor y acelere la recuperación masiva."
+      },
+      "C": {
+        "text": "Usar push-pull siempre que se recuperen cantidades pequeñas menores de 3 libras sin mirilla",
+        "rationale": "Push-pull está diseñado para cargas líquidas grandes (generalmente > 15 lb) con puertos dedicados de líquido y vapor, y es ineficaz para cargas diminutas."
+      },
+      "D": {
+        "text": "Succionar vapor de la parte superior del cilindro de recuperación para bajar su presión mientras el líquido fluye desde el equipo hacia el puerto líquido del cilindro",
+        "rationale": "En push-pull, la máquina extrae vapor del puerto de vapor del tanque y descarga vapor comprimido hacia el lado de vapor del equipo, empujando el líquido al puerto líquido del tanque."
+      }
+    }
+  },
+  "type2-009": {
+    "topic": "Pruebas de verificación tras la reparación",
+    "stem": "Después de reparar una fuga en una unidad de refrigeración de procesos industriales con R-22 cubierta por 40 CFR § 82.157, ¿cuándo debe realizarse la prueba de verificación de seguimiento?",
+    "explanation": "Las reparaciones cubiertas requieren dos pruebas de verificación: una prueba inicial justo después de reparar (antes de recargar) y una prueba de verificación de seguimiento dentro de los 10 días posteriores a la prueba inicial exitosa o tras volver a condiciones normales de operación.",
+    "options": {
+      "A": {
+        "text": "Dentro de las 24 horas antes de agregar cualquier refrigerante de vuelta al equipo",
+        "rationale": "Revisar la reparación antes de recargar refrigerante es la prueba de verificación inicial, no la de seguimiento."
+      },
+      "B": {
+        "text": "Dentro de los 10 días posteriores a aprobar la prueba inicial o dentro de los 10 días tras alcanzar condiciones normales de operación",
+        "rationale": "40 CFR § 82.157(e) exige una prueba de verificación de seguimiento una vez que el sistema regresa a sus características y condiciones normales de operación, dentro de 10 días."
+      },
+      "C": {
+        "text": "Dentro de 90 días durante la siguiente visita de mantenimiento estacional",
+        "rationale": "Esperar 90 días incumple el plazo de verificación de seguimiento de 10 días exigido por § 82.157."
+      },
+      "D": {
+        "text": "Las pruebas de seguimiento son opcionales si se usó un detector ultrasónico inicialmente",
+        "rationale": "Tanto la prueba de verificación inicial como la de seguimiento son obligatorias para equipos reparados bajo § 82.157."
+      }
+    }
+  },
+  "type2-010": {
+    "topic": "Cobertura A2L vs Clase B1 y Tipo II",
+    "stem": "Un técnico posee ÚNICAMENTE certificaciones Core y Tipo II. ¿Cuál de los siguientes trabajos en equipos estacionarios está legalmente certificado para realizar?",
+    "explanation": "El Tipo II cubre equipos estacionarios de presión media, alta y muy alta (excluyendo equipos pequeños y MVAC). Eso incluye sistemas de confort con R-32 así como equipos en cascada de temperatura ultra baja que usan refrigerantes de muy alta presión como R-508B.",
+    "options": {
+      "A": {
+        "text": "Perforar y recuperar un deshumidificador doméstico sellado de fábrica con 1.2 libras de R-134a",
+        "rationale": "Los equipos pequeños sellados herméticamente de fábrica con ≤ 5 libras corresponden a la certificación Tipo I."
+      },
+      "B": {
+        "text": "Evacuar un chiller centrífugo de edificio con 400 libras de R-123",
+        "rationale": "El R-123 es un refrigerante de baja presión (< 45 psia a 104°F) que requiere certificación Tipo III."
+      },
+      "C": {
+        "text": "Recuperar y cargar una bomba de calor comercial de techo con R-32 y un congelador en cascada de muy alta presión con R-508B",
+        "rationale": "La certificación Tipo II cubre equipos estacionarios de presión media, alta y muy alta (salvo equipos pequeños y MVAC), lo que incluye bombas de calor R-32 y sistemas en cascada R-508B."
+      },
+      "D": {
+        "text": "Recuperar R-1234yf del sistema de aire acondicionado de un automóvil sedán",
+        "rationale": "Los aires acondicionados de vehículos motorizados (MVAC) se regulan bajo la Sección 609 de la Ley de Aire Limpio, no bajo Tipo II de la Sección 608."
+      }
+    }
+  }
+}

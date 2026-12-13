@@ -136,3 +136,15 @@ h1, h2, h3 {
     --ink-secondary: oklch(0.88 0.01 250);
   }
 }
+
+@media print {
+  header,
+  footer,
+  nav[aria-label="Mobile navigation"] {
+    display: none !important;
+  }
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+}

@@ -125,7 +125,7 @@ export function RestoreModal() {
                 className="mt-1.5 min-h-[44px] w-full rounded-lg border border-[var(--border-strong)] bg-[var(--canvas)] px-3 text-sm text-[var(--ink-primary)]"
               />
               <p className="mt-1.5 text-xs text-[var(--ink-muted)]">
-                If an active 90-Day or Weekly purchase matches this email, we will send a 6-digit verification code.
+                If an active 14-Day, 90-Day, Team Pass, or legacy purchase matches this email, we will send a 6-digit verification code.
               </p>
             </div>
 

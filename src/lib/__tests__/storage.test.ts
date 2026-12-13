@@ -63,4 +63,37 @@ describe('storage persistence & backup sanitization', () => {
     expect(exported).not.toContain('entitlement');
     expect(exported).not.toContain('isPro');
   });
+
+  it('migrates legacy V1 state cleanly into V2 without corruption notice', () => {
+    const legacyV1 = {
+      version: 1,
+      attempts: [
+        {
+          questionId: 'core-001',
+          section: 'core',
+          correct: true,
+          sessionId: 's1',
+          mode: 'study',
+          ts: 12345,
+        },
+      ],
+      mistakes: {},
+      bookmarks: ['core-002'],
+      activeExamDraft: null,
+      examHistory: [],
+      onboardingDismissed: true,
+      bankUpdateNoticeDismissed: true,
+    };
+
+    const storage = makeMemoryStorage({
+      [STORAGE_KEY]: JSON.stringify(legacyV1),
+    });
+    const loaded = loadPersistedState(storage);
+    expect(loaded.recoveredFromCorruption).toBe(false);
+    expect(loaded.state.version).toBe(2);
+    expect(loaded.state.locale).toBe('en');
+    expect(loaded.state.studyGoal.preset).toBe('universal');
+    expect(loaded.state.attempts).toHaveLength(1);
+    expect(loaded.state.bookmarks).toEqual(['core-002']);
+  });
 });

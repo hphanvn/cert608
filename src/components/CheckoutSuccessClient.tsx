@@ -13,7 +13,8 @@ interface CheckoutSuccessClientProps {
 export function CheckoutSuccessClient({
   sessionId,
 }: CheckoutSuccessClientProps) {
-  const { refreshEntitlement } = useApp();
+  const { refreshEntitlement, refreshAuthAndSync } = useApp();
+  const [unlockedPlan, setUnlockedPlan] = useState<string | undefined>(undefined);
   const [status, setStatus] = useState<'verifying' | 'success' | 'error'>(
     sessionId ? 'verifying' : 'error',
   );
@@ -34,7 +35,9 @@ export function CheckoutSuccessClient({
     try {
       const ent = await webStripeBillingProvider.verifySession(sessionId);
       if (ent.isPro) {
+        setUnlockedPlan(ent.plan);
         await refreshEntitlement();
+        await refreshAuthAndSync();
         setStatus('success');
       } else {
         setStatus('error');
@@ -48,7 +51,7 @@ export function CheckoutSuccessClient({
         err instanceof Error ? err.message : 'Unable to verify checkout session.',
       );
     }
-  }, [refreshEntitlement, sessionId]);
+  }, [refreshAuthAndSync, refreshEntitlement, sessionId]);
 
   useEffect(() => {
     if (!sessionId) return;
@@ -58,7 +61,9 @@ export function CheckoutSuccessClient({
         const ent = await webStripeBillingProvider.verifySession(sessionId);
         if (!active) return;
         if (ent.isPro) {
+          setUnlockedPlan(ent.plan);
           await refreshEntitlement();
+          await refreshAuthAndSync();
           if (!active) return;
           setStatus('success');
         } else {
@@ -80,7 +85,7 @@ export function CheckoutSuccessClient({
     return () => {
       active = false;
     };
-  }, [refreshEntitlement, sessionId]);
+  }, [refreshAuthAndSync, refreshEntitlement, sessionId]);
 
   return (
     <div className="mx-auto max-w-lg rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-6 sm:p-8">
@@ -112,6 +117,14 @@ export function CheckoutSuccessClient({
             Your Pro access is active and ready. Start a timed mock exam or drill all study filters.
           </p>
           <div className="flex flex-wrap justify-center gap-3 pt-2">
+            {unlockedPlan === 'team15' && (
+              <Link
+                href="/team"
+                className="tactile-press inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-ink)]"
+              >
+                Open Team Dashboard
+              </Link>
+            )}
             <Link
               href="/study"
               className="tactile-press inline-flex min-h-[44px] items-center justify-center rounded-xl bg-[var(--accent)] px-5 text-sm font-semibold text-[var(--accent-ink)]"

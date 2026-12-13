@@ -1,6 +1,7 @@
-export async function sendRestoreCodeEmail(options: {
+export async function sendOtpEmail(options: {
   to: string;
   code: string;
+  purpose: 'login' | 'restore';
 }): Promise<{ sent: boolean; simulated?: boolean }> {
   const apiKey = process.env.RESEND_API_KEY?.trim();
   const from =
@@ -9,12 +10,21 @@ export async function sendRestoreCodeEmail(options: {
   if (!apiKey) {
     if (process.env.NODE_ENV !== 'production') {
       console.info(
-        `[Cert608 Dev] Restore verification code for ${options.to}: ${options.code}`,
+        `[Cert608 Dev] ${options.purpose.toUpperCase()} verification code for ${options.to}: ${options.code}`,
       );
       return { sent: true, simulated: true };
     }
     return { sent: false };
   }
+
+  const subject =
+    options.purpose === 'restore'
+      ? 'Your Cert608 Restore Purchase Code'
+      : 'Your Cert608 Sign-In Code';
+  const headline =
+    options.purpose === 'restore'
+      ? 'Use this 6-digit verification code to restore your Cert608 Pro access:'
+      : 'Use this 6-digit verification code to sign in to Cert608 and sync your study progress:';
 
   const res = await fetch('https://api.resend.com/emails', {
     method: 'POST',
@@ -25,9 +35,9 @@ export async function sendRestoreCodeEmail(options: {
     body: JSON.stringify({
       from,
       to: [options.to],
-      subject: 'Your Cert608 Restore Purchase Code',
+      subject,
       text: [
-        'Use this 6-digit verification code to restore your Cert608 Pro access:',
+        headline,
         '',
         options.code,
         '',
@@ -43,4 +53,11 @@ export async function sendRestoreCodeEmail(options: {
   }
 
   return { sent: true };
+}
+
+export async function sendRestoreCodeEmail(options: {
+  to: string;
+  code: string;
+}): Promise<{ sent: boolean; simulated?: boolean }> {
+  return sendOtpEmail({ ...options, purpose: 'restore' });
 }

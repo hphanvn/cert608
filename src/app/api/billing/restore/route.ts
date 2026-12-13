@@ -16,6 +16,7 @@ import {
   isUpstashConfigured,
 } from '@/lib/billing/rateLimit';
 import { findValidPurchaseByEmail, getStripe } from '@/lib/billing/stripe';
+import { getBackendStore } from '@/server/repositories';
 import type { SignedEntitlementPayload, SignedOtpPayload } from '@/types/exam';
 
 export const runtime = 'nodejs';
@@ -43,7 +44,7 @@ const RestoreBodySchema = z.discriminatedUnion('action', [
 export async function POST(req: Request) {
   const stripe = getStripe();
   const secret = process.env.ENTITLEMENT_SIGNING_SECRET;
-  if (!stripe || !secret) {
+  if (!secret) {
     return NextResponse.json({ error: 'billing_unavailable' }, { status: 503 });
   }
 
@@ -65,6 +66,13 @@ export async function POST(req: Request) {
 
   const data = parsed.data;
   const normalizedEmail = data.email.trim().toLowerCase();
+
+  let store = null;
+  try {
+    store = getBackendStore();
+  } catch {
+    store = null;
+  }
 
   if (data.action === 'request') {
     const clientIp = getClientIp(req);
@@ -90,22 +98,31 @@ export async function POST(req: Request) {
     const exp = nowMs + OTP_TTL_MS;
     const nonce = crypto.randomUUID();
 
-    let purchase = null;
-    try {
-      purchase = await findValidPurchaseByEmail(stripe, data.email, nowMs);
-    } catch (err) {
-      console.error('Restore purchase lookup failed:', err);
-      return NextResponse.json(
-        { error: 'restore_lookup_failed' },
-        { status: 500 },
-      );
+    let hasValidPurchase = false;
+    if (store) {
+      const dbEnts = await store.getActiveEntitlementsForEmail(normalizedEmail, nowMs);
+      if (dbEnts.some((e) => !(process.env.NODE_ENV === 'production' && e.plan === 'dev'))) {
+        hasValidPurchase = true;
+      }
+    }
+
+    if (!hasValidPurchase && stripe) {
+      try {
+        const purchase = await findValidPurchaseByEmail(stripe, data.email, nowMs);
+        hasValidPurchase = Boolean(purchase);
+      } catch (err) {
+        console.error('Restore purchase lookup failed:', err);
+        return NextResponse.json(
+          { error: 'restore_lookup_failed' },
+          { status: 500 },
+        );
+      }
     }
 
     let codeHash: string;
-    if (purchase) {
+    if (hasValidPurchase) {
       const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
       codeHash = hashOtpCode(secret, normalizedEmail, code, exp, nonce);
-      // Send outside critical response path so response timing never leaks customer existence.
       after(async () => {
         await sendRestoreCodeEmail({ to: normalizedEmail, code });
       });
@@ -117,6 +134,7 @@ export async function POST(req: Request) {
       typ: 'otp',
       v: 1,
       email: normalizedEmail,
+      purpose: 'restore',
       exp,
       nonce,
       codeHash,
@@ -163,8 +181,48 @@ export async function POST(req: Request) {
   }
 
   try {
-    const purchase = await findValidPurchaseByEmail(stripe, data.email, nowMs);
-    if (!purchase || nowMs > purchase.expiresAt) {
+    let bestPurchase: {
+      plan: SignedEntitlementPayload['plan'];
+      expiresAt: number;
+      provider: SignedEntitlementPayload['provider'];
+      externalId?: string;
+      stripeCustomerId?: string;
+      subscriptionId?: string;
+      teamId?: string;
+    } | null = null;
+
+    if (store) {
+      const dbEnts = await store.getActiveEntitlementsForEmail(normalizedEmail, nowMs);
+      const best = dbEnts.find(
+        (e) => !(process.env.NODE_ENV === 'production' && e.plan === 'dev'),
+      );
+      if (best) {
+        bestPurchase = {
+          plan: best.plan,
+          expiresAt: best.expiresAt,
+          provider: best.provider,
+          externalId: best.externalId,
+          stripeCustomerId: best.stripeCustomerId ?? undefined,
+          subscriptionId: best.subscriptionId ?? undefined,
+          teamId: best.teamId ?? undefined,
+        };
+      }
+    }
+
+    if (!bestPurchase && stripe) {
+      const stripePurchase = await findValidPurchaseByEmail(stripe, data.email, nowMs);
+      if (stripePurchase && nowMs <= stripePurchase.expiresAt) {
+        bestPurchase = {
+          plan: stripePurchase.plan,
+          expiresAt: stripePurchase.expiresAt,
+          provider: 'stripe',
+          stripeCustomerId: stripePurchase.stripeCustomerId,
+          subscriptionId: stripePurchase.subscriptionId,
+        };
+      }
+    }
+
+    if (!bestPurchase || nowMs > bestPurchase.expiresAt) {
       return NextResponse.json(
         { error: 'no_active_purchase', message: 'No active Pro purchase found for this email.' },
         { status: 404 },
@@ -175,26 +233,31 @@ export async function POST(req: Request) {
       typ: 'ent',
       v: 1,
       isPro: true,
-      plan: purchase.plan,
-      expiresAt: purchase.expiresAt,
-      stripeCustomerId: purchase.stripeCustomerId,
-      subscriptionId: purchase.subscriptionId,
+      plan: bestPurchase.plan,
+      expiresAt: bestPurchase.expiresAt,
+      provider: bestPurchase.provider,
+      externalId: bestPurchase.externalId,
+      stripeCustomerId: bestPurchase.stripeCustomerId,
+      subscriptionId: bestPurchase.subscriptionId,
+      teamId: bestPurchase.teamId,
       checkedAt: nowMs,
-      exp: tokenExpMsForPlan(purchase.plan, purchase.expiresAt),
+      exp: tokenExpMsForPlan(bestPurchase.plan, bestPurchase.expiresAt),
     };
 
     const token = signTypedToken(entitlementPayload, secret);
     const cookieAttrs = buildEntitlementCookieAttributes(
-      purchase.plan,
-      purchase.expiresAt,
+      bestPurchase.plan,
+      bestPurchase.expiresAt,
       nowMs,
       process.env.NODE_ENV === 'production',
     );
 
     const res = NextResponse.json({
       isPro: true,
-      plan: purchase.plan,
-      expiresAt: purchase.expiresAt,
+      plan: bestPurchase.plan,
+      expiresAt: bestPurchase.expiresAt,
+      provider: bestPurchase.provider,
+      teamId: bestPurchase.teamId,
     });
     res.cookies.set(cookieAttrs.name, token, cookieAttrs);
     return res;

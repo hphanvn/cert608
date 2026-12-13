@@ -1,8 +1,9 @@
-const CACHE_VERSION = 'cert608-v1';
+const CACHE_VERSION = 'cert608-v2';
 
 const PRECACHE_ROUTES = [
   '/',
   '/study',
+  '/drills',
   '/exam',
   '/reference',
   '/offline',
@@ -77,10 +78,12 @@ self.addEventListener('fetch', (event) => {
   const url = new URL(request.url);
   if (url.origin !== self.location.origin) return;
 
-  // Strictly bypass API routes, checkout routes, and Next.js RSC flight requests
+  // Strictly bypass API routes, checkout routes, team/report dynamic pages, and Next.js RSC flight requests
   if (
     url.pathname.startsWith('/api/') ||
     url.pathname.startsWith('/checkout/') ||
+    url.pathname.startsWith('/team') ||
+    url.pathname.startsWith('/reports') ||
     request.headers.get('RSC') === '1' ||
     url.searchParams.has('_rsc')
   ) {

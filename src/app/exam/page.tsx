@@ -54,7 +54,9 @@ function ExamWorkspace() {
   const searchParams = useSearchParams();
   const modeParam = searchParams.get('mode');
   const initialMode: ExamMode =
-    modeParam === 'section' || modeParam === 'universal'
+    modeParam === 'section' ||
+    modeParam === 'custom' ||
+    modeParam === 'universal'
       ? modeParam
       : 'diagnostic';
 
@@ -72,6 +74,11 @@ function ExamWorkspace() {
 
   const [selectedMode, setSelectedMode] = useState<ExamMode>(initialMode);
   const [selectedSection, setSelectedSection] = useState<ExamSection>('core');
+  const [customSections, setCustomSections] = useState<ExamSection[]>(() =>
+    state.studyGoal.targetSections.length > 0
+      ? state.studyGoal.targetSections
+      : ['core', 'type2'],
+  );
   const [durationSec, setDurationSec] = useState<number | null>(
     initialMode === 'universal' ? 7200 : null,
   );
@@ -129,7 +136,12 @@ function ExamWorkspace() {
   }, [draft, submitExam]);
 
   const handleModeSelect = (nextMode: ExamMode) => {
-    if ((nextMode === 'section' || nextMode === 'universal') && !entitlement.isPro) {
+    if (
+      (nextMode === 'section' ||
+        nextMode === 'custom' ||
+        nextMode === 'universal') &&
+      !entitlement.isPro
+    ) {
       openPaywall();
       return;
     }
@@ -137,14 +149,28 @@ function ExamWorkspace() {
     setDurationSec(nextMode === 'universal' ? 7200 : null);
   };
 
+  const handleToggleCustomSection = (sec: ExamSection) => {
+    setCustomSections((prev) => {
+      const exists = prev.includes(sec);
+      const next = exists ? prev.filter((s) => s !== sec) : [...prev, sec];
+      return next.length === 0 ? prev : ALL_SECTIONS.filter((s) => next.includes(s));
+    });
+  };
+
   const handleStartExam = () => {
-    if ((selectedMode === 'section' || selectedMode === 'universal') && !entitlement.isPro) {
+    if (
+      (selectedMode === 'section' ||
+        selectedMode === 'custom' ||
+        selectedMode === 'universal') &&
+      !entitlement.isPro
+    ) {
       openPaywall();
       return;
     }
     const newDraft = buildExamDraft({
       mode: selectedMode,
       section: selectedSection,
+      sections: selectedMode === 'custom' ? customSections : undefined,
       allQuestions: questions,
       durationSec,
     });
@@ -189,7 +215,9 @@ function ExamWorkspace() {
                   ? 'Free 20-Question Diagnostic Results'
                   : latestResult.mode === 'section'
                     ? 'Section Mock Exam Results'
-                    : 'Universal Mock Exam Results'}
+                    : latestResult.mode === 'custom'
+                      ? 'Custom Retake Mock Results'
+                      : 'Universal Mock Exam Results'}
               </h1>
               {latestResult.mode === 'diagnostic' && (
                 <p className="mt-1 text-xs text-[var(--ink-muted)]">
@@ -379,7 +407,9 @@ function ExamWorkspace() {
                 ? '20-Q Diagnostic'
                 : draft.mode === 'section'
                   ? `${SECTION_LABELS[draft.sections[0] ?? 'core']} Mock`
-                  : 'Universal Mock'}
+                  : draft.mode === 'custom'
+                    ? `Custom Retake (${draft.sections.map((s) => SECTION_LABELS[s]).join(' + ')})`
+                    : 'Universal Mock'}
             </span>
             {draft.mode === 'diagnostic' && (
               <span className="rounded-md bg-[var(--surface-soft)] px-2 py-0.5 text-[11px] font-medium text-[var(--ink-muted)]">
@@ -624,7 +654,7 @@ function ExamWorkspace() {
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-3 md:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <button
           type="button"
           onClick={() => handleModeSelect('diagnostic')}
@@ -671,6 +701,28 @@ function ExamWorkspace() {
 
         <button
           type="button"
+          onClick={() => handleModeSelect('custom')}
+          className={`tactile-press rounded-2xl border p-5 text-left ${
+            selectedMode === 'custom'
+              ? 'border-[var(--accent)] bg-[var(--accent-soft)]'
+              : 'border-[var(--border-hairline)] bg-[var(--card)] hover-surface'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <span className="text-sm font-bold text-[var(--ink-primary)]">
+              Custom Retake Mock
+            </span>
+            {!entitlement.isPro && (
+              <Lock className="h-4 w-4 text-[var(--ink-muted)]" aria-hidden="true" />
+            )}
+          </div>
+          <p className="mt-2 text-xs leading-relaxed text-[var(--ink-secondary)]">
+            Pick only the sections you need to pass (e.g., Core + Type II or Type II + III).
+          </p>
+        </button>
+
+        <button
+          type="button"
           onClick={() => handleModeSelect('universal')}
           className={`tactile-press rounded-2xl border p-5 text-left ${
             selectedMode === 'universal'
@@ -691,6 +743,33 @@ function ExamWorkspace() {
           </p>
         </button>
       </div>
+
+      {selectedMode === 'custom' && (
+        <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-4">
+          <p className="text-xs font-semibold text-[var(--ink-primary)]">
+            Select Sections for Custom Retake (25 Qs each)
+          </p>
+          <div className="mt-2.5 flex flex-wrap gap-2">
+            {ALL_SECTIONS.map((sec) => {
+              const active = customSections.includes(sec);
+              return (
+                <button
+                  key={sec}
+                  type="button"
+                  onClick={() => handleToggleCustomSection(sec)}
+                  className={`tactile-press min-h-[44px] rounded-xl px-4 text-sm font-medium ${
+                    active
+                      ? 'bg-[var(--accent)] text-[var(--accent-ink)]'
+                      : 'border border-[var(--border-hairline)] bg-[var(--canvas)] text-[var(--ink-secondary)] hover-surface'
+                  }`}
+                >
+                  {SECTION_LABELS[sec]}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+      )}
 
       {selectedMode === 'section' && (
         <div className="rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-4">

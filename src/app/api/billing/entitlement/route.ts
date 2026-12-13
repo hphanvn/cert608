@@ -1,13 +1,12 @@
-import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import {
   buildEntitlementCookieAttributes,
   ENTITLEMENT_COOKIE_NAME,
   signTypedToken,
   tokenExpMsForPlan,
-  verifyEntitlementToken,
 } from '@/lib/auth/signing';
 import { getStripe, getSubscriptionPeriodEndMs } from '@/lib/billing/stripe';
+import { resolveEffectiveEntitlement } from '@/server/services/authService';
 import type { SignedEntitlementPayload } from '@/types/exam';
 
 export const runtime = 'nodejs';
@@ -25,56 +24,48 @@ function clearEntitlementCookie(res: NextResponse) {
   });
 }
 
-export async function GET() {
-  const secret = process.env.ENTITLEMENT_SIGNING_SECRET;
-  if (!secret) {
-    return NextResponse.json({ isPro: false });
-  }
+export async function GET(req: Request) {
+  const { entitlement, cookiePayload } = await resolveEffectiveEntitlement(req);
 
-  const cookieStore = await cookies();
-  const rawToken = cookieStore.get(ENTITLEMENT_COOKIE_NAME)?.value;
-  if (!rawToken) {
-    return NextResponse.json({ isPro: false });
+  // If authenticated DB entitlement or non-weekly cookie, return directly.
+  if (!cookiePayload) {
+    return NextResponse.json(entitlement, {
+      headers: { 'Cache-Control': 'private, no-store' },
+    });
   }
 
   const nowMs = Date.now();
   const isProd = process.env.NODE_ENV === 'production';
-  const payload = verifyEntitlementToken(rawToken, secret, nowMs, isProd);
-  if (!payload) {
-    const res = NextResponse.json({ isPro: false });
-    clearEntitlementCookie(res);
-    return res;
-  }
 
-  if (payload.plan === 'pass90' || payload.plan === 'dev') {
-    if (nowMs > payload.expiresAt) {
+  if (cookiePayload.plan !== 'weekly') {
+    if (nowMs > cookiePayload.expiresAt) {
       const res = NextResponse.json({ isPro: false });
       clearEntitlementCookie(res);
       return res;
     }
-    return NextResponse.json({
-      isPro: true,
-      plan: payload.plan,
-      expiresAt: payload.expiresAt,
+    return NextResponse.json(entitlement, {
+      headers: { 'Cache-Control': 'private, no-store' },
     });
   }
 
-  // Weekly plan: re-check subscription with Stripe every 24h or once past expiresAt
+  // Legacy grandfathered weekly plan: re-check subscription with Stripe every 24h
   const needsRecheck =
-    nowMs - payload.checkedAt > RECHECK_INTERVAL_MS || nowMs > payload.expiresAt;
+    nowMs - cookiePayload.checkedAt > RECHECK_INTERVAL_MS ||
+    nowMs > cookiePayload.expiresAt;
 
   if (!needsRecheck) {
-    return NextResponse.json({
-      isPro: true,
-      plan: 'weekly',
-      expiresAt: payload.expiresAt,
+    return NextResponse.json(entitlement, {
+      headers: { 'Cache-Control': 'private, no-store' },
     });
   }
 
+  const secret = process.env.ENTITLEMENT_SIGNING_SECRET;
   const stripe = getStripe();
-  if (stripe && payload.subscriptionId) {
+  if (stripe && secret && cookiePayload.subscriptionId) {
     try {
-      const sub = await stripe.subscriptions.retrieve(payload.subscriptionId);
+      const sub = await stripe.subscriptions.retrieve(
+        cookiePayload.subscriptionId,
+      );
       const periodEndMs = getSubscriptionPeriodEndMs(sub);
 
       if (
@@ -83,7 +74,7 @@ export async function GET() {
         periodEndMs > nowMs
       ) {
         const refreshedPayload: SignedEntitlementPayload = {
-          ...payload,
+          ...cookiePayload,
           expiresAt: periodEndMs,
           checkedAt: nowMs,
           exp: tokenExpMsForPlan('weekly', periodEndMs),
@@ -112,11 +103,11 @@ export async function GET() {
     }
   }
 
-  if (nowMs <= payload.expiresAt) {
+  if (nowMs <= cookiePayload.expiresAt) {
     return NextResponse.json({
       isPro: true,
       plan: 'weekly',
-      expiresAt: payload.expiresAt,
+      expiresAt: cookiePayload.expiresAt,
     });
   }
 

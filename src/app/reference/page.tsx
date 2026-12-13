@@ -1,4 +1,5 @@
-import { ExternalLink } from 'lucide-react';
+import Link from 'next/link';
+import { ExternalLink, Flame, Thermometer } from 'lucide-react';
 import { REFERENCE_DATA } from '@/data/referenceTables';
 import { LAST_VERIFIED } from '@/data/regulatoryConstants';
 
@@ -22,6 +23,22 @@ export default function ReferencePage() {
           100% free regulatory cheat sheet grounded in Title 40 CFR. Last verified{' '}
           <span className="font-mono">{LAST_VERIFIED}</span>.
         </p>
+        <div className="flex flex-wrap gap-2 pt-1">
+          <Link
+            href="/drills?tab=table1"
+            className="tactile-press inline-flex min-h-[40px] items-center gap-1.5 rounded-xl bg-[var(--accent-soft)] px-3.5 text-xs font-semibold text-[var(--accent)]"
+          >
+            <Flame className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Practice Table 1 Speed-Drill</span>
+          </Link>
+          <Link
+            href="/drills?tab=pt"
+            className="tactile-press inline-flex min-h-[40px] items-center gap-1.5 rounded-xl border border-[var(--border-hairline)] bg-[var(--card)] px-3.5 text-xs font-semibold text-[var(--ink-primary)] hover-surface"
+          >
+            <Thermometer className="h-3.5 w-3.5" aria-hidden="true" />
+            <span>Open Interactive P-T &amp; Glide Lab</span>
+          </Link>
+        </div>
       </header>
 
       {/* 1. Pressure Classifications */}

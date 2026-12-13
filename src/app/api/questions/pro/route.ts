@@ -1,41 +1,18 @@
-import { cookies } from 'next/headers';
 import { NextResponse } from 'next/server';
 import {
-  ENTITLEMENT_COOKIE_NAME,
-  verifyEntitlementToken,
-} from '@/lib/auth/signing';
-import {
   getAllQuestionsServer,
+  getAllSpanishTranslationsServer,
   getFullBankCountsServer,
 } from '@/lib/questionRepository.server';
+import { resolveEffectiveEntitlement } from '@/server/services/authService';
 
 export const runtime = 'nodejs';
 export const dynamic = 'force-dynamic';
 
-export async function GET() {
-  const secret = process.env.ENTITLEMENT_SIGNING_SECRET;
-  if (!secret) {
-    return NextResponse.json({ error: 'billing_unavailable' }, { status: 503 });
-  }
+export async function GET(req: Request) {
+  const { entitlement } = await resolveEffectiveEntitlement(req);
 
-  const cookieStore = await cookies();
-  const rawToken = cookieStore.get(ENTITLEMENT_COOKIE_NAME)?.value;
-  if (!rawToken) {
-    return NextResponse.json(
-      { error: 'unauthorized' },
-      { status: 401, headers: { 'Cache-Control': 'private, no-store' } },
-    );
-  }
-
-  const nowMs = Date.now();
-  const payload = verifyEntitlementToken(
-    rawToken,
-    secret,
-    nowMs,
-    process.env.NODE_ENV === 'production',
-  );
-
-  if (!payload || nowMs > payload.expiresAt) {
+  if (!entitlement.isPro || !entitlement.expiresAt || Date.now() > entitlement.expiresAt) {
     return NextResponse.json(
       { error: 'unauthorized' },
       { status: 401, headers: { 'Cache-Control': 'private, no-store' } },
@@ -45,8 +22,9 @@ export async function GET() {
   return NextResponse.json(
     {
       questions: getAllQuestionsServer(),
+      translationsEs: getAllSpanishTranslationsServer(),
       bankCounts: getFullBankCountsServer(),
-      expiresAt: payload.expiresAt,
+      expiresAt: entitlement.expiresAt,
     },
     {
       status: 200,

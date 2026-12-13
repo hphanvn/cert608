@@ -1,7 +1,13 @@
 import Stripe from 'stripe';
-import { PASS90_DURATION_MS } from '@/lib/auth/signing';
+import {
+  CRAM14_DURATION_MS,
+  PASS90_DURATION_MS,
+  TEAM15_DURATION_MS,
+} from '@/lib/auth/signing';
 
 export const STRIPE_API_VERSION: Stripe.LatestApiVersion = '2026-11-18.endive';
+
+export type CheckoutPlanId = 'cram14' | 'pass90' | 'team15';
 
 export function getStripe(): Stripe | null {
   const key = process.env.STRIPE_SECRET_KEY;
@@ -11,11 +17,20 @@ export function getStripe(): Stripe | null {
   });
 }
 
-export function getPlanPriceId(plan: 'pass90' | 'weekly'): string | null {
-  if (plan === 'pass90') {
-    return process.env.STRIPE_PRICE_90DAY || null;
+export function getPlanPriceId(plan: CheckoutPlanId): string | null {
+  if (plan === 'cram14') {
+    return process.env.STRIPE_PRICE_CRAM14 || null;
   }
-  return process.env.STRIPE_PRICE_WEEKLY || null;
+  if (plan === 'team15') {
+    return process.env.STRIPE_PRICE_TEAM15 || null;
+  }
+  return process.env.STRIPE_PRICE_90DAY || null;
+}
+
+export function durationMsForOneTimePlan(plan: CheckoutPlanId): number {
+  if (plan === 'cram14') return CRAM14_DURATION_MS;
+  if (plan === 'team15') return TEAM15_DURATION_MS;
+  return PASS90_DURATION_MS;
 }
 
 export function getAppUrl(req?: Request): string {
@@ -44,7 +59,7 @@ export function getSubscriptionPeriodEndMs(
 }
 
 export interface ValidPurchaseRecord {
-  plan: 'pass90' | 'weekly';
+  plan: 'cram14' | 'pass90' | 'team15' | 'weekly';
   expiresAt: number;
   stripeCustomerId: string;
   subscriptionId?: string;
@@ -107,13 +122,15 @@ export async function findValidPurchaseByEmail(
       if (
         session.mode === 'payment' &&
         session.status === 'complete' &&
-        session.payment_status === 'paid' &&
-        (!session.metadata?.plan || session.metadata.plan === 'pass90')
+        session.payment_status === 'paid'
       ) {
-        const expiresAt = session.created * 1000 + PASS90_DURATION_MS;
+        const metaPlan = session.metadata?.plan;
+        const plan: CheckoutPlanId =
+          metaPlan === 'cram14' || metaPlan === 'team15' ? metaPlan : 'pass90';
+        const expiresAt = session.created * 1000 + durationMsForOneTimePlan(plan);
         if (expiresAt > nowMs && (!best || expiresAt > best.expiresAt)) {
           best = {
-            plan: 'pass90',
+            plan,
             expiresAt,
             stripeCustomerId: customer.id,
           };

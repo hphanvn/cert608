@@ -2,6 +2,7 @@ export type ExamSection = 'core' | 'type1' | 'type2' | 'type3';
 export type OptionId = 'A' | 'B' | 'C' | 'D';
 export type QuestionDifficulty = 'foundational' | 'exam' | 'tricky';
 export type ExamScope = 'exam' | 'field';
+export type Locale = 'en' | 'es';
 
 export interface QuestionOption {
   id: OptionId;
@@ -26,8 +27,20 @@ export interface Question {
   lastVerifiedDate: string;
 }
 
-export type StudyMode = 'study' | 'diagnostic' | 'section' | 'universal' | 'mistakes';
-export type ExamMode = 'diagnostic' | 'section' | 'universal';
+export interface QuestionOptionTranslation {
+  text: string;
+  rationale: string;
+}
+
+export interface QuestionTranslation {
+  topic: string;
+  stem: string;
+  explanation: string;
+  options: Record<OptionId, QuestionOptionTranslation>;
+}
+
+export type StudyMode = 'study' | 'diagnostic' | 'section' | 'custom' | 'universal' | 'mistakes';
+export type ExamMode = 'diagnostic' | 'section' | 'custom' | 'universal';
 
 export interface AttemptRecord {
   questionId: string;
@@ -90,12 +103,21 @@ export interface ExamResult {
   optionOrder: Record<string, OptionId[]>;
 }
 
-export type EntitlementPlan = 'pass90' | 'weekly' | 'dev';
+export type EntitlementPlan = 'cram14' | 'pass90' | 'team15' | 'weekly' | 'dev';
+export type EntitlementProviderKind =
+  | 'stripe'
+  | 'apple_iap'
+  | 'google_play'
+  | 'team_seat'
+  | 'dev';
 
 export interface Entitlement {
   isPro: boolean;
   plan?: EntitlementPlan;
   expiresAt?: number;
+  provider?: EntitlementProviderKind;
+  teamId?: string;
+  teamName?: string;
 }
 
 export interface SignedEntitlementPayload {
@@ -104,6 +126,10 @@ export interface SignedEntitlementPayload {
   isPro: true;
   plan: EntitlementPlan;
   expiresAt: number;
+  provider?: EntitlementProviderKind;
+  externalId?: string;
+  userId?: string;
+  teamId?: string;
   stripeCustomerId?: string;
   subscriptionId?: string;
   checkedAt: number;
@@ -114,9 +140,33 @@ export interface SignedOtpPayload {
   typ: 'otp';
   v: 1;
   email: string;
+  purpose?: 'login' | 'restore';
   exp: number;
   nonce: string;
   codeHash: string;
+}
+
+export type StudyGoalPreset =
+  | 'universal'
+  | 'core_type1'
+  | 'core_type2'
+  | 'core_type3'
+  | 'custom';
+
+export interface StudyGoal {
+  preset: StudyGoalPreset;
+  targetSections: ExamSection[];
+  examDateIso: string | null;
+  updatedAt: number;
+}
+
+export interface DrillStats {
+  table1BestScore: number;
+  table1BestStreak: number;
+  table1TotalCorrect: number;
+  ptChallengesSolved: string[];
+  mythsCompleted: string[];
+  updatedAt: number;
 }
 
 export interface PersistedStateV1 {
@@ -130,15 +180,96 @@ export interface PersistedStateV1 {
   bankUpdateNoticeDismissed: boolean;
 }
 
+export interface PersistedStateV2 {
+  version: 2;
+  attempts: AttemptRecord[];
+  mistakes: MistakesState;
+  bookmarks: string[];
+  activeExamDraft: ActiveExamDraft | null;
+  examHistory: ExamResult[];
+  onboardingDismissed: boolean;
+  bankUpdateNoticeDismissed: boolean;
+  locale: Locale;
+  studyGoal: StudyGoal;
+  drillStats: DrillStats;
+  syncRevision: number;
+  lastSyncedAt: number | null;
+}
+
 export type BankCounts = Record<ExamSection, number>;
 
 export interface FreeBankResponse {
   questions: Question[];
+  translationsEs: Record<string, QuestionTranslation>;
   bankCounts: BankCounts;
 }
 
 export interface ProBankResponse {
   questions: Question[];
+  translationsEs: Record<string, QuestionTranslation>;
   bankCounts: BankCounts;
   expiresAt: number;
+}
+
+export interface AuthUser {
+  id: string;
+  email: string;
+  displayName: string | null;
+  preferredLocale: Locale;
+}
+
+export interface TeamSeatCode {
+  id: string;
+  code: string;
+  cohortLabel: string | null;
+  maxUses: number;
+  usesCount: number;
+  expiresAt: number;
+  revokedAt: number | null;
+  createdAt: number;
+}
+
+export interface TeamSummary {
+  id: string;
+  name: string;
+  role: 'owner' | 'manager' | 'member';
+  seatLimit: number;
+  seatsUsed: number;
+  expiresAt: number;
+}
+
+export interface TeamMemberReadiness {
+  memberId: string;
+  userId: string;
+  email: string;
+  displayName: string | null;
+  role: 'owner' | 'manager' | 'member';
+  joinedAt: number;
+  overallReadiness: number;
+  bySection: Record<ExamSection, number>;
+  totalAttempts: number;
+  lastActiveAt: number | null;
+}
+
+export interface ReadinessSummary {
+  overall: number;
+  bySection: Record<ExamSection, number>;
+  weakestSection: ExamSection;
+  totalAttempts: number;
+  uniqueAnsweredBySection: Record<ExamSection, number>;
+  recentMockScores: Array<{
+    sessionId: string;
+    mode: ExamMode;
+    completedAt: number;
+    passed: boolean;
+    earnedCertifications: string[];
+  }>;
+}
+
+export interface ReadinessReportRecord {
+  reportCode: string;
+  candidateName: string;
+  source: 'verified_account' | 'device_snapshot';
+  summary: ReadinessSummary;
+  createdAt: number;
 }

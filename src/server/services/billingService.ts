@@ -1,0 +1,255 @@
+import 'server-only';
+import type Stripe from 'stripe';
+import {
+  buildEntitlementCookieAttributes,
+  signTypedToken,
+  TEAM15_DURATION_MS,
+  tokenExpMsForPlan,
+} from '@/lib/auth/signing';
+import {
+  type CheckoutPlanId,
+  durationMsForOneTimePlan,
+  getSubscriptionPeriodEndMs,
+} from '@/lib/billing/stripe';
+import { getBackendStore } from '@/server/repositories';
+import type { BackendStore } from '@/server/repositories/types';
+import type { EntitlementPlan, SignedEntitlementPayload } from '@/types/exam';
+
+export interface ProvisionedCheckoutResult {
+  isPro: boolean;
+  plan?: EntitlementPlan;
+  expiresAt?: number;
+  teamId?: string;
+  cookieToken?: string;
+  cookieAttrs?: ReturnType<typeof buildEntitlementCookieAttributes>;
+}
+
+export async function provisionStripeCheckoutSession(params: {
+  session: Stripe.Checkout.Session;
+  stripe: Stripe;
+  authenticatedUserId?: string | null;
+  store?: BackendStore;
+  nowMs?: number;
+}): Promise<ProvisionedCheckoutResult> {
+  const {
+    session,
+    stripe,
+    authenticatedUserId = null,
+    nowMs = Date.now(),
+  } = params;
+
+  if (session.status !== 'complete') {
+    return { isPro: false };
+  }
+
+  const metaPlan = session.metadata?.plan;
+  const isWeekly =
+    session.mode === 'subscription' || metaPlan === 'weekly';
+
+  let plan: EntitlementPlan;
+  let expiresAt: number | null = null;
+  let subscriptionId: string | undefined;
+
+  if (isWeekly) {
+    plan = 'weekly';
+    let subscription: Stripe.Subscription | null = null;
+    if (session.subscription && typeof session.subscription !== 'string') {
+      subscription = session.subscription;
+    } else if (typeof session.subscription === 'string') {
+      subscription = await stripe.subscriptions.retrieve(session.subscription);
+    }
+
+    if (
+      !subscription ||
+      (subscription.status !== 'active' && subscription.status !== 'trialing')
+    ) {
+      return { isPro: false };
+    }
+    subscriptionId = subscription.id;
+    expiresAt = getSubscriptionPeriodEndMs(subscription);
+  } else {
+    if (session.payment_status !== 'paid') {
+      return { isPro: false };
+    }
+    const oneTimePlan: CheckoutPlanId =
+      metaPlan === 'cram14' || metaPlan === 'team15' ? metaPlan : 'pass90';
+    plan = oneTimePlan;
+    expiresAt =
+      session.created * 1000 + durationMsForOneTimePlan(oneTimePlan);
+  }
+
+  if (!expiresAt || nowMs > expiresAt) {
+    return { isPro: false };
+  }
+
+  const stripeCustomerId =
+    typeof session.customer === 'string'
+      ? session.customer
+      : session.customer?.id ?? null;
+
+  const customerEmail =
+    session.customer_details?.email?.trim().toLowerCase() ??
+    session.customer_email?.trim().toLowerCase() ??
+    null;
+
+  let store: BackendStore | null = params.store ?? null;
+  if (!store) {
+    try {
+      store = getBackendStore();
+    } catch {
+      store = null;
+    }
+  }
+
+  let resolvedUserId = authenticatedUserId;
+  let teamId: string | null = null;
+
+  if (store) {
+    if (!resolvedUserId && customerEmail) {
+      const user = await store.upsertUserByEmail(customerEmail);
+      resolvedUserId = user.id;
+    }
+
+    if (plan === 'team15') {
+      const existingTeam = await store.getTeamByStripeSessionId(session.id);
+      if (existingTeam) {
+        teamId = existingTeam.id;
+      } else {
+        const ownerEmail =
+          customerEmail ?? `team-owner-${session.id.slice(-8)}@cert608.com`;
+        const { team } = await store.createTeamWithOwner({
+          name:
+            session.metadata?.teamName?.trim() ||
+            `${ownerEmail.split('@')[0]}'s Shop Team`,
+          ownerUserId: resolvedUserId,
+          ownerEmail,
+          seatLimit: 15,
+          stripeSessionId: session.id,
+          expiresAt: session.created * 1000 + TEAM15_DURATION_MS,
+          nowMs,
+        });
+        teamId = team.id;
+      }
+    }
+
+    await store.upsertEntitlement({
+      userId: resolvedUserId,
+      email: customerEmail,
+      plan,
+      provider: 'stripe',
+      externalId: session.id,
+      stripeCustomerId,
+      subscriptionId: subscriptionId ?? null,
+      teamId,
+      startsAt: session.created * 1000,
+      expiresAt,
+    });
+  }
+
+  const secret = process.env.ENTITLEMENT_SIGNING_SECRET?.trim();
+  let cookieToken: string | undefined;
+  let cookieAttrs: ReturnType<typeof buildEntitlementCookieAttributes> | undefined;
+
+  if (secret) {
+    const payload: SignedEntitlementPayload = {
+      typ: 'ent',
+      v: 1,
+      isPro: true,
+      plan,
+      expiresAt,
+      provider: 'stripe',
+      externalId: session.id,
+      userId: resolvedUserId ?? undefined,
+      teamId: teamId ?? undefined,
+      stripeCustomerId: stripeCustomerId ?? undefined,
+      subscriptionId,
+      checkedAt: nowMs,
+      exp: tokenExpMsForPlan(plan, expiresAt),
+    };
+    cookieToken = signTypedToken(payload, secret);
+    cookieAttrs = buildEntitlementCookieAttributes(
+      plan,
+      expiresAt,
+      nowMs,
+      process.env.NODE_ENV === 'production',
+    );
+  }
+
+  return {
+    isPro: true,
+    plan,
+    expiresAt,
+    teamId: teamId ?? undefined,
+    cookieToken,
+    cookieAttrs,
+  };
+}
+
+export async function handleStripeWebhookEvent(params: {
+  event: Stripe.Event;
+  stripe: Stripe;
+  store?: BackendStore;
+  nowMs?: number;
+}): Promise<{ processed: boolean; duplicate?: boolean }> {
+  const { event, stripe, nowMs = Date.now() } = params;
+  const store = params.store ?? getBackendStore();
+
+  const isFirst = await store.recordWebhookEventOnce({
+    provider: 'stripe',
+    externalEventId: event.id,
+    eventType: event.type,
+    nowMs,
+  });
+
+  if (!isFirst) {
+    return { processed: true, duplicate: true };
+  }
+
+  switch (event.type) {
+    case 'checkout.session.completed': {
+      const session = event.data.object as Stripe.Checkout.Session;
+      await provisionStripeCheckoutSession({
+        session,
+        stripe,
+        store,
+        nowMs,
+      });
+      break;
+    }
+    case 'customer.subscription.deleted': {
+      const sub = event.data.object as Stripe.Subscription;
+      await store.revokeEntitlementsByExternalOrSub({
+        subscriptionId: sub.id,
+        reason: 'subscription_deleted',
+        nowMs,
+      });
+      break;
+    }
+    case 'charge.refunded': {
+      const charge = event.data.object as Stripe.Charge;
+      if (charge.refunded && typeof charge.payment_intent === 'string') {
+        const sessions = await stripe.checkout.sessions.list({
+          payment_intent: charge.payment_intent,
+          limit: 5,
+        });
+        for (const s of sessions.data) {
+          await store.revokeEntitlementsByExternalOrSub({
+            externalId: s.id,
+            reason: 'stripe_refund',
+            nowMs,
+          });
+          await store.revokeTeamByStripeSessionId(
+            s.id,
+            'stripe_refund',
+            nowMs,
+          );
+        }
+      }
+      break;
+    }
+    default:
+      break;
+  }
+
+  return { processed: true };
+}

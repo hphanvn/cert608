@@ -249,6 +249,7 @@ function StudyWorkspace() {
             isBookmarked={state.bookmarks.includes(currentQuestion.id)}
             onToggleBookmark={() => toggleBookmark(currentQuestion.id)}
             questionNumberLabel={`Question ${safeIndex + 1} of ${filteredQuestions.length}`}
+            showPtButton
           />
 
           <div className="flex items-center justify-between gap-3">

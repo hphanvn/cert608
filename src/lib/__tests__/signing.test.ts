@@ -2,8 +2,12 @@ import { describe, expect, it } from 'vitest';
 import {
   constantTimeEqualHex,
   cookieMaxAgeSeconds,
+  CRAM14_DURATION_MS,
+  generateOpaqueToken,
+  hashOpaqueToken,
   hashOtpCode,
   signTypedToken,
+  TEAM15_DURATION_MS,
   tokenExpMsForPlan,
   verifyEntitlementToken,
   verifyOtpToken,
@@ -131,5 +135,36 @@ describe('auth signing & typed tokens', () => {
       periodEnd + WEEKLY_GRACE_WINDOW_MS,
     );
     expect(cookieMaxAgeSeconds('weekly', periodEnd, now)).toBe(14 * 24 * 60 * 60);
+  });
+
+  it('round-trips cram14 and team15 plans and opaque session token hashing', () => {
+    const now = 1_700_000_000_000;
+    for (const [plan, dur] of [
+      ['cram14', CRAM14_DURATION_MS],
+      ['team15', TEAM15_DURATION_MS],
+    ] as const) {
+      const token = signTypedToken(
+        {
+          typ: 'ent',
+          v: 1,
+          isPro: true,
+          plan,
+          expiresAt: now + dur,
+          provider: 'stripe',
+          externalId: `cs_${plan}`,
+          checkedAt: now,
+          exp: tokenExpMsForPlan(plan, now + dur),
+        },
+        SECRET,
+      );
+      const verified = verifyEntitlementToken(token, SECRET, now + 1000, true);
+      expect(verified?.plan).toBe(plan);
+      expect(verified?.externalId).toBe(`cs_${plan}`);
+    }
+
+    const raw = generateOpaqueToken();
+    expect(raw.length).toBeGreaterThanOrEqual(32);
+    expect(hashOpaqueToken(raw)).toHaveLength(64);
+    expect(hashOpaqueToken(raw)).toBe(hashOpaqueToken(raw));
   });
 });

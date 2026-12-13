@@ -7,9 +7,10 @@ import type {
   ExamSection,
   MistakesState,
   OptionId,
-  PersistedStateV1,
+  PersistedStateV2,
   Question,
   QuestionOption,
+  ReadinessSummary,
   SectionGrade,
   TopicAccuracy,
 } from '@/types/exam';
@@ -73,6 +74,7 @@ export function deterministicOptionOrder(
 export interface BuildExamDraftInput {
   mode: ExamMode;
   section?: ExamSection;
+  sections?: ExamSection[];
   allQuestions: readonly Question[];
   durationSec: number | null;
   sessionId?: string;
@@ -83,6 +85,7 @@ export interface BuildExamDraftInput {
 export function buildExamDraft({
   mode,
   section,
+  sections: customSections,
   allQuestions,
   durationSec,
   sessionId = crypto.randomUUID(),
@@ -90,7 +93,11 @@ export function buildExamDraft({
   rng = Math.random,
 }: BuildExamDraftInput): ActiveExamDraft {
   const sections: ExamSection[] =
-    mode === 'section' ? [section ?? 'core'] : [...ALL_SECTIONS];
+    mode === 'section'
+      ? [section ?? 'core']
+      : mode === 'custom' && customSections && customSections.length > 0
+        ? ALL_SECTIONS.filter((s) => customSections.includes(s))
+        : [...ALL_SECTIONS];
   const perSectionTarget = mode === 'diagnostic' ? 5 : 25;
 
   const chosenQuestions: Question[] = [];
@@ -276,6 +283,66 @@ export function computeUniversalReadiness(
   };
 }
 
+export function computeTargetedReadiness(
+  attempts: readonly AttemptRecord[],
+  bankCounts: BankCounts,
+  targetSections: readonly ExamSection[],
+): {
+  overall: number;
+  bySection: Record<ExamSection, number>;
+  weakestSection: ExamSection;
+} {
+  const universal = computeUniversalReadiness(attempts, bankCounts);
+  const active =
+    targetSections.length > 0
+      ? ALL_SECTIONS.filter((s) => targetSections.includes(s))
+      : [...ALL_SECTIONS];
+
+  let weakestSection: ExamSection = active[0] ?? 'core';
+  let minScore = universal.bySection[weakestSection];
+  for (const sec of active) {
+    if (universal.bySection[sec] < minScore) {
+      minScore = universal.bySection[sec];
+      weakestSection = sec;
+    }
+  }
+
+  return {
+    overall: minScore,
+    bySection: universal.bySection,
+    weakestSection,
+  };
+}
+
+export function summarizeReadiness(
+  attempts: readonly AttemptRecord[],
+  examHistory: readonly ExamResult[],
+  bankCounts: BankCounts,
+): ReadinessSummary {
+  const universal = computeUniversalReadiness(attempts, bankCounts);
+  const uniqueAnsweredBySection: Record<ExamSection, number> = {
+    core: new Set(attempts.filter((a) => a.section === 'core').map((a) => a.questionId)).size,
+    type1: new Set(attempts.filter((a) => a.section === 'type1').map((a) => a.questionId)).size,
+    type2: new Set(attempts.filter((a) => a.section === 'type2').map((a) => a.questionId)).size,
+    type3: new Set(attempts.filter((a) => a.section === 'type3').map((a) => a.questionId)).size,
+  };
+
+  return {
+    overall: universal.overall,
+    bySection: universal.bySection,
+    weakestSection: universal.weakestSection,
+    totalAttempts: attempts.length,
+    uniqueAnsweredBySection,
+    recentMockScores: examHistory.slice(0, 5).map((r) => ({
+      sessionId: r.sessionId,
+      mode: r.mode,
+      completedAt: r.completedAt,
+      passed: r.passed,
+      earnedCertifications: r.earnedCertifications,
+    })),
+  };
+}
+
 export function updateMistakesForAnswer(
   mistakes: MistakesState,
   questionId: string,
@@ -329,9 +396,9 @@ export function updateMistakesForAnswer(
 }
 
 export function recordSessionAttempt(
-  state: PersistedStateV1,
+  state: PersistedStateV2,
   record: AttemptRecord,
-): PersistedStateV1 {
+): PersistedStateV2 {
   // Only the FIRST answer to a question within a session counts.
   const alreadyAnsweredInSession = state.attempts.some(
     (a) => a.sessionId === record.sessionId && a.questionId === record.questionId,
@@ -357,11 +424,11 @@ export function recordSessionAttempt(
 }
 
 export function recordExamSubmission(
-  state: PersistedStateV1,
+  state: PersistedStateV2,
   draft: ActiveExamDraft,
   questionsById: Record<string, Question>,
   completedAt: number = Date.now(),
-): { nextState: PersistedStateV1; result: ExamResult } {
+): { nextState: PersistedStateV2; result: ExamResult } {
   const result = gradeExam(draft, questionsById, completedAt);
   let nextState = state;
 

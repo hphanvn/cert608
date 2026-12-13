@@ -1,0 +1,232 @@
+{
+  "core-001": {
+    "topic": "Prohibición de liberación (venting)",
+    "stem": "¿Qué liberación de refrigerante está permitida bajo la Sección 608 de la Ley de Aire Limpio durante el servicio de buena fe de un equipo?",
+    "explanation": "La Sección 608 de la Ley de Aire Limpio prohíbe liberar intencionalmente refrigerantes Clase I, Clase II y sustitutos no exentos durante el servicio, mantenimiento, reparación o disposición final. Solo se permiten liberaciones mínimas inevitables (de minimis) durante una recuperación conforme usando conectores de baja pérdida y procedimientos adecuados.",
+    "options": {
+      "A": {
+        "text": "Liberaciones mínimas (de minimis) asociadas con intentos de buena fe para recuperar o reciclar refrigerante",
+        "rationale": "Bajo 40 CFR § 82.154(a), las pequeñas liberaciones de minimis que no pueden evitarse al seguir prácticas adecuadas de recuperación están exentas de la prohibición de liberación."
+      },
+      "B": {
+        "text": "Liberar una mezcla HFC después de recuperar el 80 por ciento de su carga nominal",
+        "rationale": "La Sección 608 prohíbe liberar intencionalmente sustitutos HFC no exentos sin importar qué porcentaje se haya recuperado."
+      },
+      "C": {
+        "text": "Purgar las mangueras de servicio a la atmósfera con refrigerante puro para desplazar el aire",
+        "rationale": "Usar refrigerante para expulsar aire o humedad de mangueras o líneas es una liberación intencional prohibida, no una liberación de minimis."
+      },
+      "D": {
+        "text": "Liberar cargas pequeñas menores de dos libras al reemplazar un filtro secador residencial",
+        "rationale": "No existe ninguna exención por tamaño de carga que permita a los técnicos liberar intencionalmente refrigerantes ODS o sustitutos no exentos al cambiar componentes."
+      }
+    }
+  },
+  "core-002": {
+    "topic": "Reglas de certificación de técnicos",
+    "stem": "Según las reglas de la Sección 608 de la EPA, ¿cuál es el plazo máximo que tiene una organización certificadora aprobada para entregar resultados y emitir la tarjeta de bolsillo después de un examen?",
+    "explanation": "Las organizaciones certificadoras deben notificar los resultados del examen y enviar o emitir tarjetas de bolsillo dentro de los 30 días posteriores a la fecha del examen. Una vez obtenidas, las credenciales de técnico EPA Sección 608 no vencen.",
+    "options": {
+      "A": {
+        "text": "Dentro de 10 días hábiles después de completar el examen",
+        "rationale": "El Apéndice D especifica un límite de 30 días calendario y no un plazo de 10 días hábiles."
+      },
+      "B": {
+        "text": "Dentro de 30 días a partir de la fecha del examen",
+        "rationale": "El Apéndice D de 40 CFR Parte 82 Subparte F exige que las organizaciones certificadoras notifiquen los resultados y emitan tarjetas dentro de los 30 días posteriores al examen."
+      },
+      "C": {
+        "text": "Dentro de 60 días a partir de la fecha del examen",
+        "rationale": "60 días excede la ventana máxima de emisión de 30 días permitida por el Apéndice D."
+      },
+      "D": {
+        "text": "Dentro de 90 días si el examen se administró en línea o por correo",
+        "rationale": "No aplica ninguna extensión de 90 días; el Apéndice D establece una ventana uniforme de 30 días desde la fecha de prueba."
+      }
+    }
+  },
+  "core-003": {
+    "topic": "Reclamación y propiedad",
+    "stem": "Un contratista mecánico recupera R-410A de una unidad de techo de supermercado y desea vender ese refrigerante recuperado al propietario de un edificio vecino. ¿Qué debe suceder antes de la transferencia?",
+    "explanation": "El refrigerante recuperado puede reciclarse en sitio y devolverse al mismo equipo o a otro equipo propiedad de la misma entidad. Antes de vender o transferir refrigerante recuperado a un propietario distinto, un reclamador certificado por la EPA debe reprocesarlo y probarlo según la pureza AHRI Standard 700.",
+    "options": {
+      "A": {
+        "text": "Un técnico puede bombearlo a través de dos filtros secadores de línea líquida y certificarlo visualmente",
+        "rationale": "El reciclaje en campo con filtros secadores solo es válido al devolver refrigerante a equipos del mismo propietario, no para venta a un nuevo dueño."
+      },
+      "B": {
+        "text": "El contratista puede venderlo tal cual si el comprador firma una exención de contaminación",
+        "rationale": "Las regulaciones federales no permiten exenciones privadas para eludir la reclamación obligatoria antes de transferir refrigerante usado a otro propietario."
+      },
+      "C": {
+        "text": "Debe ser procesado por un reclamador certificado por la EPA para cumplir con la pureza AHRI Standard 700",
+        "rationale": "Bajo 40 CFR §§ 82.154(d) y 82.164, el refrigerante usado transferido o vendido a un nuevo propietario debe ser reclamado a pureza AHRI Standard 700 por un reclamador certificado por la EPA."
+      },
+      "D": {
+        "text": "Solo los refrigerantes CFC y HCFC requieren reclamación antes de la reventa, mientras que los HFC no",
+        "rationale": "El requisito de reclamación para reventa aplica tanto a sustitutos no exentos como los HFC como a sustancias agotadoras de ozono Clase I y II."
+      }
+    }
+  },
+  "core-004": {
+    "topic": "Examen a libro abierto y certificación Universal",
+    "stem": "Un técnico aprobó un examen Tipo I por correo a libro abierto con 88 por ciento y luego aprueba Core, Tipo II y Tipo III en un centro de pruebas supervisado a libro cerrado. ¿Qué estatus de certificación posee el técnico?",
+    "explanation": "Aprobar Core, Tipo II y Tipo III a libro cerrado otorga certificaciones válidas de Tipo II y Tipo III, y el Tipo I por correo (sobre 84%) otorga Tipo I independiente. Sin embargo, el Apéndice D prohíbe usar una calificación Tipo I a libro abierto hacia la certificación Universal, por lo que debe aprobar Tipo I a libro cerrado para obtener Universal.",
+    "options": {
+      "A": {
+        "text": "Certificación Universal, porque las cuatro secciones fueron aprobadas sobre el 84 por ciento",
+        "rationale": "Para calificar a Universal debe aprobarse Tipo I a libro cerrado; las pruebas Tipo I por correo no se pueden combinar hacia Universal."
+      },
+      "B": {
+        "text": "Certificaciones Tipo I, Tipo II y Tipo III, con Tipo II y Tipo III de forma provisional",
+        "rationale": "Las credenciales de la EPA nunca son provisionales, y aprobar Core, Tipo II y Tipo III a libro cerrado otorga credenciales completas de Tipo II y Tipo III."
+      },
+      "C": {
+        "text": "Solo Core y Tipo I, porque está prohibido combinar exámenes presentados por separado",
+        "rationale": "La EPA permite combinar secciones supervisadas aprobadas por separado; la restricción aplica específicamente a exámenes a libro abierto o por correo."
+      },
+      "D": {
+        "text": "Tipo I, Tipo II y Tipo III por separado, pero NO certificación Universal",
+        "rationale": "Según el Apéndice D y las reglas de certificación de la EPA, las pruebas Tipo I a libro abierto o por correo no pueden combinarse con otras secciones para otorgar estatus Universal."
+      }
+    }
+  },
+  "core-005": {
+    "topic": "Cilindros de recuperación y transporte",
+    "stem": "¿Cuál es la capacidad líquida máxima permitida al llenar un cilindro recargable de recuperación aprobado por el DOT, y cada cuánto deben recalificarse los cilindros DOT-4BA o DOT-4BW?",
+    "explanation": "Nunca llene un cilindro de recuperación más allá del 80 por ciento de su capacidad líquida para que la expansión térmica en climas cálidos no sobrepresurice el recipiente ni active la válvula de alivio. Bajo 49 CFR § 180.209, los cilindros DOT-4BA y DOT-4BW deben recalificarse cada 5 años.",
+    "options": {
+      "A": {
+        "text": "80 por ciento de capacidad líquida por peso; recalificado cada 5 años",
+        "rationale": "Dejar un 20 por ciento de espacio de vapor evita la ruptura hidrostática por expansión térmica, y el DOT exige recalificación cada 5 años (generalmente prueba hidrostática) para cilindros DOT-4BA/4BW."
+      },
+      "B": {
+        "text": "90 por ciento de capacidad líquida por peso; recalificado cada 5 años",
+        "rationale": "Llenar al 90 por ciento deja espacio de vapor insuficiente para absorber aumentos de temperatura ambiente de forma segura."
+      },
+      "C": {
+        "text": "80 por ciento de capacidad líquida por peso; recalificado cada 10 años",
+        "rationale": "Los cilindros estándar de recuperación DOT-4BA y DOT-4BW requieren recalificación cada 5 años, no cada 10 años."
+      },
+      "D": {
+        "text": "85 por ciento de capacidad líquida por peso; recalificado cada 3 años",
+        "rationale": "Ni el llenado al 85 por ciento ni un periodo de reprueba de 3 años coinciden con las reglas estándar de seguridad y recalificación DOT."
+      }
+    }
+  },
+  "core-006": {
+    "topic": "Seguridad con refrigerantes A2L",
+    "stem": "Bajo las clasificaciones de seguridad ASHRAE evaluadas en los exámenes de la Sección 608, ¿cómo se categorizan los refrigerantes A2L como R-32 y R-454B?",
+    "explanation": "La norma ASHRAE 34 asigna 'A' para menor toxicidad y '2L' para menor inflamabilidad con velocidad de combustión lenta menor a 10 cm/s. R-32 y R-454B son refrigerantes A2L que requieren equipo de recuperación libre de chispas, ventilación y purga con nitrógeno antes de soldar.",
+    "options": {
+      "A": {
+        "text": "Mayor toxicidad y no inflamables",
+        "rationale": "Mayor toxicidad y no inflamable describe refrigerantes clase B1 como el R-123, no los A2L."
+      },
+      "B": {
+        "text": "Menor toxicidad y menor inflamabilidad",
+        "rationale": "En ASHRAE 34, la letra A indica menor toxicidad, el número 2 denota inflamabilidad y el sufijo L marca menor velocidad de combustión (levemente inflamable)."
+      },
+      "C": {
+        "text": "Menor toxicidad y mayor inflamabilidad",
+        "rationale": "Menor toxicidad y mayor inflamabilidad describe hidrocarburos clase A3 como R-290 y R-600a, no mezclas A2L."
+      },
+      "D": {
+        "text": "Mayor toxicidad y menor inflamabilidad",
+        "rationale": "La clase B2L se refiere a mayor toxicidad con menor inflamabilidad (como el amoníaco), mientras que A2L es menor toxicidad."
+      }
+    }
+  },
+  "core-007": {
+    "topic": "Cilindros A2L y práctica de soldadura",
+    "stem": "Un técnico llega a dar servicio a un sistema split cargado con R-454B y observa un cilindro nuevo en la camioneta. ¿Qué característica distingue a los cilindros inflamables A2L según la práctica de la industria?",
+    "explanation": "En la práctica de la industria (Guía AHRI K), los cilindros de refrigerante A2L tienen roscas de salida izquierdas (inversas) y una banda o franja roja en el hombro. Los técnicos deben usar adaptadores o mangueras compatibles de rosca izquierda y equipo clasificado para A2L.",
+    "options": {
+      "A": {
+        "text": "Un hombro gris sólido y roscas derechas CGA-660",
+        "rationale": "El cuerpo gris con parte superior amarilla identifica cilindros de recuperación, y las roscas derechas estándar se usan en cilindros no inflamables A1."
+      },
+      "B": {
+        "text": "Un tubo de inmersión desechable diseñado solo para carga líquida invertida",
+        "rationale": "Los tubos de inmersión se relacionan con la extracción de líquido, no con la identificación de seguridad de cilindros inflamables."
+      },
+      "C": {
+        "text": "Roscas izquierdas en la válvula del cilindro y una banda o marca roja cerca de la parte superior",
+        "rationale": "Según la práctica de la Guía AHRI K, los cilindros inflamables A2L y A3 usan roscas izquierdas (inversas) y banda roja superior para evitar conexiones accidentales con accesorios no inflamables."
+      },
+      "D": {
+        "text": "Conexiones abocinadas de latón estampadas exclusivamente para hidrocarburos A3",
+        "rationale": "Los cilindros A2L utilizan salidas CGA con rosca izquierda estandarizadas específicamente para refrigerantes levemente inflamables."
+      }
+    }
+  },
+  "core-008": {
+    "topic": "Multas civiles monetarias",
+    "stem": "Bajo los ajustes por inflación de 40 CFR § 19.4 vigentes para la aplicación en 2026, ¿cuál es la multa judicial civil máxima estatutaria por día por violación bajo la Sección 113(b) de la Ley de Aire Limpio?",
+    "explanation": "La EPA ajusta anualmente las multas civiles de la Ley de Aire Limpio bajo 40 CFR § 19.4. Para 2026 (manteniendo niveles de 2025 según OMB M-26-11), el máximo judicial civil estatutario es de $124,426 por día por violación, mientras que las multas administrativas llegan a $59,114/día ($472,901 de tope total).",
+    "options": {
+      "A": {
+        "text": "$11,823 por día por violación",
+        "rationale": "$11,823 por día es el tope de citación en campo bajo CAA § 113(d)(3), no el máximo judicial."
+      },
+      "B": {
+        "text": "$59,114 por día por violación",
+        "rationale": "$59,114 por día es la tarifa de multa administrativa bajo CAA § 113(d)(1), sujeta a un tope total administrativo de $472,901."
+      },
+      "C": {
+        "text": "$472,901 por día por violación",
+        "rationale": "$472,901 es el tope administrativo agregado total bajo § 113(d)(1), no una tarifa judicial diaria."
+      },
+      "D": {
+        "text": "$124,426 por día por violación",
+        "rationale": "La Tabla 1 de 40 CFR § 19.4 establece el máximo judicial civil estatutario bajo 42 U.S.C. § 7413(b) en $124,426 por día por violación."
+      }
+    }
+  },
+  "core-009": {
+    "topic": "Exención de aprendiz y definición de técnico",
+    "stem": "¿Cuándo puede un aprendiz sin certificación conectar legalmente manómetros y recuperar refrigerante de una unidad comercial de techo?",
+    "explanation": "Conectar mangueras y manómetros viola la integridad del circuito refrigerante y requiere certificación EPA Sección 608. Un ayudante no certificado solo puede realizar esas tareas mientras esté registrado en un programa de aprendizaje reconocido por el DOL o el estado (máximo 2 años) bajo supervisión cercana y continua de un técnico certificado.",
+    "options": {
+      "A": {
+        "text": "Cuando está registrado en un programa de aprendizaje reconocido por el DOL o el estado (hasta 2 años) Y bajo supervisión cercana y continua de un técnico certificado",
+        "rationale": "Bajo 40 CFR §§ 82.152 y 82.161 deben cumplirse ambos requisitos: registro válido DOL/SAC dentro del límite de 2 años y supervisión directa y continua."
+      },
+      "B": {
+        "text": "En cualquier momento durante su primer año de empleo siempre que un supervisor certificado firme la orden después",
+        "rationale": "Firmar después del trabajo no cumple las reglas de la EPA; la supervisión debe ser cercana y continua y el trabajador debe estar formalmente registrado como aprendiz."
+      },
+      "C": {
+        "text": "Hasta por 5 años después de iniciar la escuela técnica incluso sin registro formal ante el DOL",
+        "rationale": "Estar inscrito en una escuela técnica por sí solo no crea una exención de aprendiz, y el límite regulatorio es de 2 años desde el primer registro."
+      },
+      "D": {
+        "text": "Siempre que maneje solo sustitutos HFC, porque el registro de la Sección 608 aplica únicamente a ODS",
+        "rationale": "Los requisitos de certificación de técnicos de la Sección 608 se extienden a sustitutos no exentos incluidos los HFC."
+      }
+    }
+  },
+  "core-010": {
+    "topic": "Agotamiento de ozono y clases de refrigerantes",
+    "stem": "¿Qué familia de refrigerantes consiste en sustancias agotadoras de ozono Clase II que contienen hidrógeno, cloro, flúor y carbono?",
+    "explanation": "Los HCFC (hidroclorofluorocarbonos) como el R-22 y el R-123 contienen cloro y por ello agotan el ozono estratosférico, clasificándose como ODS Clase II bajo 40 CFR Parte 82. Su átomo de hidrógeno reduce la vida atmosférica frente a los CFC Clase I.",
+    "options": {
+      "A": {
+        "text": "CFC como R-11 y R-12",
+        "rationale": "Los CFC contienen cloro, flúor y carbono sin hidrógeno y se clasifican como sustancias agotadoras de ozono Clase I."
+      },
+      "B": {
+        "text": "HFC como R-134a y R-410A",
+        "rationale": "Los HFC contienen hidrógeno, flúor y carbono con cero cloro, por lo que tienen cero potencial de agotamiento del ozono."
+      },
+      "C": {
+        "text": "HCFC como R-22 y R-123",
+        "rationale": "Los hidroclorofluorocarbonos (HCFC) contienen hidrógeno, lo que permite que la mayoría de sus moléculas se descompongan en la atmósfera baja como sustancias Clase II."
+      },
+      "D": {
+        "text": "HFO como R-1234yf y R-1233zd(E)",
+        "rationale": "Los HFO son fluoroquímicos insaturados de GWP ultra bajo; el R-1234yf no tiene cloro y el R-1233zd(E) se trata como sustituto HFO y no como ODS Clase II."
+      }
+    }
+  }
+}

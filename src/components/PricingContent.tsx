@@ -1,11 +1,19 @@
 'use client';
 
 import Link from 'next/link';
-import { useState } from 'react';
-import { Check, CreditCard, ExternalLink, KeyRound, ShieldAlert } from 'lucide-react';
+import { useState, type FormEvent } from 'react';
+import {
+  Check,
+  CreditCard,
+  ExternalLink,
+  KeyRound,
+  ShieldAlert,
+  Ticket,
+} from 'lucide-react';
 import { useApp } from '@/components/AppProvider';
 import { DisclaimerBlock } from '@/components/DisclaimerBlock';
 import { PRICING_PLANS, REFUND_POLICY_TEXT } from '@/data/regulatoryConstants';
+import type { PaidPlanId } from '@/lib/billing/provider';
 import { webStripeBillingProvider } from '@/lib/billing/webStripeProvider';
 
 const DEV_UNLOCK_VISIBLE =
@@ -25,15 +33,24 @@ export function PricingContent({
     entitlement,
     bankCounts,
     openRestore,
+    openAccount,
+    authUser,
+    redeemTeamCode,
     refreshEntitlement,
+    locale,
   } = useApp();
-  const [loadingPlan, setLoadingPlan] = useState<'pass90' | 'weekly' | 'portal' | 'dev' | null>(null);
+  const [loadingPlan, setLoadingPlan] = useState<
+    PaidPlanId | 'portal' | 'dev' | 'redeem' | null
+  >(null);
   const [error, setError] = useState<string | null>(null);
+  const [seatCode, setSeatCode] = useState('');
+  const [redeemSuccess, setRedeemSuccess] = useState<string | null>(null);
 
+  const isEs = locale === 'es';
   const totalBankCount =
     bankCounts.core + bankCounts.type1 + bankCounts.type2 + bankCounts.type3;
 
-  const handleCheckout = async (plan: 'pass90' | 'weekly') => {
+  const handleCheckout = async (plan: PaidPlanId) => {
     setLoadingPlan(plan);
     setError(null);
     try {
@@ -69,7 +86,8 @@ export function PricingContent({
     setLoadingPlan('dev');
     setError(null);
     try {
-      const method = entitlement.isPro && entitlement.plan === 'dev' ? 'DELETE' : 'POST';
+      const method =
+        entitlement.isPro && entitlement.plan === 'dev' ? 'DELETE' : 'POST';
       const res = await fetch('/api/dev/unlock', { method });
       if (!res.ok) {
         const body = (await res.json().catch(() => ({}))) as { error?: string };
@@ -78,6 +96,26 @@ export function PricingContent({
       await refreshEntitlement();
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Dev unlock error.');
+    } finally {
+      setLoadingPlan(null);
+    }
+  };
+
+  const handleRedeemCode = async (e: FormEvent) => {
+    e.preventDefault();
+    if (!authUser) {
+      openAccount();
+      return;
+    }
+    setLoadingPlan('redeem');
+    setError(null);
+    setRedeemSuccess(null);
+    try {
+      const res = await redeemTeamCode(seatCode.trim());
+      setRedeemSuccess(`Joined ${res.team.name}! Pro access is now active.`);
+      setSeatCode('');
+    } catch (err) {
+      setError(err instanceof Error ? err.message : 'Could not redeem seat code.');
     } finally {
       setLoadingPlan(null);
     }
@@ -93,15 +131,30 @@ export function PricingContent({
 
   return (
     <div className="space-y-5">
+      <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-soft)] px-4 py-2.5 text-xs text-[var(--ink-secondary)]">
+        <strong className="text-[var(--ink-primary)]">
+          {isEs
+            ? 'Cero suscripciones recurrentes.'
+            : 'Zero recurring subscriptions, ever.'}
+        </strong>{' '}
+        {isEs
+          ? 'Paga una sola vez — cuesta menos que una tarifa de reexamen ($25–$50).'
+          : 'One-time passes only — costs less than a single failed retest fee ($25–$50).'}
+      </div>
+
       {entitlement.isPro && (
         <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--success-soft)] p-4 text-sm text-[var(--success)]">
           <p className="font-semibold">
             Pro access is active
-            {entitlement.plan === 'pass90'
-              ? ' (90-Day Exam Pass)'
-              : entitlement.plan === 'weekly'
-                ? ' (Weekly Cram Pass)'
-                : ' (Dev Preview)'}
+            {entitlement.plan === 'cram14'
+              ? ' (14-Day Cram Pass)'
+              : entitlement.plan === 'pass90'
+                ? ' (90-Day Exam Pass)'
+                : entitlement.plan === 'team15'
+                  ? ` (Team Pass${entitlement.teamName ? ` — ${entitlement.teamName}` : ''})`
+                  : entitlement.plan === 'weekly'
+                    ? ' (Legacy Weekly Pass)'
+                    : ' (Dev Preview)'}
             {expiryText ? ` — valid through ${expiryText}` : ''}.
           </p>
           {entitlement.plan === 'weekly' && (
@@ -114,7 +167,7 @@ export function PricingContent({
               <CreditCard className="h-4 w-4" aria-hidden="true" />
               {loadingPlan === 'portal'
                 ? 'Opening portal...'
-                : 'Manage Subscription / Cancel'}
+                : 'Manage Legacy Subscription / Cancel'}
             </button>
           )}
         </div>
@@ -129,9 +182,50 @@ export function PricingContent({
         </div>
       )}
 
-      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-3">
+        {/* 14-Day Cram Pass */}
+        <div className="flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-5">
+          <div>
+            <h3 className="text-base font-bold text-[var(--ink-primary)]">
+              {PRICING_PLANS.cram14.name}
+            </h3>
+            <div className="mt-2 flex items-baseline gap-1.5">
+              <span className="font-mono text-2xl font-bold text-[var(--ink-primary)] tabular-nums">
+                {PRICING_PLANS.cram14.priceDisplay}
+              </span>
+              <span className="text-xs text-[var(--ink-muted)]">
+                {PRICING_PLANS.cram14.cadenceLabel}
+              </span>
+            </div>
+            <p className="mt-2 text-xs text-[var(--ink-secondary)]">
+              {PRICING_PLANS.cram14.summary}
+            </p>
+            <ul className="mt-4 space-y-2 text-xs text-[var(--ink-primary)]">
+              <li className="flex items-start gap-2">
+                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--success)]" aria-hidden="true" />
+                <span>Full Pro bank, Section &amp; Custom Retake mocks</span>
+              </li>
+              <li className="flex items-start gap-2">
+                <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--success)]" aria-hidden="true" />
+                <span>Mistakes Deck &amp; full-bank Van Audio Cram</span>
+              </li>
+            </ul>
+          </div>
+
+          <button
+            type="button"
+            onClick={() => handleCheckout('cram14')}
+            disabled={loadingPlan !== null}
+            className="tactile-press mt-5 min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--canvas)] px-4 text-sm font-semibold text-[var(--ink-primary)] hover-surface disabled:opacity-60"
+          >
+            {loadingPlan === 'cram14'
+              ? 'Redirecting...'
+              : 'Get 14-Day Pass — $12.99'}
+          </button>
+        </div>
+
         {/* 90-Day Exam Pass */}
-        <div className="flex flex-col justify-between rounded-2xl border border-[var(--accent)] bg-[var(--card)] p-5">
+        <div className="flex flex-col justify-between rounded-2xl border-2 border-[var(--accent)] bg-[var(--card)] p-5">
           <div>
             <div className="flex items-baseline justify-between gap-2">
               <h3 className="text-base font-bold text-[var(--ink-primary)]">
@@ -155,15 +249,15 @@ export function PricingContent({
             <ul className="mt-4 space-y-2 text-xs text-[var(--ink-primary)]">
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--success)]" aria-hidden="true" />
-                <span>Full {totalBankCount > 40 ? `${totalBankCount}` : '640+'} question bank (40 seed live now)</span>
+                <span>Full {totalBankCount > 40 ? `${totalBankCount}` : '640+'} question bank (EN/ES)</span>
               </li>
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--success)]" aria-hidden="true" />
-                <span>Unlimited 25-Q Section &amp; 100-Q Universal Mock Exams</span>
+                <span>Unlimited Section, Retake &amp; 100-Q Universal Mocks</span>
               </li>
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--success)]" aria-hidden="true" />
-                <span>Mistakes Deck (2-session mastery), A2L &amp; 2026 field tracks, offline cache</span>
+                <span>Mistakes Deck, A2L &amp; 2026 field tracks, offline cache</span>
               </li>
             </ul>
           </div>
@@ -176,60 +270,104 @@ export function PricingContent({
           >
             {loadingPlan === 'pass90'
               ? 'Redirecting...'
-              : 'Get 90-Day Exam Pass — $24.99'}
+              : 'Get 90-Day Pass — $24.99'}
           </button>
         </div>
 
-        {/* Weekly Cram Pass */}
+        {/* Shop / School Team Pass */}
         <div className="flex flex-col justify-between rounded-2xl border border-[var(--border-hairline)] bg-[var(--card)] p-5">
           <div>
             <h3 className="text-base font-bold text-[var(--ink-primary)]">
-              {PRICING_PLANS.weekly.name}
+              {PRICING_PLANS.team15.name}
             </h3>
             <div className="mt-2 flex items-baseline gap-1.5">
               <span className="font-mono text-2xl font-bold text-[var(--ink-primary)] tabular-nums">
-                {PRICING_PLANS.weekly.priceDisplay}
+                {PRICING_PLANS.team15.priceDisplay}
               </span>
               <span className="text-xs text-[var(--ink-muted)]">
-                {PRICING_PLANS.weekly.cadenceLabel}
+                {PRICING_PLANS.team15.cadenceLabel}
               </span>
             </div>
             <p className="mt-2 text-xs text-[var(--ink-secondary)]">
-              {PRICING_PLANS.weekly.summary}
+              {PRICING_PLANS.team15.summary}
             </p>
             <ul className="mt-4 space-y-2 text-xs text-[var(--ink-primary)]">
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--success)]" aria-hidden="true" />
-                <span>All Pro mocks, full bank, Mistakes Deck &amp; filters</span>
+                <span>15 technician seats + cohort invite codes</span>
               </li>
               <li className="flex items-start gap-2">
                 <Check className="mt-0.5 h-3.5 w-3.5 shrink-0 text-[var(--success)]" aria-hidden="true" />
-                <span>Ideal for final week exam cramming</span>
+                <span>Apprentice Readiness Roster &amp; verified reports</span>
               </li>
             </ul>
           </div>
 
-          <div className="mt-5 space-y-2.5">
-            <p className="rounded-lg bg-[var(--surface-soft)] p-2.5 text-[11px] leading-relaxed text-[var(--ink-secondary)]">
-              {PRICING_PLANS.weekly.checkoutDisclosure}
-            </p>
-            <button
-              type="button"
-              onClick={() => handleCheckout('weekly')}
-              disabled={loadingPlan !== null}
-              className="tactile-press min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--canvas)] px-4 text-sm font-semibold text-[var(--ink-primary)] hover-surface disabled:opacity-60"
-            >
-              {loadingPlan === 'weekly'
-                ? 'Redirecting...'
-                : 'Start Weekly Cram Pass — $9.99/wk'}
-            </button>
-          </div>
+          <button
+            type="button"
+            onClick={() => handleCheckout('team15')}
+            disabled={loadingPlan !== null}
+            className="tactile-press mt-5 min-h-[44px] w-full rounded-xl border border-[var(--border-strong)] bg-[var(--canvas)] px-4 text-sm font-semibold text-[var(--ink-primary)] hover-surface disabled:opacity-60"
+          >
+            {loadingPlan === 'team15'
+              ? 'Redirecting...'
+              : 'Buy Team Pass — $199'}
+          </button>
         </div>
       </div>
 
-      {/* Refund Summary + Restore + Dev Mode */}
+      {/* Inline Shop / School Seat Code Redemption */}
+      <form
+        onSubmit={handleRedeemCode}
+        className="rounded-xl border border-[var(--border-hairline)] bg-[var(--card)] p-4 text-xs"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2 font-semibold text-[var(--ink-primary)]">
+            <Ticket className="h-4 w-4 text-[var(--accent)]" aria-hidden="true" />
+            <span>
+              {isEs ? '¿Tienes un código de Taller o Escuela?' : 'Have a Shop or School Seat Code?'}
+            </span>
+          </div>
+          {!authUser && (
+            <span className="text-[11px] text-[var(--ink-muted)]">
+              {isEs ? 'Requiere iniciar sesión' : 'Sign in required to claim seat'}
+            </span>
+          )}
+        </div>
+        <div className="mt-2.5 flex flex-wrap gap-2">
+          <input
+            type="text"
+            value={seatCode}
+            onChange={(e) => setSeatCode(e.target.value.toUpperCase())}
+            placeholder="CERT608-XXXX-XXXX"
+            className="min-h-[44px] flex-1 rounded-lg border border-[var(--border-strong)] bg-[var(--canvas)] px-3 font-mono text-xs uppercase text-[var(--ink-primary)]"
+          />
+          <button
+            type="submit"
+            disabled={loadingPlan === 'redeem' || (!seatCode.trim() && Boolean(authUser))}
+            className="tactile-press min-h-[44px] rounded-lg bg-[var(--accent)] px-4 text-xs font-semibold text-[var(--accent-ink)] disabled:opacity-55"
+          >
+            {!authUser
+              ? isEs
+                ? 'Entrar y Canjear'
+                : 'Sign In & Redeem'
+              : loadingPlan === 'redeem'
+                ? 'Claiming...'
+                : isEs
+                  ? 'Canjear Cupo'
+                  : 'Redeem Seat'}
+          </button>
+        </div>
+        {redeemSuccess && (
+          <p className="mt-2 font-medium text-[var(--success)]">{redeemSuccess}</p>
+        )}
+      </form>
+
+      {/* Refund Summary + Restore + Links */}
       <div className="rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-soft)] p-4 text-xs text-[var(--ink-secondary)]">
-        <p className="font-medium text-[var(--ink-primary)]">Refund &amp; Cancellation Summary</p>
+        <p className="font-medium text-[var(--ink-primary)]">
+          Refund &amp; Cancellation Summary
+        </p>
         <p className="mt-1 leading-relaxed">{REFUND_POLICY_TEXT}</p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <button
@@ -241,6 +379,13 @@ export function PricingContent({
             Restore Purchase
           </button>
 
+          <Link
+            href="/team"
+            onClick={onNavigate}
+            className="inline-flex min-h-[44px] items-center px-1.5 text-xs font-medium text-[var(--accent)] hover:underline"
+          >
+            Team Dashboard
+          </Link>
           <Link
             href="/privacy"
             onClick={onNavigate}

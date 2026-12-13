@@ -17,19 +17,19 @@ export default function PrivacyPage() {
 
       <section className="space-y-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
         <h2 className="text-base font-bold text-[var(--ink-primary)]">
-          1. Local-First Study Storage
+          1. Local-First Study Storage &amp; Optional Cloud Sync
         </h2>
         <p>
-          Cert608 requires no user account or login. Your quiz attempts, readiness calculations, mistakes deck, bookmarks, and in-progress mock exam drafts are stored locally on your device using browser <code className="font-mono text-xs">localStorage</code> and IndexedDB.
+          Cert608 requires no account or login to study or take the diagnostic. By default, quiz attempts, readiness calculations, mistakes deck, bookmarks, and active mock exam drafts stay locally on your device using browser <code className="font-mono text-xs">localStorage</code> and IndexedDB. If you optionally sign in with a passwordless email code, your progress snapshot and profile display name are synced to our PostgreSQL database so you can study across devices or participate in a Shop / School Team roster.
         </p>
       </section>
 
       <section className="space-y-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
         <h2 className="text-base font-bold text-[var(--ink-primary)]">
-          2. Strictly Necessary Entitlement Cookie
+          2. Strictly Necessary Cookies &amp; Shareable Reports
         </h2>
         <p>
-          When you purchase Pro access, {LEGAL_ENTITY} sets a single strictly necessary, cryptographically signed <code className="font-mono text-xs">HttpOnly</code> cookie (<code className="font-mono text-xs">cert608_entitlement</code>) so the server can verify your access to Pro questions and subscription billing management.
+          When you purchase Pro access or sign in, {LEGAL_ENTITY} sets strictly necessary, cryptographically signed <code className="font-mono text-xs">HttpOnly</code> cookies (<code className="font-mono text-xs">cert608_entitlement</code> and <code className="font-mono text-xs">cert608_session</code>). If you explicitly generate a verifiable Readiness Report, the candidate name and readiness summary you submit are stored so anyone with the report code can verify it.
         </p>
       </section>
 

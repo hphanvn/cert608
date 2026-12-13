@@ -4,6 +4,12 @@ export interface RateLimitResult {
   remaining?: number;
 }
 
+const devBuckets = new Map<string, { count: number; resetAtMs: number }>();
+
+export function resetDevRateLimitsForTests(): void {
+  devBuckets.clear();
+}
+
 export function isUpstashConfigured(): boolean {
   return Boolean(
     process.env.UPSTASH_REDIS_REST_URL?.trim() &&
@@ -23,7 +29,25 @@ export async function checkRateLimit(options: {
     if (process.env.NODE_ENV === 'production') {
       return { allowed: false, configured: false };
     }
-    return { allowed: true, configured: false };
+    const nowMs = Date.now();
+    const existing = devBuckets.get(options.key);
+    if (!existing || nowMs >= existing.resetAtMs) {
+      devBuckets.set(options.key, {
+        count: 1,
+        resetAtMs: nowMs + options.windowSeconds * 1000,
+      });
+      return {
+        allowed: true,
+        configured: false,
+        remaining: Math.max(0, options.limit - 1),
+      };
+    }
+    existing.count += 1;
+    return {
+      allowed: existing.count <= options.limit,
+      configured: false,
+      remaining: Math.max(0, options.limit - existing.count),
+    };
   }
 
   const pipelineRes = await fetch(`${baseUrl}/pipeline`, {
@@ -48,11 +72,14 @@ export async function checkRateLimit(options: {
   const ttl = Number(results[1]?.result ?? -1);
 
   if (ttl < 0) {
-    await fetch(`${baseUrl}/expire/${encodeURIComponent(options.key)}/${options.windowSeconds}`, {
-      method: 'POST',
-      headers: { Authorization: `Bearer ${token}` },
-      cache: 'no-store',
-    });
+    await fetch(
+      `${baseUrl}/expire/${encodeURIComponent(options.key)}/${options.windowSeconds}`,
+      {
+        method: 'POST',
+        headers: { Authorization: `Bearer ${token}` },
+        cache: 'no-store',
+      },
+    );
   }
 
   return {

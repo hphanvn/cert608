@@ -33,9 +33,15 @@ export default function TermsPage() {
 
       <section className="space-y-2 text-sm leading-relaxed text-[var(--ink-secondary)]">
         <h2 className="text-base font-bold text-[var(--ink-primary)]">
-          2. Paid Plans, Auto-Renewal &amp; Cancellation
+          2. One-Time Paid Passes &amp; Team Seats
         </h2>
         <ul className="list-disc space-y-1.5 pl-5">
+          <li>
+            <strong className="text-[var(--ink-primary)]">
+              {PRICING_PLANS.cram14.name} ({PRICING_PLANS.cram14.priceDisplay} one-time):
+            </strong>{' '}
+            {PRICING_PLANS.cram14.summary}
+          </li>
           <li>
             <strong className="text-[var(--ink-primary)]">
               {PRICING_PLANS.pass90.name} ({PRICING_PLANS.pass90.priceDisplay} one-time):
@@ -44,9 +50,9 @@ export default function TermsPage() {
           </li>
           <li>
             <strong className="text-[var(--ink-primary)]">
-              {PRICING_PLANS.weekly.name} ({PRICING_PLANS.weekly.priceDisplay}/week):
+              {PRICING_PLANS.team15.name} ({PRICING_PLANS.team15.priceDisplay} one-time):
             </strong>{' '}
-            {PRICING_PLANS.weekly.summary}
+            {PRICING_PLANS.team15.summary}
           </li>
         </ul>
       </section>

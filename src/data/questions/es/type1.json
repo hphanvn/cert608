@@ -1,0 +1,232 @@
+{
+  "type1-001": {
+    "topic": "Definición de equipo pequeño",
+    "stem": "¿Qué equipo cumple con la definición regulatoria de la EPA de equipo pequeño (small appliance) bajo la certificación Tipo I?",
+    "explanation": "40 CFR § 82.152 define un equipo pequeño como equipo fabricado, cargado y sellado herméticamente en su totalidad en una fábrica que contiene 5 lb o menos de refrigerante. Ejemplos incluyen refrigeradores domésticos, congeladores, aires de ventana, deshumidificadores y máquinas expendedoras.",
+    "options": {
+      "A": {
+        "text": "Una bomba de calor residencial split precargada de fábrica con 8 libras de R-410A y soldada en campo",
+        "rationale": "Los sistemas split requieren ensamblaje de tubería en campo y superan el límite de 5 libras, ubicándose bajo Tipo II."
+      },
+      "B": {
+        "text": "Un aire acondicionado de ventana fabricado, cargado y sellado herméticamente en fábrica con 3.5 libras de refrigerante",
+        "rationale": "Bajo 40 CFR § 82.152, un equipo pequeño es fabricado, cargado y sellado herméticamente por completo en fábrica con 5 libras o menos de refrigerante."
+      },
+      "C": {
+        "text": "Un enfriador de supermercado con compresor abierto cargado en sitio con 4.5 libras de R-404A",
+        "rationale": "Los sistemas de accionamiento abierto cargados en sitio no son equipos pequeños sellados herméticamente de fábrica."
+      },
+      "D": {
+        "text": "Un aire acondicionado de cabina de tractor agrícola con 3 libras de R-134a",
+        "rationale": "Los sistemas de enfriamiento de cabinas de vehículos todo terreno menores de 20 libras con compresor abierto son equipos tipo MVAC, no equipos pequeños estacionarios."
+      }
+    }
+  },
+  "type1-002": {
+    "topic": "Porcentajes de recuperación en equipos pequeños",
+    "stem": "Un técnico da servicio a un refrigerador doméstico de 2018 con compresor operativo usando una máquina de recuperación fabricada en 2015. ¿Cuál es la eficiencia mínima de recuperación requerida si no evacua a 4 pulgadas de Hg de vacío?",
+    "explanation": "Para equipos pequeños atendidos con equipo de recuperación fabricado el 15 de noviembre de 1993 o después, el estándar requerido es 90 por ciento de recuperación si el compresor del equipo funciona, 80 por ciento si no funciona, o evacuación a 4 in Hg de vacío.",
+    "options": {
+      "A": {
+        "text": "80 por ciento del refrigerante en el refrigerador",
+        "rationale": "El 80 por ciento aplica cuando el compresor del equipo no funciona o cuando la máquina de recuperación se fabricó antes del 15 de noviembre de 1993."
+      },
+      "B": {
+        "text": "95 por ciento del refrigerante en el refrigerador",
+        "rationale": "El 95 por ciento es una cifra de MVAC vehicular o superior que no se usa en los requisitos de § 82.156 para equipos pequeños."
+      },
+      "C": {
+        "text": "90 por ciento del refrigerante en el refrigerador",
+        "rationale": "Como el equipo de recuperación fue fabricado el 15 de noviembre de 1993 o después y el compresor del refrigerador funciona, 40 CFR § 82.156(b) exige 90 por ciento de recuperación (o 4 in Hg de vacío)."
+      },
+      "D": {
+        "text": "10 pulgadas de Hg de vacío",
+        "rationale": "10 pulgadas de Hg de vacío aplica a ciertos equipos medianos y de alta presión más grandes en la Tabla 1, no a equipos pequeños."
+      }
+    }
+  },
+  "type1-003": {
+    "topic": "Fecha de fabricación del equipo de recuperación",
+    "stem": "En los requisitos de evacuación de 40 CFR § 82.156 para equipos pequeños, ¿a qué se refiere la fecha límite de fabricación del 15 de noviembre de 1993?",
+    "explanation": "La división 'antes' versus 'el 15 de noviembre de 1993 o después' en 40 CFR § 82.156 siempre se refiere a la fecha de fabricación del equipo de recuperación o reciclaje, nunca a la antigüedad del refrigerador, congelador o aire acondicionado que se repara.",
+    "options": {
+      "A": {
+        "text": "La fecha en que el propio equipo pequeño salió de la fábrica",
+        "rationale": "Un error común es vincular la fecha al refrigerador o aire de ventana, cuando la norma la vincula al equipo de servicio."
+      },
+      "B": {
+        "text": "La fecha en que se fabricó el equipo de recuperación o reciclaje usado por el técnico",
+        "rationale": "La Sección 82.156 diferencia el vacío y la eficiencia requeridos según si la máquina de recuperación o reciclaje se fabricó antes o a partir del 15 de noviembre de 1993."
+      },
+      "C": {
+        "text": "La fecha en que el técnico obtuvo por primera vez la certificación Tipo I",
+        "rationale": "Las fechas de certificación de técnico no caducan y nunca alteran los niveles de evacuación exigidos."
+      },
+      "D": {
+        "text": "La fecha en que el cilindro de refrigerante aprobó su recalificación hidrostática",
+        "rationale": "La recalificación de cilindros sigue un intervalo DOT de 5 años bajo 49 CFR § 180.209 y no guarda relación con el umbral de 1993."
+      }
+    }
+  },
+  "type1-004": {
+    "topic": "Recuperación pasiva dependiente del sistema",
+    "stem": "¿Hasta qué límite de carga total del equipo puede utilizarse un dispositivo de recuperación pasivo (dependiente del sistema) no instalado permanentemente?",
+    "explanation": "40 CFR § 82.156(e) restringe el equipo de recuperación dependiente del sistema (pasivo) a equipos con 15 lb o menos de refrigerante (salvo que esté instalado permanentemente como unidad de bombeo). En una bolsa o cilindro pasivo, el compresor o la presión interna del equipo pequeño impulsa la salida del refrigerante.",
+    "options": {
+      "A": {
+        "text": "5 libras o menos",
+        "rationale": "5 libras es el límite de definición para equipos pequeños, mientras que § 82.156(e) permite recuperación pasiva hasta un tope de carga mayor."
+      },
+      "B": {
+        "text": "15 libras o menos",
+        "rationale": "Bajo 40 CFR § 82.156(e), el equipo dependiente del sistema no puede usarse en equipos con carga total superior a 15 libras salvo que sea una unidad fija de bombeo."
+      },
+      "C": {
+        "text": "50 libras o menos",
+        "rationale": "50 libras es el umbral de reparación de fugas ODS de la Sección 608 bajo § 82.157, muy por encima del límite de recuperación pasiva."
+      },
+      "D": {
+        "text": "200 libras o menos",
+        "rationale": "200 libras es el límite de carga en la Tabla 1 para sistemas de alta y mediana presión, no un límite de recuperación pasiva."
+      }
+    }
+  },
+  "type1-005": {
+    "topic": "Seguridad con hidrocarburos A3 en equipos pequeños",
+    "stem": "Un técnico debe reemplazar un compresor sellado en un refrigerador residencial moderno cargado con 55 gramos de R-600a (isobutano). ¿Qué práctica es esencial durante el servicio?",
+    "explanation": "El R-600a (isobutano) y el R-290 (propano) son refrigerantes A3 de alta inflamabilidad cada vez más comunes en equipos pequeños modernos. Aunque la EPA exime ciertos usos finales aprobados de la prohibición de liberación, los técnicos deben usar herramientas a prueba de chispas, ventilar y purgar con nitrógeno inerte antes de soldar.",
+    "options": {
+      "A": {
+        "text": "Soldar el tubo de succión con soplete abierto en cuanto la presión llegue a 2 psig",
+        "rationale": "Aplicar soplete mientras queda R-600a inflamable dentro de las líneas crea un grave riesgo de incendio y explosión."
+      },
+      "B": {
+        "text": "Recuperar el R-600a con una bomba de vacío estándar sin protección antichispas dentro de un armario cerrado",
+        "rationale": "Los motores con escobillas y relés estándar pueden encender hidrocarburos clase A3, especialmente en espacios sin ventilación."
+      },
+      "C": {
+        "text": "Usar herramientas libres de chispas en un área bien ventilada, retirar el refrigerante y purgar con nitrógeno seco antes de soldar",
+        "rationale": "El R-600a es un refrigerante clase A3 de alta inflamabilidad que exige equipo libre de chispas, ventilación continua y purga con nitrógeno antes de usar soplete."
+      },
+      "D": {
+        "text": "Lavar el evaporador con solvente líquido R-113 para neutralizar la inflamabilidad",
+        "rationale": "El R-113 es un CFC Clase I eliminado y usarlo como solvente de limpieza que pueda liberarse al aire viola las reglas federales."
+      }
+    }
+  },
+  "type1-006": {
+    "topic": "Verificación de disposición segura de equipos pequeños",
+    "stem": "Bajo las reglas de disposición segura de 40 CFR § 82.155, ¿qué debe obtener un reciclador de chatarra al aceptar equipos pequeños desechados sin recuperar personalmente su refrigerante?",
+    "explanation": "Quienes realizan el paso final de disposición de equipos pequeños deben recuperar cualquier refrigerante no exento restante (a 4 in Hg de vacío o 80/90% según corresponda) O bien obtener una declaración firmada del proveedor confirmando su extracción previa y conservar registros por 3 años.",
+    "options": {
+      "A": {
+        "text": "Una declaración firmada del proveedor que verifique que todo refrigerante no exento fue retirado adecuadamente antes de la entrega",
+        "rationale": "40 CFR § 82.155(b) permite a los recicladores finales aceptar equipos si el proveedor firma una verificación de recuperación previa conforme, conservada por 3 años."
+      },
+      "B": {
+        "text": "Una copia del recibo original de venta al por menor que muestre la fecha de fabricación",
+        "rationale": "Los recibos de compra no documentan la recuperación del refrigerante antes del desecho."
+      },
+      "C": {
+        "text": "Un permiso notariado del jefe de bomberos local autorizando el entierro en vertedero",
+        "rationale": "La verificación de disposición segura de la Sección 608 es una declaración federal firmada por el proveedor, no un permiso local de bomberos."
+      },
+      "D": {
+        "text": "Nada, porque los equipos menores de 5 libras están exentos de recuperación al desecharse",
+        "rationale": "El refrigerante debe recuperarse de equipos pequeños con ODS o sustitutos HFC no exentos antes de su disposición final o chatarrización."
+      }
+    }
+  },
+  "type1-007": {
+    "topic": "Válvulas de acceso y tubos de proceso",
+    "stem": "Un técnico instala una válvula perforadora sin soldadura (line-tap) en el tubo de proceso de un refrigerador pequeño para recuperar R-134a. Tras completar la reparación y sellar el sistema, ¿qué debe hacer con la válvula perforadora?",
+    "explanation": "Las válvulas perforadoras temporales sin soldadura tienden a presentar fugas en sus empaques con el tiempo. Después de recuperar y reparar, se deben retirar las válvulas temporales e instalar un puerto soldado permanente o prensar y soldar el tubo de proceso (con purga inerte para inflamables).",
+    "options": {
+      "A": {
+        "text": "Dejarla instalada permanentemente como puerto de conveniencia en cada refrigerador",
+        "rationale": "Las válvulas perforadoras de montura dependen de empaques elastoméricos que suelen deteriorarse y fugar con el tiempo."
+      },
+      "B": {
+        "text": "Apretar un poco más la aguja perforadora y envolver la válvula con cinta aislante",
+        "rationale": "La cinta aislante no contiene la presión del refrigerante y apretar en exceso puede deformar los tubos delgados de cobre."
+      },
+      "C": {
+        "text": "Retirar la válvula perforadora después del servicio en lugar de dejar una válvula de montura con empaque instalada permanentemente",
+        "rationale": "La práctica estándar Tipo I retira las válvulas perforadoras temporales y deja un tubo soldado/sellado o una conexión soldada permanente para evitar fugas futuras."
+      },
+      "D": {
+        "text": "Desatornillar la aguja perforadora mientras el compresor funciona a plena presión de descarga",
+        "rationale": "Retirar un ensamblaje perforador bajo presión liberaría refrigerante y rociaría aceite."
+      }
+    }
+  },
+  "type1-008": {
+    "topic": "Recuperación con compresor inoperativo",
+    "stem": "Al intentar recuperar R-134a de un congelador con compresor trabado usando una bolsa pasiva dependiente del sistema, ¿por qué acceder solo al lado de alta fallará en extraer todo el refrigerante?",
+    "explanation": "Si el compresor de un equipo pequeño no funciona, las válvulas internas o un tubo capilar obstruido bloquean la igualación. Usar solo recuperación pasiva dejará refrigerante atrapado; los técnicos deben acceder tanto al lado de alta como al de baja con una máquina de recuperación activa (autónoma).",
+    "options": {
+      "A": {
+        "text": "Las bolsas pasivas solo absorben CFC y no pueden recolectar moléculas de HFC",
+        "rationale": "Las bolsas pasivas dependen de la presión del equipo sin importar si es CFC o HFC, aunque no pueden hacer vacío en un sistema inoperativo."
+      },
+      "B": {
+        "text": "El R-134a se solidifica dentro de los tubos capilares por debajo de 70°F de temperatura ambiente",
+        "rationale": "El R-134a hierve a -15°F a presión atmosférica y permanece fluido, no sólido, a temperatura ambiente."
+      },
+      "C": {
+        "text": "La EPA prohíbe conectar cualquier manguera al lado de baja de equipos pequeños",
+        "rationale": "Conectar tanto al lado de alta como al de baja suele ser necesario en sistemas con compresor trabado o dispositivos medidores restringidos."
+      },
+      "D": {
+        "text": "Las válvulas internas del compresor y válvulas de retención restringen la migración entre los lados de alta y baja cuando el compresor no gira",
+        "rationale": "Con un compresor inoperativo, el refrigerante puede quedar atrapado entre el tubo capilar o las válvulas del compresor a menos que se acceda a ambos lados."
+      }
+    }
+  },
+  "type1-009": {
+    "topic": "Límites de carga A3 y exenciones de liberación",
+    "stem": "¿Qué afirmación describe con precisión la regla de liberación de la Sección 608 de la EPA para refrigerantes hidrocarburos como el R-290 (propano) en congeladores comerciales pequeños?",
+    "explanation": "La EPA exime al R-290, R-600a y R-441A de la prohibición de liberación de la Sección 608 solo en usos finales específicos aprobados por SNAP (como refrigeradores domésticos autónomos, refrigeración minorista y aire acondicionado de cuarto dentro de límites estrictos de carga). La seguridad sigue exigiendo ventilación y ausencia de fuentes de ignición.",
+    "options": {
+      "A": {
+        "text": "Las exenciones de recuperación y liberación aplican únicamente a usos finales específicos aprobados por SNAP y sus límites de carga",
+        "rationale": "Bajo 40 CFR § 82.154(a)(1), R-290, R-600a y R-441A están exentos solo dentro de usos finales aprobados listados; la exención no puede generalizarse a sistemas no aprobados."
+      },
+      "B": {
+        "text": "El R-290 puede liberarse en interiores junto a calentadores de agua a gas porque los refrigerantes naturales nunca se encienden en cuartos pequeños",
+        "rationale": "El R-290 es un hidrocarburo A3 altamente inflamable que presenta graves riesgos de ignición cerca de llamas abiertas o superficies calientes."
+      },
+      "C": {
+        "text": "El R-290 es un ODS Clase II que siempre debe evacuarse a 25 mm Hg absolutos",
+        "rationale": "El propano contiene cero cloro y cero potencial de agotamiento del ozono, y 25 mm Hg absolutos corresponde a chillers de baja presión Tipo III."
+      },
+      "D": {
+        "text": "Cualquier técnico sin certificación Sección 608 puede dar servicio a sistemas R-404A siempre que tenga capacitación en R-290",
+        "rationale": "Dar servicio a equipos HFC no exentos como R-404A sigue exigiendo certificación completa EPA Sección 608."
+      }
+    }
+  },
+  "type1-010": {
+    "topic": "Certificación del equipo de recuperación y verificación de presión",
+    "stem": "Antes de iniciar la recuperación de refrigerante en un equipo pequeño desconocido, ¿por qué debe el técnico inspeccionar la placa de datos y comparar la presión estática con la temperatura?",
+    "explanation": "Verificar la placa del equipo y comparar la presión estática contra una tabla de presión-temperatura revela si hay contaminación por aire/nitrógeno o un refrigerante inesperado (incluidos hidrocarburos o mezclas), protegiendo la seguridad y evitando contaminar los cilindros de recuperación.",
+    "options": {
+      "A": {
+        "text": "Porque las altas temperaturas ambiente convierten al R-134a en un refrigerante de chiller de baja presión",
+        "rationale": "La clasificación de presión está fija a 104°F en 40 CFR § 82.152; la temperatura ambiente no cambia la clase regulatoria de un refrigerante."
+      },
+      "B": {
+        "text": "Porque la EPA exige registrar el número de serie del compresor antes de cada visita residencial",
+        "rationale": "La EPA no exige registrar los números de serie de compresores de refrigeradores domésticos antes de una recuperación rutinaria."
+      },
+      "C": {
+        "text": "Para confirmar si la fecha de fabricación del equipo es anterior al 15 de noviembre de 1993 para las metas de vacío de la Tabla 1",
+        "rationale": "Los equipos pequeños no usan los niveles múltiples de la Tabla 1, y la fecha de 1993 se refiere al equipo de recuperación y no al electrodoméstico."
+      },
+      "D": {
+        "text": "Para determinar si hay no condensables, nitrógeno o un refrigerante mezclado o inflamable antes de contaminar tanques o arriesgar un incendio",
+        "rationale": "Revisar la placa y comparar presión estática contra temperatura de saturación ambiente detecta no condensables o refrigerantes mal identificados antes de recuperar."
+      }
+    }
+  }
+}

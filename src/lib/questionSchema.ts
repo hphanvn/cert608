@@ -87,6 +87,34 @@ export const QuestionSchema = z
 
 export const QuestionListSchema = z.array(QuestionSchema);
 
+export const QuestionOptionTranslationSchema = z.object({
+  text: z.string().trim().min(1, 'Translated option text must be non-empty'),
+  rationale: z
+    .string()
+    .trim()
+    .min(20, 'Translated option rationale must be at least 20 characters'),
+});
+
+export const QuestionTranslationSchema = z.object({
+  topic: z.string().trim().min(1, 'Translated topic must be non-empty'),
+  stem: z.string().trim().min(1, 'Translated stem must be non-empty'),
+  explanation: z
+    .string()
+    .trim()
+    .min(1, 'Translated explanation must be non-empty'),
+  options: z.object({
+    A: QuestionOptionTranslationSchema,
+    B: QuestionOptionTranslationSchema,
+    C: QuestionOptionTranslationSchema,
+    D: QuestionOptionTranslationSchema,
+  }),
+});
+
+export const QuestionTranslationMapSchema = z.record(
+  z.string().regex(/^(core|type1|type2|type3)-\d{3}$/),
+  QuestionTranslationSchema,
+);
+
 const ABOVE_OPTION_RE = /\b(all|none)\s+of\s+the\s+above\b/i;
 const PAIR_OPTION_RE = /^\s*(?:[Bb]oth\s+)?[A-D]\s+and\s+[A-D]\s*\.?$/;
 const TRIPLE_OPTION_RE = /^\s*[A-D],\s*[A-D],?\s+and\s+[A-D]\s*\.?$/;
