@@ -3,6 +3,7 @@ import Link from 'next/link';
 import {
   DRIVING_SAFETY_WARNING,
   FIELD_SAFETY_DISCLAIMER,
+  LEGACY_WEEKLY_REFUND_TEXT,
   MANDATORY_DISCLAIMER,
   PRICING_PLANS,
   REFUND_POLICY_TEXT,
@@ -104,7 +105,7 @@ export default function TermsPage() {
           All prices are stated in U.S. dollars (USD) and exclude any applicable sales, use, or value-added taxes unless itemized at Stripe Checkout.
         </p>
         <p>
-          Individual passes are personal and non-transferable; Team Pass seats are limited to the active seat cap for the purchasing organization. You may not share individual credentials, scrape or automate extraction of the question bank, commercially redistribute content, or submit abusive, false, or unauthorized names on Readiness Reports. {LEGAL_ENTITY} may suspend or revoke access without notice for abuse, fraud, or payment disputes/chargebacks.
+          Individual passes are personal and non-transferable; Team Pass seats are limited to the seat cap for the purchasing organization and are non-transferable once redeemed (removing a member revokes their access without restoring a claimed seat). You may not share individual credentials, scrape or automate extraction of the question bank, commercially redistribute content, or submit abusive, false, or unauthorized names on Readiness Reports. {LEGAL_ENTITY} may suspend or revoke access without notice for abuse, fraud, or payment disputes/chargebacks.
         </p>
       </section>
 
@@ -113,6 +114,17 @@ export default function TermsPage() {
           5. Refund Policy
         </h2>
         <p>{REFUND_POLICY_TEXT}</p>
+        <p>{LEGACY_WEEKLY_REFUND_TEXT}</p>
+        <p>
+          To request an eligible refund for a duplicate charge, billing error, unresolved technical issue reported within 7 days of purchase, or an unredeemed Shop / School Team Pass within 14 days of purchase, email{' '}
+          <a
+            href={`mailto:${SUPPORT_EMAIL}`}
+            className="font-semibold text-[var(--accent)] hover:underline"
+          >
+            {SUPPORT_EMAIL}
+          </a>{' '}
+          from or including the checkout receipt email address. Purchases made through the Apple App Store or Google Play (where applicable) are governed by those stores&rsquo; respective refund policies.
+        </p>
         <p>
           Issuing a refund or filing a payment dispute/chargeback immediately revokes the associated pass or Team Pass seats.
         </p>

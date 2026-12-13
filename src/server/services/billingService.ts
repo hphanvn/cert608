@@ -10,10 +10,13 @@ import {
   type CheckoutPlanId,
   durationMsForOneTimePlan,
   getSubscriptionPeriodEndMs,
+  isStripeSessionRefundedOrDisputed,
 } from '@/lib/billing/stripe';
 import { getBackendStore } from '@/server/repositories';
 import type { BackendStore } from '@/server/repositories/types';
 import type { EntitlementPlan, SignedEntitlementPayload } from '@/types/exam';
+
+const CLIENT_VERIFY_MAX_AGE_MS = 30 * 60 * 1000;
 
 export interface ProvisionedCheckoutResult {
   isPro: boolean;
@@ -28,6 +31,7 @@ export async function provisionStripeCheckoutSession(params: {
   session: Stripe.Checkout.Session;
   stripe: Stripe;
   authenticatedUserId?: string | null;
+  forClientRedirect?: boolean;
   store?: BackendStore;
   nowMs?: number;
 }): Promise<ProvisionedCheckoutResult> {
@@ -35,6 +39,7 @@ export async function provisionStripeCheckoutSession(params: {
     session,
     stripe,
     authenticatedUserId = null,
+    forClientRedirect = false,
     nowMs = Date.now(),
   } = params;
 
@@ -71,6 +76,9 @@ export async function provisionStripeCheckoutSession(params: {
     if (session.payment_status !== 'paid') {
       return { isPro: false };
     }
+    if (await isStripeSessionRefundedOrDisputed(session, stripe)) {
+      return { isPro: false };
+    }
     const oneTimePlan: CheckoutPlanId =
       metaPlan === 'cram14' || metaPlan === 'team15' ? metaPlan : 'pass90';
     plan = oneTimePlan;
@@ -103,6 +111,47 @@ export async function provisionStripeCheckoutSession(params: {
 
   let resolvedUserId = authenticatedUserId;
   let teamId: string | null = null;
+  let existingTeam = null;
+  let isAuthenticatedOwner = false;
+
+  if (store) {
+    const existingEnt = await store.getEntitlementByExternalId(
+      'stripe',
+      session.id,
+    );
+    if (existingEnt && existingEnt.revokedAt !== null) {
+      return { isPro: false };
+    }
+
+    if (plan === 'team15') {
+      existingTeam = await store.getTeamByStripeSessionId(session.id);
+      if (existingTeam && existingTeam.revokedAt !== null) {
+        return { isPro: false };
+      }
+    }
+
+    if (
+      existingEnt?.userId &&
+      authenticatedUserId &&
+      existingEnt.userId !== authenticatedUserId
+    ) {
+      return { isPro: false };
+    }
+
+    isAuthenticatedOwner = Boolean(
+      authenticatedUserId &&
+        existingEnt?.userId &&
+        existingEnt.userId === authenticatedUserId,
+    );
+  }
+
+  if (
+    forClientRedirect &&
+    !isAuthenticatedOwner &&
+    nowMs - session.created * 1000 > CLIENT_VERIFY_MAX_AGE_MS
+  ) {
+    return { isPro: false };
+  }
 
   if (store) {
     if (!resolvedUserId && customerEmail) {
@@ -111,7 +160,6 @@ export async function provisionStripeCheckoutSession(params: {
     }
 
     if (plan === 'team15') {
-      const existingTeam = await store.getTeamByStripeSessionId(session.id);
       if (existingTeam) {
         teamId = existingTeam.id;
       } else {
@@ -249,9 +297,17 @@ export async function handleStripeWebhookEvent(params: {
     }
     case 'charge.refunded': {
       const charge = event.data.object as Stripe.Charge;
-      if (charge.refunded && typeof charge.payment_intent === 'string') {
+      const paymentIntentId =
+        typeof charge.payment_intent === 'string'
+          ? charge.payment_intent
+          : charge.payment_intent?.id;
+      const hasRefund =
+        charge.refunded ||
+        (typeof charge.amount_refunded === 'number' &&
+          charge.amount_refunded > 0);
+      if (hasRefund && paymentIntentId) {
         await revokeCheckoutByPaymentIntent({
-          paymentIntentId: charge.payment_intent,
+          paymentIntentId,
           reason: 'stripe_refund',
           stripe,
           store,

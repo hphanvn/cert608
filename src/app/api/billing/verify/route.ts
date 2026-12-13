@@ -1,5 +1,6 @@
 import { NextResponse } from 'next/server';
 import { z } from 'zod';
+import { checkRateLimit, getClientIp } from '@/lib/billing/rateLimit';
 import { getStripe } from '@/lib/billing/stripe';
 import { getBackendStore } from '@/server/repositories';
 import { resolveRequestAuth } from '@/server/services/authService';
@@ -19,6 +20,23 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: 'billing_unavailable' }, { status: 503 });
   }
 
+  try {
+    const ip = getClientIp(req);
+    const rl = await checkRateLimit({
+      key: `billing:verify:ip:${ip}`,
+      limit: 30,
+      windowSeconds: 3600,
+    });
+    if ((rl.configured || process.env.NODE_ENV !== 'production') && !rl.allowed) {
+      return NextResponse.json(
+        { error: 'rate_limited', message: 'Too many requests. Try again later.' },
+        { status: 429 },
+      );
+    }
+  } catch {
+    // Rate limiter failure must not block legitimate post-checkout verification
+  }
+
   let body: unknown;
   try {
     body = await req.json();
@@ -35,7 +53,7 @@ export async function POST(req: Request) {
     const session = await stripe.checkout.sessions.retrieve(
       parsed.data.sessionId,
       {
-        expand: ['subscription'],
+        expand: ['subscription', 'payment_intent.latest_charge'],
       },
     );
 
@@ -51,6 +69,7 @@ export async function POST(req: Request) {
       session,
       stripe,
       authenticatedUserId: authUserId,
+      forClientRedirect: true,
     });
 
     if (!result.isPro) {

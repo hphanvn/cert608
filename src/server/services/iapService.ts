@@ -105,6 +105,14 @@ export async function verifyAndProvisionIapPurchase(params: {
     expiresAt: verified.expiresAt,
   });
 
+  if (saved.revokedAt !== null) {
+    throw new AppError(
+      403,
+      'entitlement_revoked',
+      'This purchase has been refunded or revoked.',
+    );
+  }
+
   return {
     isPro: true,
     plan: saved.plan,

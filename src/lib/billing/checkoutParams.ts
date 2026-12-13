@@ -37,6 +37,10 @@ export function buildStripeCheckoutSessionParams(params: {
   const safeCancelPath = params.returnPath === '/schools' ? '/schools' : '/pricing';
   const safeRef = sanitizeRefCode(params.ref);
   const safeTeamName = params.teamName?.trim().slice(0, 80);
+  const submitMessage =
+    params.plan === 'team15'
+      ? 'One-time payment — never auto-renews. Instant access to 15 technician seats & Readiness Roster for 1 year. Full refund within 14 days if no seat codes have been redeemed.'
+      : 'One-time payment — never auto-renews. Instant full access to all 640+ EN/ES questions & mock exams. Individual passes are non-refundable once unlocked, except for billing errors or unresolved technical issues reported within 7 days.';
 
   return {
     mode: 'payment',
@@ -44,6 +48,11 @@ export function buildStripeCheckoutSessionParams(params: {
     allow_promotion_codes: true,
     customer_creation: 'always',
     ...(params.prefillEmail ? { customer_email: params.prefillEmail } : {}),
+    custom_text: {
+      submit: {
+        message: submitMessage,
+      },
+    },
     metadata: {
       plan: params.plan,
       ...(safeTeamName ? { teamName: safeTeamName } : {}),

@@ -227,8 +227,8 @@ Routes:
 - System-dependent (passive) recovery equipment may not be used on appliances with a full charge over 15 lb (unless permanently attached as a pump-out unit).
 - Table 1 (inches Hg vacuum relative to 29.9 in Hg; columns = recovery equipment made before / on-or-after Nov 15, 1993): very high pressure 0/0; high pressure < 200 lb 0/0; high pressure ≥ 200 lb 4/10; medium pressure < 200 lb 4/10; medium pressure ≥ 200 lb 4/15; low pressure 25 mm Hg absolute / 25 mm Hg absolute. Leaking components: lowest level reachable without substantially contaminating the refrigerant, never higher than 0 psig.
 
-### 4.6 Refund policy (default — owner may change before launch)
-"90-Day Exam Pass: full refund if requested by email within 7 days of purchase. Weekly Cram Pass: cancel anytime; access continues to the end of the paid week; partial weeks are not refunded. Nothing in this policy limits rights you have under applicable law." Render this text on `/terms` and summarize it on `/pricing`.
+### 4.6 Refund policy
+"All passes are one-time payments with zero auto-renewal. Because the 14-Day Cram Pass and 90-Day Exam Pass unlock the entire 640+ EN/ES question bank immediately—and you can test 40 questions, the 20-Q diagnostic, cheat sheet, and P-T tool free first—individual passes are non-refundable once unlocked, except for duplicate charges, billing errors, or unresolved technical issues reported within 7 days of purchase. Shop / School Team Pass: full refund within 14 days if no seat codes have been redeemed. Nothing in this policy limits rights you have under applicable law." Render this text on `/terms` and summarize it on `/pricing` (alongside legacy Weekly Cram Pass no-partial-week-refund terms in `/terms`).
 
 ---
 
@@ -510,7 +510,7 @@ Review method: line-by-line review of the v1 prompt and primary-source regulator
 
 ## Appendix B — Open Product Decisions (owner to confirm)
 
-1. **Refund policy.** v2 uses a default (90-Day Pass: refund on request within 7 days; Weekly: no partial-week refunds). Confirm or replace before launch.
+1. **Refund policy.** Finalized: individual passes (`cram14`, `pass90`) are non-refundable once unlocked except for duplicate charges, billing errors, or unresolved technical issues reported within 7 days; Shop / School Team Pass (`team15`) has a 14-day full refund if zero seat codes are redeemed; Legacy Weekly has no partial-week refunds.
 2. **Pricing.** Weekly ($9.99) costs more than the 90-Day Pass ($24.99) after 3 weeks. That is fine if intended (short-term crammers); confirm.
 3. **Field-rules track.** v2 keeps AIM Act / Technology Transitions content as a labeled Pro "beyond the exam" track. Alternative: drop it entirely to stay exam-only.
 4. **Legal review.** `/terms` and `/privacy` text is written by an AI agent. Have counsel review before taking payments, especially auto-renewal disclosures for states with automatic-renewal laws (e.g., California).

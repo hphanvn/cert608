@@ -329,7 +329,7 @@ export default function TeamPage() {
                   {visibleDashboard.team.name}
                 </h2>
                 <p className="text-xs text-[var(--ink-muted)]">
-                  {visibleDashboard.team.seatsUsed}/{visibleDashboard.team.seatLimit} seats · Expires{' '}
+                  {visibleDashboard.team.seatsUsed}/{visibleDashboard.team.seatLimit} seats claimed · Expires{' '}
                   {new Date(visibleDashboard.team.expiresAt).toLocaleDateString()}
                 </p>
               </div>
@@ -455,9 +455,10 @@ export default function TeamPage() {
                       <button
                         type="button"
                         onClick={() => void handleRemoveMember(m.memberId)}
+                        title="Revokes seat access without freeing a claimed seat"
                         className="mt-2.5 min-h-[36px] text-xs font-semibold text-[var(--error)] hover:underline"
                       >
-                        Remove
+                        Revoke access
                       </button>
                     )}
                   </div>
@@ -501,9 +502,10 @@ export default function TeamPage() {
                             <button
                               type="button"
                               onClick={() => void handleRemoveMember(m.memberId)}
+                              title="Revokes seat access without freeing a claimed seat"
                               className="text-xs font-semibold text-[var(--error)] hover:underline"
                             >
-                              Remove
+                              Revoke access
                             </button>
                           )}
                         </td>

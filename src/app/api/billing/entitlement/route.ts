@@ -6,7 +6,10 @@ import {
   tokenExpMsForPlan,
 } from '@/lib/auth/signing';
 import { getStripe, getSubscriptionPeriodEndMs } from '@/lib/billing/stripe';
-import { resolveEffectiveEntitlement } from '@/server/services/authService';
+import {
+  extractCookieFromRequest,
+  resolveEffectiveEntitlement,
+} from '@/server/services/authService';
 import type { SignedEntitlementPayload } from '@/types/exam';
 
 export const runtime = 'nodejs';
@@ -29,9 +32,16 @@ export async function GET(req: Request) {
 
   // If authenticated DB entitlement or non-weekly cookie, return directly.
   if (!cookiePayload) {
-    return NextResponse.json(entitlement, {
+    const res = NextResponse.json(entitlement, {
       headers: { 'Cache-Control': 'private, no-store' },
     });
+    if (
+      !entitlement.isPro &&
+      extractCookieFromRequest(req, ENTITLEMENT_COOKIE_NAME)
+    ) {
+      clearEntitlementCookie(res);
+    }
+    return res;
   }
 
   const nowMs = Date.now();

@@ -482,6 +482,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
 
   const logout = useCallback(async () => {
     await fetch('/api/v1/auth/logout', { method: 'POST' }).catch(() => null);
+    await clearCachedProBank();
     setAuthUser(null);
     setAuthTeams([]);
     setSyncStatus('idle');

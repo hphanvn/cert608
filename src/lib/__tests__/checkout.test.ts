@@ -1,9 +1,23 @@
 import { describe, expect, it } from 'vitest';
 import {
+  LEGACY_WEEKLY_REFUND_TEXT,
+  REFUND_POLICY_TEXT,
+  REFUND_POLICY_TEXT_ES,
+} from '@/data/regulatoryConstants';
+import {
   buildStripeCheckoutSessionParams,
   CheckoutBodySchema,
   sanitizeRefCode,
 } from '@/lib/billing/checkoutParams';
+
+const BANNED_PUBLIC_TERMS = [
+  'esco',
+  'mainstream engineering',
+  'skillcat',
+  'rses',
+  'official epa',
+  'guaranteed pass',
+] as const;
 
 describe('checkoutParams', () => {
   it('sanitizes valid referral codes and rejects unsafe characters', () => {
@@ -38,7 +52,7 @@ describe('checkoutParams', () => {
     expect(badRef.success).toBe(false);
   });
 
-  it('builds Stripe Checkout params with allow_promotion_codes, ref metadata, and safe cancel_url', () => {
+  it('builds Stripe Checkout params with allow_promotion_codes, ref metadata, submit disclosure, and safe cancel_url', () => {
     const sessionParams = buildStripeCheckoutSessionParams({
       plan: 'team15',
       priceId: 'price_team15_live',
@@ -53,6 +67,10 @@ describe('checkoutParams', () => {
     expect(sessionParams.allow_promotion_codes).toBe(true);
     expect(sessionParams.customer_creation).toBe('always');
     expect(sessionParams.customer_email).toBe('director@example.com');
+    const submitMsg = (sessionParams.custom_text?.submit as { message: string } | undefined)?.message ?? '';
+    expect(submitMsg).toContain('never auto-renews');
+    expect(submitMsg).toContain('14 days if no seat codes have been redeemed');
+    expect(submitMsg.length).toBeLessThanOrEqual(500);
     expect(sessionParams.metadata).toEqual({
       plan: 'team15',
       teamName: 'Dallas Maintenance Group',
@@ -64,16 +82,51 @@ describe('checkoutParams', () => {
     expect(sessionParams.cancel_url).toBe('https://www.cert608.com/schools');
   });
 
-  it('defaults cancel_url to /pricing and strips invalid ref values', () => {
-    const sessionParams = buildStripeCheckoutSessionParams({
-      plan: 'cram14',
-      priceId: 'price_cram14_live',
-      appUrl: 'https://www.cert608.com',
-      ref: 'invalid space!',
-    });
+  it('defaults cancel_url to /pricing, strips invalid ref values, and enforces non-refundable submit text on individual passes', () => {
+    for (const plan of ['cram14', 'pass90'] as const) {
+      const sessionParams = buildStripeCheckoutSessionParams({
+        plan,
+        priceId: `price_${plan}_live`,
+        appUrl: 'https://www.cert608.com',
+        ref: 'invalid space!',
+      });
 
-    expect(sessionParams.allow_promotion_codes).toBe(true);
-    expect(sessionParams.metadata).toEqual({ plan: 'cram14' });
-    expect(sessionParams.cancel_url).toBe('https://www.cert608.com/pricing');
+      expect(sessionParams.allow_promotion_codes).toBe(true);
+      expect(sessionParams.metadata).toEqual({ plan });
+      expect(sessionParams.cancel_url).toBe('https://www.cert608.com/pricing');
+
+      const submitMsg = (sessionParams.custom_text?.submit as { message: string } | undefined)?.message ?? '';
+      expect(submitMsg).toContain('never auto-renews');
+      expect(submitMsg).toContain('non-refundable once unlocked');
+      expect(submitMsg).toContain('within 7 days');
+      expect(submitMsg.toLowerCase()).not.toContain('full refund if requested');
+      expect(submitMsg.length).toBeLessThanOrEqual(500);
+    }
+  });
+});
+
+describe('refund policy copy & compliance', () => {
+  it('closes the 7-day free-cram loophole while preserving billing/tech protection and Team Pass rules', () => {
+    expect(REFUND_POLICY_TEXT).toContain('non-refundable');
+    expect(REFUND_POLICY_TEXT).toContain('duplicate charges');
+    expect(REFUND_POLICY_TEXT).toContain('billing errors');
+    expect(REFUND_POLICY_TEXT).toContain('14 days if no seat codes have been redeemed');
+    expect(REFUND_POLICY_TEXT).toContain('applicable law');
+    expect(REFUND_POLICY_TEXT.toLowerCase()).not.toContain(
+      'full refund if requested by email within 7 days',
+    );
+    expect(REFUND_POLICY_TEXT).not.toContain('Legacy Weekly');
+
+    expect(REFUND_POLICY_TEXT_ES).toContain('no son reembolsables');
+    expect(REFUND_POLICY_TEXT_ES).toContain('ley aplicable');
+    expect(REFUND_POLICY_TEXT_ES).toContain('14 días');
+
+    expect(LEGACY_WEEKLY_REFUND_TEXT).toContain('Legacy Weekly Cram Pass');
+    expect(LEGACY_WEEKLY_REFUND_TEXT).toContain('partial weeks are not refunded');
+
+    const combined = `${REFUND_POLICY_TEXT}\n${REFUND_POLICY_TEXT_ES}\n${LEGACY_WEEKLY_REFUND_TEXT}`.toLowerCase();
+    for (const banned of BANNED_PUBLIC_TERMS) {
+      expect(combined.includes(banned)).toBe(false);
+    }
   });
 });

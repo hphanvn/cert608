@@ -4,6 +4,7 @@ import {
   buildStripeCheckoutSessionParams,
   CheckoutBodySchema,
 } from '@/lib/billing/checkoutParams';
+import { checkRateLimit, getClientIp } from '@/lib/billing/rateLimit';
 import { getAppUrl, getPlanPriceId, getStripe } from '@/lib/billing/stripe';
 import { getBackendStore } from '@/server/repositories';
 import { resolveRequestAuth } from '@/server/services/authService';
@@ -15,6 +16,23 @@ export async function POST(req: Request) {
   const stripe = getStripe();
   if (!stripe) {
     return NextResponse.json({ error: 'billing_unavailable' }, { status: 503 });
+  }
+
+  try {
+    const ip = getClientIp(req);
+    const rl = await checkRateLimit({
+      key: `billing:checkout:ip:${ip}`,
+      limit: 30,
+      windowSeconds: 3600,
+    });
+    if ((rl.configured || process.env.NODE_ENV !== 'production') && !rl.allowed) {
+      return NextResponse.json(
+        { error: 'rate_limited', message: 'Too many checkout attempts. Try again later.' },
+        { status: 429 },
+      );
+    }
+  } catch {
+    // Rate limiter failure must not block checkout
   }
 
   let body: unknown;

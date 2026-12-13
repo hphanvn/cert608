@@ -110,9 +110,18 @@ export async function createCohortSeatCode(params: {
     throw new AppError(403, 'forbidden', 'Insufficient team permissions.');
   }
 
+  const remainingSeats = Math.max(0, team.seatLimit - team.seatsUsed);
+  if (remainingSeats <= 0) {
+    throw new AppError(
+      409,
+      'team_seat_limit_reached',
+      'All seats in this Team Pass have been claimed.',
+    );
+  }
+
   const boundedMaxUses = Math.max(
     1,
-    Math.min(team.seatLimit, params.maxUses ?? team.seatLimit),
+    Math.min(remainingSeats, params.maxUses ?? remainingSeats),
   );
 
   return store.createTeamSeatCode({

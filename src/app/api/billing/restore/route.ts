@@ -99,16 +99,36 @@ export async function POST(req: Request) {
     const nonce = crypto.randomUUID();
 
     let hasValidPurchase = false;
+    const isSessionRevoked = async (sessionId: string): Promise<boolean> => {
+      if (!store) return false;
+      const ent = await store.getEntitlementByExternalId('stripe', sessionId);
+      if (ent && ent.revokedAt !== null) return true;
+      const team = await store.getTeamByStripeSessionId(sessionId);
+      return Boolean(team && team.revokedAt !== null);
+    };
+
     if (store) {
       const dbEnts = await store.getActiveEntitlementsForEmail(normalizedEmail, nowMs);
-      if (dbEnts.some((e) => !(process.env.NODE_ENV === 'production' && e.plan === 'dev'))) {
+      for (const e of dbEnts) {
+        if (process.env.NODE_ENV === 'production' && e.plan === 'dev') {
+          continue;
+        }
+        if (e.teamId) {
+          const team = await store.getTeamById(e.teamId);
+          if (team && team.revokedAt !== null) {
+            continue;
+          }
+        }
         hasValidPurchase = true;
+        break;
       }
     }
 
     if (!hasValidPurchase && stripe) {
       try {
-        const purchase = await findValidPurchaseByEmail(stripe, data.email, nowMs);
+        const purchase = await findValidPurchaseByEmail(stripe, data.email, nowMs, {
+          isSessionRevoked,
+        });
         hasValidPurchase = Boolean(purchase);
       } catch (err) {
         console.error('Restore purchase lookup failed:', err);
@@ -123,6 +143,15 @@ export async function POST(req: Request) {
     if (hasValidPurchase) {
       const code = String(crypto.randomInt(0, 1_000_000)).padStart(6, '0');
       codeHash = hashOtpCode(secret, normalizedEmail, code, exp, nonce);
+      if (store) {
+        await store.createOtpChallenge({
+          email: normalizedEmail,
+          purpose: 'restore',
+          nonce,
+          codeHash,
+          expiresAt: exp,
+        });
+      }
       after(async () => {
         await sendRestoreCodeEmail({ to: normalizedEmail, code });
       });
@@ -166,6 +195,21 @@ export async function POST(req: Request) {
     );
   }
 
+  const storedChallenge = store
+    ? await store.getOtpChallengeByNonce(otpPayload.nonce)
+    : null;
+  if (
+    storedChallenge &&
+    (storedChallenge.consumedAt !== null ||
+      storedChallenge.expiresAt <= nowMs ||
+      storedChallenge.attemptsCount >= 5)
+  ) {
+    return NextResponse.json(
+      { error: 'invalid_or_expired_code', message: 'Verification code has expired or already been used.' },
+      { status: 401 },
+    );
+  }
+
   const recomputed = hashOtpCode(
     secret,
     normalizedEmail,
@@ -174,10 +218,23 @@ export async function POST(req: Request) {
     otpPayload.nonce,
   );
   if (!constantTimeEqualHex(recomputed, otpPayload.codeHash)) {
+    if (store && storedChallenge) {
+      await store.incrementOtpAttempts(otpPayload.nonce);
+    }
     return NextResponse.json(
       { error: 'invalid_code', message: 'Incorrect verification code.' },
       { status: 401 },
     );
+  }
+
+  if (store && storedChallenge) {
+    const consumed = await store.consumeOtpChallenge(otpPayload.nonce, nowMs);
+    if (!consumed) {
+      return NextResponse.json(
+        { error: 'invalid_or_expired_code', message: 'Verification code has already been used.' },
+        { status: 401 },
+      );
+    }
   }
 
   try {
@@ -193,29 +250,46 @@ export async function POST(req: Request) {
 
     if (store) {
       const dbEnts = await store.getActiveEntitlementsForEmail(normalizedEmail, nowMs);
-      const best = dbEnts.find(
-        (e) => !(process.env.NODE_ENV === 'production' && e.plan === 'dev'),
-      );
-      if (best) {
+      for (const e of dbEnts) {
+        if (process.env.NODE_ENV === 'production' && e.plan === 'dev') {
+          continue;
+        }
+        if (e.teamId) {
+          const team = await store.getTeamById(e.teamId);
+          if (team && team.revokedAt !== null) {
+            continue;
+          }
+        }
         bestPurchase = {
-          plan: best.plan,
-          expiresAt: best.expiresAt,
-          provider: best.provider,
-          externalId: best.externalId,
-          stripeCustomerId: best.stripeCustomerId ?? undefined,
-          subscriptionId: best.subscriptionId ?? undefined,
-          teamId: best.teamId ?? undefined,
+          plan: e.plan,
+          expiresAt: e.expiresAt,
+          provider: e.provider,
+          externalId: e.externalId,
+          stripeCustomerId: e.stripeCustomerId ?? undefined,
+          subscriptionId: e.subscriptionId ?? undefined,
+          teamId: e.teamId ?? undefined,
         };
+        break;
       }
     }
 
     if (!bestPurchase && stripe) {
-      const stripePurchase = await findValidPurchaseByEmail(stripe, data.email, nowMs);
+      const isSessionRevoked = async (sessionId: string): Promise<boolean> => {
+        if (!store) return false;
+        const ent = await store.getEntitlementByExternalId('stripe', sessionId);
+        if (ent && ent.revokedAt !== null) return true;
+        const team = await store.getTeamByStripeSessionId(sessionId);
+        return Boolean(team && team.revokedAt !== null);
+      };
+      const stripePurchase = await findValidPurchaseByEmail(stripe, data.email, nowMs, {
+        isSessionRevoked,
+      });
       if (stripePurchase && nowMs <= stripePurchase.expiresAt) {
         bestPurchase = {
           plan: stripePurchase.plan,
           expiresAt: stripePurchase.expiresAt,
           provider: 'stripe',
+          externalId: stripePurchase.sessionId,
           stripeCustomerId: stripePurchase.stripeCustomerId,
           subscriptionId: stripePurchase.subscriptionId,
         };

@@ -8,11 +8,17 @@ import {
   ExternalLink,
   KeyRound,
   ShieldAlert,
+  ShieldCheck,
+  Smartphone,
   Ticket,
 } from 'lucide-react';
 import { useApp } from '@/components/AppProvider';
 import { DisclaimerBlock } from '@/components/DisclaimerBlock';
-import { PRICING_PLANS, REFUND_POLICY_TEXT } from '@/data/regulatoryConstants';
+import {
+  PRICING_PLANS,
+  REFUND_POLICY_TEXT,
+  REFUND_POLICY_TEXT_ES,
+} from '@/data/regulatoryConstants';
 import { trackFunnelEvent } from '@/lib/analytics/events';
 import type { PaidPlanId } from '@/lib/billing/provider';
 import { webStripeBillingProvider } from '@/lib/billing/webStripeProvider';
@@ -304,11 +310,39 @@ export function PricingContent({
         </div>
       </div>
 
+      {/* Buyer Confidence Strip */}
+      <div className="grid grid-cols-1 gap-2 rounded-xl border border-[var(--border-hairline)] bg-[var(--surface-soft)] px-3.5 py-2.5 text-xs text-[var(--ink-primary)] sm:grid-cols-3">
+        <div className="flex items-center gap-2 font-medium">
+          <Check className="h-4 w-4 shrink-0 text-[var(--success)]" aria-hidden="true" />
+          <span>
+            {isEs
+              ? 'Pago único · Sin renovación automática'
+              : 'One-time payment · Never auto-renews'}
+          </span>
+        </div>
+        <div className="flex items-center gap-2 font-medium">
+          <Smartphone className="h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+          <span>
+            {isEs
+              ? 'Acceso inmediato en móvil y sin conexión'
+              : 'Instant phone & offline access'}
+          </span>
+        </div>
+        <div className="flex items-center gap-2 font-medium">
+          <ShieldCheck className="h-4 w-4 shrink-0 text-[var(--accent)]" aria-hidden="true" />
+          <span>
+            {isEs
+              ? 'Protección ante errores o fallas'
+              : 'Billing & tech-issue protection'}
+          </span>
+        </div>
+      </div>
+
       {/* Clickwrap Terms Notice */}
       <p className="text-center text-xs leading-relaxed text-[var(--ink-muted)]">
         {isEs ? (
           <>
-            Al comprar, aceptas los{' '}
+            Pago único — sin renovación automática. Al comprar, confirmas el acceso digital inmediato a Pro y aceptas los{' '}
             <Link href="/terms" onClick={onNavigate} className="font-semibold text-[var(--accent)] hover:underline">
               Términos de Servicio
             </Link>
@@ -316,11 +350,11 @@ export function PricingContent({
             <Link href="/privacy" onClick={onNavigate} className="font-semibold text-[var(--accent)] hover:underline">
               Política de Privacidad
             </Link>{' '}
-            y la Política de Reembolso (herramienta de estudio — no es certificación oficial de la EPA).
+            y la Política de Compra y Reembolso (herramienta de estudio — no es certificación oficial de la EPA).
           </>
         ) : (
           <>
-            By clicking a purchase button, you agree to the{' '}
+            One-time payment — never auto-renews. By clicking a purchase button, you acknowledge immediate digital access to Pro and agree to the{' '}
             <Link href="/terms" onClick={onNavigate} className="font-semibold text-[var(--accent)] hover:underline">
               Terms of Service
             </Link>
@@ -328,7 +362,7 @@ export function PricingContent({
             <Link href="/privacy" onClick={onNavigate} className="font-semibold text-[var(--accent)] hover:underline">
               Privacy Policy
             </Link>
-            , and Refund Policy below (digital study aid only — not official EPA certification).
+            , and Purchase &amp; Refund Policy below (digital study aid only — not official EPA certification).
           </>
         )}
       </p>
@@ -382,8 +416,12 @@ export function PricingContent({
 
       {/* Refund Summary + Restore + Links */}
       <div className="rounded-2xl bg-[var(--surface-soft)] p-4 text-xs text-[var(--ink-secondary)]">
-        <p className="font-bold text-[var(--ink-primary)]">Refund Policy</p>
-        <p className="mt-1 leading-relaxed">{REFUND_POLICY_TEXT}</p>
+        <p className="font-bold text-[var(--ink-primary)]">
+          {isEs ? 'Política de Compra y Reembolso' : 'Purchase & Refund Policy'}
+        </p>
+        <p className="mt-1 leading-relaxed">
+          {isEs ? REFUND_POLICY_TEXT_ES : REFUND_POLICY_TEXT}
+        </p>
         <div className="mt-3 flex flex-wrap items-center gap-3">
           <button
             type="button"

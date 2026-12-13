@@ -954,13 +954,6 @@ export class PostgresBackendStore implements BackendStore {
         .where(eq(teamMembers.id, member.id));
 
       await tx
-        .update(teams)
-        .set({
-          seatsUsed: sql`GREATEST(0, ${teams.seatsUsed} - 1)`,
-        })
-        .where(eq(teams.id, input.teamId));
-
-      await tx
         .update(entitlements)
         .set({
           revokedAt: input.nowMs,

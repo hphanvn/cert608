@@ -42,7 +42,13 @@ export const DRIVING_SAFETY_WARNING_ES =
   'Aviso de seguridad: Inicia Audio Cram solo cuando estés estacionado. Nunca mires, sostengas ni operes tu dispositivo mientras conduces, y cumple siempre las leyes locales de tránsito y manos libres.';
 
 export const REFUND_POLICY_TEXT =
-  '14-Day Cram Pass and 90-Day Exam Pass: full refund if requested by email within 7 days of purchase. Shop / School Team Pass: full refund within 14 days if no seat codes have been redeemed. Legacy Weekly Cram Pass: cancel anytime; access continues to the end of the paid week; partial weeks are not refunded. Nothing in this policy limits rights you have under applicable law.';
+  'All passes are one-time payments with zero auto-renewal. Because the 14-Day Cram Pass and 90-Day Exam Pass unlock the entire 640+ EN/ES question bank immediately—and you can test 40 questions, the 20-Q diagnostic, cheat sheet, and P-T tool free first—individual passes are non-refundable once unlocked, except for duplicate charges, billing errors, or unresolved technical issues reported within 7 days of purchase. Shop / School Team Pass: full refund within 14 days if no seat codes have been redeemed. Nothing in this policy limits rights you have under applicable law.';
+
+export const REFUND_POLICY_TEXT_ES =
+  'Todos los pases son pagos únicos sin renovación automática. Debido a que el Pase Intensivo de 14 Días y el Pase de 90 Días desbloquean de inmediato el banco completo de más de 640 preguntas (EN/ES)—y puedes probar gratis 40 preguntas, el diagnóstico de 20 preguntas, la guía rápida y la tabla P-T antes de comprar—los pases individuales no son reembolsables una vez desbloqueados, salvo por cargos duplicados, errores de facturación o fallas técnicas sin resolver reportadas dentro de los 7 días posteriores a la compra. Pase de Equipo (Taller / Escuela): reembolso completo dentro de 14 días si no se ha canjeado ningún código de asiento. Nada en esta política limita los derechos que tengas conforme a la ley aplicable.';
+
+export const LEGACY_WEEKLY_REFUND_TEXT =
+  'Legacy Weekly Cram Pass (no longer sold to new buyers): cancel anytime via Manage Subscription; access continues to the end of the paid week; partial weeks are not refunded.';
 
 export const PASS_DURATIONS_MS = {
   cram14: 14 * 24 * 60 * 60 * 1000,

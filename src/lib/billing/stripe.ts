@@ -62,13 +62,66 @@ export interface ValidPurchaseRecord {
   plan: 'cram14' | 'pass90' | 'team15' | 'weekly';
   expiresAt: number;
   stripeCustomerId: string;
+  sessionId?: string;
   subscriptionId?: string;
+}
+
+export async function isStripeSessionRefundedOrDisputed(
+  session: Stripe.Checkout.Session,
+  stripe?: Stripe,
+): Promise<boolean> {
+  if (!session.payment_intent) {
+    return false;
+  }
+
+  let pi: Stripe.PaymentIntent | null = null;
+  if (typeof session.payment_intent === 'string') {
+    if (typeof stripe?.paymentIntents?.retrieve === 'function') {
+      pi = await stripe.paymentIntents.retrieve(session.payment_intent, {
+        expand: ['latest_charge'],
+      });
+    } else {
+      return false;
+    }
+  } else {
+    pi = session.payment_intent;
+  }
+
+  if (!pi) {
+    return false;
+  }
+
+  if (pi.status === 'canceled') {
+    return true;
+  }
+
+  let charge: Stripe.Charge | null = null;
+  if (typeof pi.latest_charge === 'object' && pi.latest_charge !== null) {
+    charge = pi.latest_charge;
+  } else if (
+    typeof pi.latest_charge === 'string' &&
+    typeof stripe?.charges?.retrieve === 'function'
+  ) {
+    charge = await stripe.charges.retrieve(pi.latest_charge);
+  }
+
+  if (
+    charge &&
+    (charge.refunded || charge.amount_refunded > 0 || charge.disputed)
+  ) {
+    return true;
+  }
+
+  return false;
 }
 
 export async function findValidPurchaseByEmail(
   stripe: Stripe,
   rawEmail: string,
   nowMs: number = Date.now(),
+  options?: {
+    isSessionRevoked?: (sessionId: string) => Promise<boolean>;
+  },
 ): Promise<ValidPurchaseRecord | null> {
   const trimmed = rawEmail.trim();
   const normalized = trimmed.toLowerCase();
@@ -116,6 +169,7 @@ export async function findValidPurchaseByEmail(
     const sessions = await stripe.checkout.sessions.list({
       customer: customer.id,
       limit: 15,
+      expand: ['data.payment_intent.latest_charge'],
     });
 
     for (const session of sessions.data) {
@@ -124,6 +178,16 @@ export async function findValidPurchaseByEmail(
         session.status === 'complete' &&
         session.payment_status === 'paid'
       ) {
+        if (await isStripeSessionRefundedOrDisputed(session, stripe)) {
+          continue;
+        }
+        if (
+          options?.isSessionRevoked &&
+          (await options.isSessionRevoked(session.id))
+        ) {
+          continue;
+        }
+
         const metaPlan = session.metadata?.plan;
         const plan: CheckoutPlanId =
           metaPlan === 'cram14' || metaPlan === 'team15' ? metaPlan : 'pass90';
@@ -133,6 +197,7 @@ export async function findValidPurchaseByEmail(
             plan,
             expiresAt,
             stripeCustomerId: customer.id,
+            sessionId: session.id,
           };
         }
       }

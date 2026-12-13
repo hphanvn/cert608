@@ -735,11 +735,6 @@ export class MemoryBackendStore implements BackendStore {
     }
     member.revokedAt = input.nowMs;
 
-    const team = this.data.teams.find((t) => t.id === input.teamId);
-    if (team && team.seatsUsed > 0) {
-      team.seatsUsed -= 1;
-    }
-
     for (const ent of this.data.entitlements) {
       if (
         ent.teamId === input.teamId &&

@@ -152,22 +152,24 @@ export async function resolveEffectiveEntitlement(
         auth.user.id,
         nowMs,
       );
-      const validEnt = dbEnts.find(
-        (e) => !(isProd && e.plan === 'dev') && e.expiresAt > nowMs,
-      );
-      if (validEnt) {
+      for (const e of dbEnts) {
+        if (isProd && e.plan === 'dev') continue;
+        if (e.expiresAt <= nowMs) continue;
         let teamName: string | undefined;
-        if (validEnt.teamId) {
-          const team = await activeStore.getTeamById(validEnt.teamId);
+        if (e.teamId) {
+          const team = await activeStore.getTeamById(e.teamId);
+          if (team && team.revokedAt !== null) {
+            continue;
+          }
           teamName = team?.name;
         }
         return {
           entitlement: {
             isPro: true,
-            plan: validEnt.plan,
-            expiresAt: validEnt.expiresAt,
-            provider: validEnt.provider,
-            teamId: validEnt.teamId ?? undefined,
+            plan: e.plan,
+            expiresAt: e.expiresAt,
+            provider: e.provider,
+            teamId: e.teamId ?? undefined,
             teamName,
           },
           user: authUser,
@@ -201,6 +203,10 @@ export async function resolveEffectiveEntitlement(
     return { entitlement: { isPro: false }, user: authUser, cookiePayload: null };
   }
 
+  if (authUser && payload.userId && payload.userId !== authUser.id) {
+    return { entitlement: { isPro: false }, user: authUser, cookiePayload: null };
+  }
+
   // Cross-check DB revocation if this entitlement was refunded or revoked
   if (activeStore && payload.provider && payload.externalId) {
     const dbRecord = await activeStore.getEntitlementByExternalId(
@@ -208,6 +214,13 @@ export async function resolveEffectiveEntitlement(
       payload.externalId,
     );
     if (dbRecord && dbRecord.revokedAt !== null) {
+      return { entitlement: { isPro: false }, user: authUser, cookiePayload: null };
+    }
+  }
+
+  if (activeStore && payload.teamId) {
+    const team = await activeStore.getTeamById(payload.teamId);
+    if (team && team.revokedAt !== null) {
       return { entitlement: { isPro: false }, user: authUser, cookiePayload: null };
     }
   }
