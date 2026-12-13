@@ -40,10 +40,8 @@ jobs:
         env:
           CERT608_ENV_FILE: /home/henry/.config/cert608/.env
         run: |
-          set -a
-          . "$CERT608_ENV_FILE"
-          set +a
-          if [ -n "${CLOUDFLARE_TUNNEL_TOKEN:-}" ]; then
+          TUNNEL_TOKEN="$(grep -E '^CLOUDFLARE_TUNNEL_TOKEN=' "$CERT608_ENV_FILE" | head -n1 | cut -d= -f2- | tr -d "\"'[:space:]" || true)"
+          if [ -n "$TUNNEL_TOKEN" ]; then
             docker compose --env-file "$CERT608_ENV_FILE" --profile tunnel up -d --remove-orphans cert608 cloudflared
           else
             docker compose --env-file "$CERT608_ENV_FILE" up -d --remove-orphans cert608
@@ -53,10 +51,8 @@ jobs:
         env:
           CERT608_ENV_FILE: /home/henry/.config/cert608/.env
         run: |
-          set -a
-          . "$CERT608_ENV_FILE"
-          set +a
-          APP_PORT="${PORT:-3008}"
+          APP_PORT="$(grep -E '^PORT=' "$CERT608_ENV_FILE" | head -n1 | cut -d= -f2- | tr -d "\"'[:space:]" || true)"
+          APP_PORT="${APP_PORT:-3008}"
           for i in $(seq 1 30); do
             if curl -fsS "http://127.0.0.1:${APP_PORT}/api/v1/health" | grep -q '"status":"ok"'; then
               echo "Health check passed on port ${APP_PORT}"
