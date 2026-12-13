@@ -48,7 +48,7 @@ export default function PrivacyPage() {
           3. Service Providers (Sub-Processors)
         </h2>
         <p>
-          {LEGAL_ENTITY} uses the following infrastructure and service providers solely to operate the Service:
+          {LEGAL_ENTITY} uses the following infrastructure and service providers solely to operate the Service (which may process data in the United States and Canada):
         </p>
         <ul className="list-disc space-y-1 pl-5">
           <li>
@@ -105,7 +105,7 @@ export default function PrivacyPage() {
           You can delete local browser study data at any time using Reset Progress on the Home screen or by clearing site storage in your browser. Resetting local progress does not automatically delete cloud-synced account records or previously generated Readiness Reports.
         </p>
         <p>
-          To request access to, correction of, or permanent deletion of your cloud account, synced progress, team membership, or Readiness Reports (and to exercise applicable U.S. state privacy rights, such as California CCPA rights to know and delete), email{' '}
+          To request access to, correction of, or permanent deletion of your cloud account, synced progress, team membership, or Readiness Reports (and to exercise rights under applicable privacy laws, including Canadian PIPEDA / BC PIPA and U.S. state privacy laws such as California CCPA), email{' '}
           <a
             href={`mailto:${SUPPORT_EMAIL}`}
             className="font-semibold text-[var(--accent)] hover:underline"

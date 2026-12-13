@@ -11,7 +11,9 @@ const LEGAL_ENTITY =
   process.env.NEXT_PUBLIC_LEGAL_ENTITY_NAME?.trim() || 'Cert608';
 const SUPPORT_EMAIL =
   process.env.NEXT_PUBLIC_SUPPORT_EMAIL?.trim() || 'support@cert608.com';
-const GOVERNING_STATE = process.env.NEXT_PUBLIC_GOVERNING_STATE?.trim();
+const GOVERNING_JURISDICTION =
+  process.env.NEXT_PUBLIC_GOVERNING_JURISDICTION?.trim() ||
+  process.env.NEXT_PUBLIC_GOVERNING_STATE?.trim();
 
 export default function TermsPage() {
   return (
@@ -154,9 +156,9 @@ export default function TermsPage() {
           10. Governing Law, Changes &amp; Contact
         </h2>
         <p>
-          {GOVERNING_STATE
-            ? `These Terms are governed by applicable U.S. federal law and the laws of the State of ${GOVERNING_STATE}, without regard to conflict-of-law principles, and any dispute not resolved informally shall be brought exclusively in the state or federal courts located in ${GOVERNING_STATE}.`
-            : `These Terms are governed by applicable U.S. federal law and the laws of the U.S. state in which ${LEGAL_ENTITY} is domiciled, without regard to conflict-of-law principles.`}
+          {GOVERNING_JURISDICTION
+            ? `These Terms are governed by the laws of ${GOVERNING_JURISDICTION} (including applicable federal laws), without regard to conflict-of-law principles, and any dispute not resolved informally shall be brought exclusively in the courts of ${GOVERNING_JURISDICTION}, except where mandatory consumer-protection law requires otherwise.`
+            : `These Terms are governed by the laws of the jurisdiction in which ${LEGAL_ENTITY} is domiciled, without regard to conflict-of-law principles.`}
         </p>
         <p>
           If any provision of these Terms is held unenforceable, the remaining provisions remain in full force. {LEGAL_ENTITY} is not liable for delays or failures caused by events beyond its reasonable control, and may update the Service or these Terms from time to time by posting a revised effective date.
