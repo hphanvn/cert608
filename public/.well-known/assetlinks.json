@@ -1,0 +1,11 @@
+[{
+  "relation": ["delegate_permission/common.handle_all_urls"],
+  "target": {
+    "namespace": "android_app",
+    "package_name": "com.cert608.app",
+    "sha256_cert_fingerprints": [
+      "DB:BB:AA:5B:1D:85:89:F4:A3:09:D7:43:66:20:AA:4B:4D:61:E5:64:58:57:64:3B:4C:CB:18:6E:EE:70:7D:1B",
+      "5B:C7:7E:78:EA:EF:ED:16:E3:0A:6F:47:DF:81:A5:FD:F4:48:59:A5:6A:1E:A4:A2:01:CE:0E:79:88:D3:BF:32"
+    ]
+  }
+}]

@@ -27,3 +27,6 @@ coverage/
 # Scratch batch & audit outputs
 .tmp-audits/
 .tmp-batches/
+
+# Android TWA keystore, local paths & build outputs
+android-twa/
